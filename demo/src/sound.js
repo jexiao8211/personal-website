@@ -39,7 +39,7 @@ const FOREST_LOUD = 0.22; // the forest recording
 const FOREST_SOFT = 1400; // pitches above this are turned down in it. Birdsong is mostly above 2000: lower = fewer birds, duller
 const WIND_LOUD = 0.1; // the made-up wind under it: one tenth of what it was
 const CAW_LOUD = 0.4;
-const FLAP_LOUD = 0.05;
+const FLAP_LOUD = 0.15;
 
 export function createSound() {
   let context = null; // made on the first switch-on
