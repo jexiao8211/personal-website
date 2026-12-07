@@ -280,3 +280,6 @@ window.forestParts = () => {
 };
 // For checking the gate: how far through the journey we are (0 forest, 1 inside).
 window.forestTravel = () => ({ inside, travel });
+// Is anything sounding? Gives the loudest value heard in a short listen.
+window.forestSound = () => sound.level();
+window.forestCaw = () => sound.caw();
