@@ -46,9 +46,6 @@ const caption = document.getElementById('caption');
 
 // antialias smooths jagged edges; we want them rough, so it stays off.
 const renderer = new WebGLRenderer({ canvas, antialias: false });
-// Phones and laptops often pack 2 or 3 real pixels into one CSS pixel.
-// Capping at 1.5 keeps the work down on very dense screens.
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 // Count triangles and draw calls over the whole frame (both steps in
 // post.js), not just the last step. See forestInfo at the bottom.
 renderer.info.autoReset = false;
@@ -80,10 +77,9 @@ const dungeon = createDungeon(); // the rooms behind the gate: a second scene
 function resize() {
   const width = window.innerWidth;
   const height = window.innerHeight;
-  renderer.setSize(width, height, false); // false: CSS already sizes the canvas
   rig.resize(width, height);
   dungeon.resize(width, height);
-  post.resize();
+  post.resize(width, height); // this sets the canvas's own size too (see post.js)
 }
 window.addEventListener('resize', resize);
 resize();
@@ -227,6 +223,14 @@ renderer.setAnimationLoop((timestamp) => {
   ruins.gate.set(stretch(0, 0.3), stretch(0.2, 0.7)); // signs light first, then the door sinks
   rig.setPush(stretch(0.3, 1));
 
+  sound.setBelow(inside && travel === 1 ? 1 : 0);
+  if (inside && travel === 1) {
+    // Below ground: draw the dungeon, and leave the forest alone until you return.
+    dungeon.update(reducedMotion.matches ? 0 : delta, elapsed);
+    post.render(dungeon.scene, dungeon.camera, elapsed);
+    return;
+  }
+
   rig.update(delta);
   shafts.update(elapsed);
   crow.update(elapsed, delta);
@@ -243,15 +247,7 @@ renderer.setAnimationLoop((timestamp) => {
   const beatNow = crow.wingbeat();
   if (beatNow !== wingbeat && beatNow >= 0) sound.flap(beatNow < 2 ? 1 : 0.7);
   wingbeat = beatNow;
-  sound.setBelow(inside && travel === 1 ? 1 : 0);
   if (!reducedMotion.matches) fawn.update(delta);
-
-  if (inside && travel === 1) {
-    // Below ground: draw the dungeon instead of the forest.
-    dungeon.update(reducedMotion.matches ? 0 : delta, elapsed);
-    post.render(dungeon.scene, dungeon.camera, elapsed);
-    return;
-  }
   post.render(scene, rig.camera, elapsed);
 });
 

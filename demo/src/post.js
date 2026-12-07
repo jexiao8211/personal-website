@@ -29,6 +29,15 @@
  * We do the same: the forest is drawn 448 pixels tall (as wide as the
  * window's shape needs), then stretched to the screen with smoothing, so
  * the result is soft, never blocky.
+ *
+ * WHY THE CANVAS ITSELF IS SMALL
+ * The shader below reads the picture 33 times for every pixel it colours.
+ * If it coloured every pixel of a big screen that would be the most
+ * expensive thing on the page by far (tens of millions of reads a frame).
+ * So the canvas is given only as many pixels as the 448-line picture has,
+ * the shader colours those, and the browser does the stretching to the
+ * window, which costs almost nothing. It looks the same and is about ten
+ * times less work on an ordinary laptop screen.
  */
 
 import {
@@ -147,15 +156,22 @@ export function createPost(renderer) {
   screenScene.add(screenQuad);
 
   const bufferSize = new Vector2();
+  const windowSize = new Vector2(1, 1);
   // The 448-line picture can be switched off (F key) to see the scene at
   // the screen's full sharpness. On is the default: it is the look.
   let soft = true;
 
-  function resize() {
-    renderer.getDrawingBufferSize(bufferSize);
+  // width, height: the window's size in CSS pixels.
+  function resize(width = windowSize.x, height = windowSize.y) {
+    windowSize.set(width, height);
+    // Dense screens pack 2 or 3 real pixels into one CSS pixel; capping at
+    // 1.5 keeps the work down when the full-sharpness picture is on.
+    const real = Math.round(height * Math.min(window.devicePixelRatio, 1.5));
     // 448 lines tall, never more than the screen itself has.
-    const lines = soft ? Math.min(LINES, bufferSize.y) : bufferSize.y;
-    bufferSize.set(Math.round((lines * bufferSize.x) / bufferSize.y), lines);
+    const lines = soft ? Math.min(LINES, real) : real;
+    bufferSize.set(Math.round((lines * width) / height), lines);
+    renderer.setPixelRatio(1);
+    renderer.setSize(bufferSize.x, bufferSize.y, false); // false: CSS stretches the canvas to the window
     target.setSize(bufferSize.x, bufferSize.y);
     material.uniforms.uGrid.value.copy(bufferSize);
     material.uniforms.uAspect.value = bufferSize.x / bufferSize.y;
@@ -177,6 +193,5 @@ export function createPost(renderer) {
     resize();
   }
 
-  resize();
   return { render, resize, setSoft, isSoft: () => soft };
 }
