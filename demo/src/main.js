@@ -214,7 +214,7 @@ renderer.setAnimationLoop((timestamp) => {
 // F switches the soft 448-line picture on and off.
 const hint = document.getElementById('hint');
 function showSoft() {
-  hint.textContent = `tech demo · F: 480-line picture ${post.isSoft() ? 'on' : 'off'}`;
+  hint.textContent = `F: 480-line picture ${post.isSoft() ? 'on' : 'off'}`;
 }
 window.addEventListener('keydown', (event) => {
   if (event.key.toLowerCase() !== 'f') return;
