@@ -8,3 +8,6 @@ demo/src-v*/
 
 # Tool leftovers.
 .playwright-mcp/
+
+# Worktrees: separate working copies for changes in progress.
+.worktrees/
