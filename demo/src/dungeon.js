@@ -389,24 +389,25 @@ export function createDungeon() {
     if (key === 'about') {
       // THE SLEEPING GIANTS: four of them, each a different creature. The
       // marks on them are the only light. Each line: which giant, where it
-      // stands (x, z), and how far it is turned.
-      for (const [build, x, z, turn] of [[bearer, -4.6, -3.6, 0.6], [beast, 3.0, -4.4, -1.15], [sleeper, -1.2, -7.2, 0.05], [watcher, 4.4, -7.4, -0.3]]) {
+      // stands (x, z), how far it is turned, and its size beside the others.
+      for (const [build, x, z, turn, size] of [[bearer, -4.6, -3.6, 0.6, 1], [beast, 3.2, -4.6, -1.15, 0.68], [sleeper, -1.2, -7.2, 0.05, 1], [watcher, 4.4, -7.4, -0.3, 1]]) {
+        const big = GIANT * size;
         const made = build(0.74 + random() * 0.14);
         for (const geometry of made.parts) {
-          geometry.scale(GIANT, GIANT, GIANT);
+          geometry.scale(big, big, big);
           geometry.rotateY(turn);
           geometry.translate(cx + x, 0, z);
           stone.push(geometry);
         }
         // From a place on the giant to the same place in the room.
-        const place = (side, up, out) => [cx + x + (Math.cos(turn) * side + Math.sin(turn) * out) * GIANT, up * GIANT, z + (Math.cos(turn) * out - Math.sin(turn) * side) * GIANT];
+        const place = (side, up, out) => [cx + x + (Math.cos(turn) * side + Math.sin(turn) * out) * big, up * big, z + (Math.cos(turn) * out - Math.sin(turn) * side) * big];
         for (const at of made.eyes) {
           const eye = sheet(0.16, 0.07, 0xc9fff0, ...place(...at), false);
           eye.rotation.y = turn;
           scene.add(eye);
         }
-        const [side, up, out, size] = made.mark;
-        const mark = signs(size, size, 2, 2, 7780 + Math.round(x * 10 + z), ...place(side, up, out), turn);
+        const [side, up, out, wide] = made.mark;
+        const mark = signs(wide * size, wide * size, 2, 2, 7780 + Math.round(x * 10 + z), ...place(side, up, out), turn);
         scene.add(mark);
         pulsing.push([mark.material, x + z]);
         scene.add(lamp(GLOW, 10, ...place(...made.lamp), 15));
