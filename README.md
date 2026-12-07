@@ -12,7 +12,7 @@ room for each page.
 | Page | Room |
 | --- | --- |
 | Work | a sword sunk in a stone, under a shaft of light |
-| Writing | a wall cut with signs that light in slow waves |
+| Projects | a wall cut with signs that light in slow waves |
 | About | four sleeping giants of stone, lit only by the marks on them |
 | Contact | a broken floor with a portal turning in the pit beneath |
 

@@ -3,7 +3,7 @@
  *
  * WHAT IT IS
  * The site's pages, drawn like the pause menu of a late-1990s console
- * game. Four panels (Work, Writing, About, Contact) sit like the inside
+ * game. Four panels (Work, Projects, About, Contact) sit like the inside
  * walls of a box; turning the box brings the next one round. A cursor
  * picks an entry and a plate along the bottom says what it is.
  *
@@ -36,7 +36,7 @@ const FACES = [
     ['Placeholder project three', 'What it is and what it does, in a line or two.'],
     ['Placeholder project four', 'What it is and what it does, in a line or two.'],
   ] },
-  { key: 'writing', name: 'Writing', tint: [112, 66, 60], rows: [
+  { key: 'projects', name: 'Projects', tint: [112, 66, 60], rows: [
     ['Placeholder essay one', 'A sentence that says what the piece is about.'],
     ['Placeholder essay two', 'A sentence that says what the piece is about.'],
     ['Placeholder essay three', 'A sentence that says what the piece is about.'],
@@ -280,7 +280,7 @@ export function createMenu(onLeave) {
     return settle();
   });
 
-  // key: 'work', 'writing', 'about' or 'contact'. instantly: no fade.
+  // key: 'work', 'projects', 'about' or 'contact'. instantly: no fade.
   function show(key, instantly = false) {
     const index = FACES.findIndex((face) => face.key === key);
     if (index < 0) return;

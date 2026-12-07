@@ -28,7 +28,7 @@
  * - Ivy is flat see-through cards hung just in front of the stone.
  *
  * The links are placeholders: clicking one only sets the page address to
- * #work, #writing and so on.
+ * #work, #projects and so on.
  */
 
 import {
@@ -58,7 +58,7 @@ import { engravedTexture, ivyTexture, stoneTexture } from './textures.js';
 const LINKS = [
   // wide, tall, deep: size in metres. skew: how far the peak sits to one
   // side. base: height of the ground it stands on. lean, tip: tilt in radians.
-  { word: 'Writing', x: -8.0, z: 3.4, wide: 1.9, tall: 6.2, deep: 1.5, skew: 0.3, base: 0, lean: -0.04, tip: 0.05 },
+  { word: 'Projects', x: -8.0, z: 3.4, wide: 1.9, tall: 6.2, deep: 1.5, skew: 0.3, base: 0, lean: -0.04, tip: 0.05 },
   { word: 'Work', x: -3.5, z: 6.6, wide: 2.1, tall: 7.2, deep: 1.6, skew: -0.25, base: 0.42, lean: -0.02, tip: -0.03 },
   { word: 'About', x: 3.5, z: 6.6, wide: 2.0, tall: 6.6, deep: 1.5, skew: 0.3, base: 0.42, lean: -0.05, tip: 0.04 },
   { word: 'Contact', x: 8.0, z: 3.4, wide: 2.0, tall: 6.9, deep: 1.6, skew: -0.3, base: 0, lean: -0.03, tip: -0.05 },

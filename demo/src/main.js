@@ -139,7 +139,7 @@ const pages = createPages(() => {
 });
 const ENTER_SECONDS = 2.8; // from the click to standing in the doorway
 const LEAVE_SECONDS = 1.2;
-let inside = null; // the section chosen: 'work', 'writing', 'about', 'contact', or null in the forest
+let inside = null; // the section chosen: 'work', 'projects', 'about', 'contact', or null in the forest
 let travel = 0; // 0 = in the forest, 1 = through the door
 // Leaving the dungeon, the forest is picked up this far into the journey:
 // the gate's signs alight, the camera back at its usual place.

@@ -4,7 +4,7 @@
  * WHAT IT IS
  * Four stone rooms in a row, one for each page, joined by doorways:
  *   Work     a sword of legend sunk in a stone, under a shaft of light
- *   Writing  a wall cut with signs that light up in slow waves
+ *   Projects  a wall cut with signs that light up in slow waves
  *   About    four sleeping giants of stone, each a different creature
  *   Contact  a broken floor, and a portal turning in the pit beneath it
  * Choosing another page walks the camera through the doorways to its room.
@@ -50,7 +50,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { makeRng } from './rng.js';
 import { stoneTexture } from './textures.js';
 
-const ROOMS = ['work', 'writing', 'about', 'contact'];
+const ROOMS = ['work', 'projects', 'about', 'contact'];
 const SPACING = 16; // from the middle of one room to the middle of the next
 const HALF = 7; // a room reaches this far left and right of its middle
 const BACK = -9; // the far wall
@@ -414,7 +414,7 @@ export function createDungeon() {
       }
     }
 
-    if (key === 'writing') {
+    if (key === 'projects') {
       // A WALL OF SIGNS: the whole far wall is cut with them, and tablets
       // lean against it. The light moves through them (see update below).
       const wall = signs(11, 5.5, 12, 6, 7741, cx, 3.9, BACK + 0.06);

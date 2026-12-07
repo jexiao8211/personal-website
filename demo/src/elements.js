@@ -157,7 +157,7 @@ function standingFawn() {
 specimen('models', 'Fawn, side', 'Wanders round the ruin and among the trees, stopping to graze and look.', standingFawn(), [1, 0.1, 0.12]);
 specimen('models', 'Fawn, three-quarter', 'Flat-faced low-poly body, limbs joined to it as one skin, small pale spots.', standingFawn(), [0.8, 0.25, 1]);
 specimen('models', 'Fawn, from the front', 'Narrow deep chest, wide-set ears.', standingFawn(), [0.05, 0.1, 1]);
-view('models', 'The four link stones together', 'Work, Writing, About, Contact, as they stand in front of the ruin.', ['ground', 'ruins'], [0, 7, 21], [0, 3, 4], false);
+view('models', 'The four link stones together', 'Work, Projects, About, Contact, as they stand in front of the ruin.', ['ground', 'ruins'], [0, 7, 21], [0, 3, 4], false);
 
 // ---- Ruin ----
 view('ruin', 'Whole ruin', 'Platform, tower stump, four pillars, a little rubble, ivy. No link stones.', ['ground', 'ruins', 'no-links'], [0, 12, 19], [0, 1.5, -1], false);

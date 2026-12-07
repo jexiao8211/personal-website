@@ -2,7 +2,7 @@
  * pages.js — the section pages behind the gate.
  *
  * WHAT IT IS
- * Work, Writing, About and Contact as an ordinary web page: real text that
+ * Work, Projects, About and Contact as an ordinary web page: real text that
  * scrolls, a bar of links along the top. It is laid over the dungeon
  * (dungeon.js), which main.js draws behind it.
  *
@@ -89,7 +89,7 @@ export function createPages(onLeave) {
     if (isOpen() && event.key === 'Escape') onLeave();
   });
 
-  // key: 'work', 'writing', 'about' or 'contact'. instantly: no light, no fade.
+  // key: 'work', 'projects', 'about' or 'contact'. instantly: no light, no fade.
   function show(key, instantly = false) {
     const section = SECTIONS.find((each) => each.key === key);
     if (!section) return;
