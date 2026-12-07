@@ -60,6 +60,7 @@ const TILE = 4; // one copy of the stone texture covers this many units
 const EYE = new Vector3(0, 2.6, 5.2); // where the camera stands in a room
 const GLOW = 0x9fe6d2; // the gate's pale green light
 const DARK = 0x070a08;
+const FUR = 0.6; // a giant's body is this much darker than the stone it wears
 const DARK_SHADE = 0.12; // a tint that makes stone read as a hole
 const GIANT = 0.8; // the giants' size: 1 would put the tallest through the roof
 
@@ -118,15 +119,17 @@ function limb(a, b, from, to, sides, shade) {
 //   mark   where the lit sign on it goes: [x, y, z, size]
 //   lamp   where the light it casts sits
 // The room then turns it, shrinks it by GIANT and stands it in its place.
-// s is how dark its stone is.
+// s is how dark its stone is. Its body (f) is darker than the masonry,
+// plates and joints on it, as hide is darker than armour.
 
 // ONE: THE BEARER. Bent double under a tower that has grown out of its
 // back, its long arms hanging until the fists rest on the floor.
 function bearer(s) {
+  const f = s * FUR;
   const parts = [
     column(1.0, 0.9, 0.7, 8, 0, 3.55, -0.2, s), // hips
-    limb([0, 3.6, -0.2], [0, 5.6, 0.7], 1.0, 1.4, 8, s), // the back, leaning far forward
-    limb([-1.6, 5.7, 0.6], [1.6, 5.7, 0.6], 0.78, 0.78, 7, s * 1.05), // a yoke of shoulders
+    limb([0, 3.6, -0.2], [0, 5.6, 0.7], 1.0, 1.4, 8, f), // the back, leaning far forward
+    limb([-1.6, 5.7, 0.6], [1.6, 5.7, 0.6], 0.78, 0.78, 7, f * 1.05), // a yoke of shoulders
     column(0.32, 0.46, 0.8, 7, 0, 5.45, 1.6, s * 1.06), // the head, hung low in front
     box(0.7, 0.2, 0.34, 0, 5.78, 1.76, s * 0.84, 0, 0.3), // brow
     box(0.5, 0.5, 0.1, 0, 5.3, 2.02, s * 0.9), // a flat mask of a face
@@ -139,24 +142,25 @@ function bearer(s) {
   for (const side of [-1, 1]) {
     parts.push(
       column(0.6, 0.86, 0.5, 7, side * 1.0, 0.25, 0.1, s * 0.9), // foot
-      limb([side * 1.0, 0.4, 0], [side * 0.9, 2.0, 0.3], 0.56, 0.44, 7, s), // shin
+      limb([side * 1.0, 0.4, 0], [side * 0.9, 2.0, 0.3], 0.56, 0.44, 7, f), // shin
       column(0.52, 0.46, 0.36, 6, side * 0.9, 2.05, 0.34, s * 1.08), // knee, bent
-      limb([side * 0.9, 2.0, 0.3], [side * 0.7, 3.5, -0.2], 0.46, 0.62, 7, s * 0.96), // thigh
-      limb([side * 1.8, 5.6, 0.6], [side * 2.1, 3.5, 1.0], 0.52, 0.42, 6, s), // upper arm
-      limb([side * 2.1, 3.5, 1.0], [side * 2.0, 1.0, 1.5], 0.4, 0.62, 6, s * 0.95), // forearm, thick at the wrist
+      limb([side * 0.9, 2.0, 0.3], [side * 0.7, 3.5, -0.2], 0.46, 0.62, 7, f * 0.96), // thigh
+      limb([side * 1.8, 5.6, 0.6], [side * 2.1, 3.5, 1.0], 0.52, 0.42, 6, f), // upper arm
+      limb([side * 2.1, 3.5, 1.0], [side * 2.0, 1.0, 1.5], 0.4, 0.62, 6, f * 0.95), // forearm, thick at the wrist
       column(0.56, 0.68, 0.8, 6, side * 2.0, 0.42, 1.56, s * 1.04), // fist, on the floor
       box(1.0, 0.2, 1.1, side * 1.75, 6.2, 0.55, s * 0.84), // a plate on the shoulder
     );
   }
-  return { parts, eyes: [[-0.13, 5.36, 2.09], [0.13, 5.36, 2.09]], mark: [-0.3, 7.3, 0.39, 0.8], lamp: [0, 5, 3.2] };
+  return { parts, eyes: [[-0.13, 5.36, 2.09], [0.13, 5.36, 2.09]], mark: [-0.3, 7.3, 0.39, 0.8], lamp: [0, 4.0, 4.4] };
 }
 
 // TWO: THE WATCHER. Tall and narrow on legs like pillars, leaning on a
 // column it carries as a staff, with a stone arch for a crown.
 function watcher(s) {
+  const f = s * FUR;
   const parts = [
     column(0.72, 0.6, 0.6, 8, 0, 5.0, 0, s), // hips
-    limb([0, 5.1, 0], [0, 7.0, 0.1], 0.58, 0.95, 8, s), // a small chest, widest at the top
+    limb([0, 5.1, 0], [0, 7.0, 0.1], 0.58, 0.95, 8, f), // a small chest, widest at the top
     column(0.26, 0.34, 0.7, 7, 0, 7.65, 0.2, s * 1.06), // head
     box(0.5, 0.16, 0.28, 0, 7.86, 0.34, s * 0.84, 0, 0.3), // brow
     box(0.14, 0.9, 0.14, -0.5, 8.2, 0.1, s * 0.9), // the arch: two posts
@@ -165,19 +169,19 @@ function watcher(s) {
     box(1.5, 4.6, 0.2, 0, 4.9, -0.6, s * 0.78, 0, 0.05), // a long slab down its back, like a cloak
     column(0.2, 0.27, 8.2, 6, 1.8, 4.1, 1.6, s * 1.02), // the staff: a whole column
     box(0.62, 0.3, 0.62, 1.8, 8.3, 1.6, s * 0.86), // with its capital still on
-    limb([1.1, 7.0, 0.1], [1.55, 5.7, 0.8], 0.36, 0.3, 6, s), // the arm that holds it
-    limb([1.55, 5.7, 0.8], [1.78, 6.0, 1.5], 0.3, 0.36, 6, s * 0.95),
+    limb([1.1, 7.0, 0.1], [1.55, 5.7, 0.8], 0.36, 0.3, 6, f), // the arm that holds it
+    limb([1.55, 5.7, 0.8], [1.78, 6.0, 1.5], 0.3, 0.36, 6, f * 0.95),
     column(0.36, 0.36, 0.5, 6, 1.8, 6.05, 1.6, s * 1.04), // its hand round the staff
-    limb([-1.1, 7.0, 0.1], [-1.3, 5.0, 0.1], 0.36, 0.3, 6, s), // the other arm hangs
-    limb([-1.3, 5.0, 0.1], [-1.25, 3.0, 0.35], 0.3, 0.4, 6, s * 0.95),
+    limb([-1.1, 7.0, 0.1], [-1.3, 5.0, 0.1], 0.36, 0.3, 6, f), // the other arm hangs
+    limb([-1.3, 5.0, 0.1], [-1.25, 3.0, 0.35], 0.3, 0.4, 6, f * 0.95),
     column(0.34, 0.42, 0.6, 6, -1.25, 2.7, 0.4, s * 1.04),
   ];
   for (const side of [-1, 1]) {
     parts.push(
       column(0.44, 0.62, 0.4, 7, side * 0.55, 0.2, 0.08, s * 0.9), // foot
-      limb([side * 0.55, 0.3, 0], [side * 0.5, 2.6, 0.1], 0.4, 0.3, 7, s), // a very long shin
+      limb([side * 0.55, 0.3, 0], [side * 0.5, 2.6, 0.1], 0.4, 0.3, 7, f), // a very long shin
       column(0.4, 0.34, 0.3, 6, side * 0.5, 2.62, 0.14, s * 1.08), // knee
-      limb([side * 0.5, 2.6, 0.1], [side * 0.45, 4.8, 0], 0.32, 0.46, 7, s * 0.96), // thigh
+      limb([side * 0.5, 2.6, 0.1], [side * 0.45, 4.8, 0], 0.32, 0.46, 7, f * 0.96), // thigh
       box(0.9, 0.2, 0.9, side * 1.05, 7.16, 0.1, s * 0.84), // shoulder plate
     );
   }
@@ -187,21 +191,22 @@ function watcher(s) {
 // THREE: THE SLEEPER. Sitting on the floor with its knees drawn up and its
 // hands on them, horned head bowed, great wings of slab folded behind.
 function sleeper(s) {
+  const f = s * FUR;
   const parts = [
     column(1.0, 1.2, 0.9, 8, 0, 0.5, -0.3, s), // seat
-    limb([0, 0.8, -0.3], [0, 3.9, 0.1], 1.05, 1.4, 8, s), // body
-    limb([-1.6, 4.0, 0.1], [1.6, 4.0, 0.1], 0.72, 0.72, 7, s * 1.05), // shoulders
+    limb([0, 0.8, -0.3], [0, 3.9, 0.1], 1.05, 1.4, 8, f), // body
+    limb([-1.6, 4.0, 0.1], [1.6, 4.0, 0.1], 0.72, 0.72, 7, f * 1.05), // shoulders
     column(0.42, 0.56, 0.95, 7, 0, 4.8, 0.5, s * 1.06), // a heavy head, bowed
     box(0.84, 0.22, 0.36, 0, 5.12, 0.74, s * 0.84, 0, 0.3), // brow
   ];
   for (const side of [-1, 1]) {
     parts.push(
-      limb([side * 0.7, 0.7, 0], [side * 0.95, 2.1, 1.5], 0.62, 0.5, 7, s * 0.96), // thigh, up to the knee
+      limb([side * 0.7, 0.7, 0], [side * 0.95, 2.1, 1.5], 0.62, 0.5, 7, f * 0.96), // thigh, up to the knee
       column(0.52, 0.48, 0.36, 6, side * 0.95, 2.14, 1.52, s * 1.08), // knee
-      limb([side * 0.95, 2.1, 1.5], [side * 1.0, 0.35, 2.3], 0.46, 0.4, 7, s), // shin, down to the floor
+      limb([side * 0.95, 2.1, 1.5], [side * 1.0, 0.35, 2.3], 0.46, 0.4, 7, f), // shin, down to the floor
       box(0.7, 0.4, 1.0, side * 1.0, 0.2, 2.6, s * 0.9), // foot
-      limb([side * 1.8, 3.9, 0.1], [side * 1.7, 2.7, 0.9], 0.46, 0.4, 6, s), // upper arm
-      limb([side * 1.7, 2.7, 0.9], [side * 1.05, 2.5, 1.6], 0.38, 0.46, 6, s * 0.95), // forearm, hand on the knee
+      limb([side * 1.8, 3.9, 0.1], [side * 1.7, 2.7, 0.9], 0.46, 0.4, 6, f), // upper arm
+      limb([side * 1.7, 2.7, 0.9], [side * 1.05, 2.5, 1.6], 0.38, 0.46, 6, f * 0.95), // forearm, hand on the knee
       limb([side * 0.4, 5.05, 0.45], [side * 1.2, 5.7, 0.1], 0.2, 0.14, 5, s * 1.1), // horn: out
       limb([side * 1.2, 5.7, 0.1], [side * 1.35, 6.6, 0.3], 0.14, 0.04, 5, s * 1.1), // and up
     );
@@ -218,14 +223,15 @@ function sleeper(s) {
 // FOUR: THE BEAST. On four legs, long as a hall, its head lowered to the
 // floor on a thick neck, tusks out in front, standing stones down its spine.
 function beast(s) {
+  const f = s * FUR;
   const parts = [
-    limb([0, 3.7, -2.6], [0, 4.0, 1.6], 1.2, 1.45, 8, s), // the barrel of the body
+    limb([0, 3.7, -2.6], [0, 4.0, 1.6], 1.2, 1.45, 8, f), // the barrel of the body
     column(0.9, 1.4, 1.1, 7, 0, 5.0, 1.1, s * 1.04), // a hump over the shoulders
-    limb([0, 4.3, 1.8], [0, 3.2, 3.6], 0.9, 0.6, 7, s * 0.97), // neck, reaching down and forward
-    limb([0, 3.2, 3.5], [0, 2.4, 4.5], 0.64, 0.44, 7, s * 1.06), // head
+    limb([0, 4.3, 1.8], [0, 3.2, 3.6], 0.9, 0.6, 7, f * 0.97), // neck, reaching down and forward
+    limb([0, 3.2, 3.5], [0, 2.4, 4.5], 0.64, 0.44, 7, f * 1.06), // head
     box(1.0, 0.2, 0.5, 0, 3.4, 3.9, s * 0.84, 0, 0.7), // brow
-    limb([0, 3.9, -2.7], [0, 2.4, -3.5], 0.42, 0.24, 6, s * 0.95), // tail: down
-    limb([0, 2.4, -3.5], [0, 1.2, -3.4], 0.24, 0.1, 6, s * 0.95), // and hanging
+    limb([0, 3.9, -2.7], [0, 2.4, -3.5], 0.42, 0.24, 6, f * 0.95), // tail: down
+    limb([0, 2.4, -3.5], [0, 1.2, -3.4], 0.24, 0.1, 6, f * 0.95), // and hanging
   ];
   // Standing stones along its back, tallest over the hump.
   for (let i = 0; i < 5; i++) {
@@ -235,11 +241,11 @@ function beast(s) {
   }
   for (const side of [-1, 1]) {
     parts.push(
-      limb([side * 1.1, 3.7, 1.5], [side * 1.25, 1.8, 1.75], 0.62, 0.46, 7, s), // front leg
-      limb([side * 1.25, 1.8, 1.75], [side * 1.25, 0.4, 1.5], 0.42, 0.56, 7, s * 0.95),
+      limb([side * 1.1, 3.7, 1.5], [side * 1.25, 1.8, 1.75], 0.62, 0.46, 7, f), // front leg
+      limb([side * 1.25, 1.8, 1.75], [side * 1.25, 0.4, 1.5], 0.42, 0.56, 7, f * 0.95),
       column(0.6, 0.82, 0.45, 7, side * 1.25, 0.22, 1.56, s * 0.9),
-      limb([side * 1.0, 3.5, -2.3], [side * 1.2, 1.9, -2.8], 0.64, 0.44, 7, s), // back leg
-      limb([side * 1.2, 1.9, -2.8], [side * 1.2, 0.4, -2.4], 0.4, 0.54, 7, s * 0.95),
+      limb([side * 1.0, 3.5, -2.3], [side * 1.2, 1.9, -2.8], 0.64, 0.44, 7, f), // back leg
+      limb([side * 1.2, 1.9, -2.8], [side * 1.2, 0.4, -2.4], 0.4, 0.54, 7, f * 0.95),
       column(0.58, 0.8, 0.45, 7, side * 1.2, 0.22, -2.36, s * 0.9),
       box(0.22, 1.0, 2.6, side * 1.42, 4.2, -0.5, s * 0.82), // a run of old wall along its flank
       limb([side * 0.4, 2.7, 4.1], [side * 1.0, 2.5, 4.9], 0.2, 0.13, 5, s * 1.12), // tusk: out
@@ -381,7 +387,7 @@ export function createDungeon() {
       // THE SLEEPING GIANTS: four of them, each a different creature. The
       // marks on them are the only light. Each line: which giant, where it
       // stands (x, z), and how far it is turned.
-      for (const [build, x, z, turn] of [[bearer, -4.6, -2.8, 0.5], [beast, 4.6, -3.5, -0.95], [watcher, -2.8, -7.2, 0.15], [sleeper, 2.6, -7.0, -0.15]]) {
+      for (const [build, x, z, turn] of [[bearer, -4.8, -3.0, 0.55], [sleeper, 4.5, -2.8, -0.7], [watcher, -3.4, -7.3, 0.2], [beast, 2.4, -6.4, -1.1]]) {
         const made = build(0.74 + random() * 0.14);
         for (const geometry of made.parts) {
           geometry.scale(GIANT, GIANT, GIANT);
@@ -400,7 +406,7 @@ export function createDungeon() {
         const mark = signs(size, size, 2, 2, 7780 + Math.round(x * 10 + z), ...place(side, up, out), turn);
         scene.add(mark);
         pulsing.push([mark.material, x + z]);
-        scene.add(lamp(GLOW, 13, ...place(...made.lamp), 15));
+        scene.add(lamp(GLOW, 10, ...place(...made.lamp), 15));
       }
     }
 
