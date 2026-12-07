@@ -25,7 +25,7 @@
  *   ruins.js -> light.js -> shafts.js -> fog.js -> camera.js -> post.js
  */
 
-import { Raycaster, Scene, Timer, Vector2, WebGLRenderer } from 'three';
+import { Raycaster, Scene, Timer, Vector2, Vector3, WebGLRenderer } from 'three';
 import { createGround } from './ground.js';
 import { createFerns } from './ferns.js';
 import { createTrees } from './trees.js';
@@ -39,6 +39,7 @@ import { createCrow } from './crow.js';
 import { createFawn } from './fawn.js';
 import { createPages } from './pages.js';
 import { createDungeon } from './dungeon.js';
+import { createSound } from './sound.js';
 
 const canvas = document.getElementById('view');
 const caption = document.getElementById('caption');
@@ -175,6 +176,34 @@ function stretch(from, to) {
   return t * t * (3 - 2 * t);
 }
 
+// SOUND: wind in the forest, a hum in the dungeon, the crow's caw (sound.js).
+// It starts off, because browsers only allow sound after a click or a key.
+const sound = createSound();
+const soundButton = document.getElementById('sound');
+function setSound(on) {
+  sound.set(on);
+  soundButton.textContent = `sound: ${on ? 'on' : 'off'}`;
+  soundButton.setAttribute('aria-pressed', on);
+}
+soundButton.addEventListener('click', () => setSound(!sound.isOn()));
+window.addEventListener('keydown', (event) => {
+  if (event.key.toLowerCase() === 'm' && !event.ctrlKey && !event.metaKey && !event.altKey) setSound(!sound.isOn());
+});
+// If it was on last visit, turn it back on at the first click or key press.
+if (sound.remembered) {
+  soundButton.textContent = 'sound: on (click anywhere)';
+  const wake = (event) => {
+    window.removeEventListener('pointerdown', wake);
+    window.removeEventListener('keydown', wake);
+    if (event.target !== soundButton && event.key?.toLowerCase() !== 'm') setSound(true);
+  };
+  window.addEventListener('pointerdown', wake);
+  window.addEventListener('keydown', wake);
+}
+const crowWas = new Vector3(); // where the crow was last frame
+let crowStill = true;
+let nextCall = 20; // seconds until the crow next calls from its perch
+
 // Timer measures the time between frames. connect() makes it pause while
 // the browser tab is hidden, so nothing jumps when you return.
 const timer = new Timer();
@@ -200,6 +229,16 @@ renderer.setAnimationLoop((timestamp) => {
   rig.update(delta);
   shafts.update(elapsed);
   crow.update(elapsed, delta);
+  // The crow calls as it leaves a perch, and now and then while it sits.
+  const still = crow.group.position.distanceTo(crowWas) < 0.005;
+  crowWas.copy(crow.group.position);
+  nextCall -= delta;
+  if ((crowStill && !still) || nextCall < 0) {
+    sound.caw(nextCall < 0 ? 0.6 : 1);
+    nextCall = 25 + Math.random() * 40;
+  }
+  crowStill = still;
+  sound.setBelow(inside && travel === 1 ? 1 : 0);
   if (!reducedMotion.matches) fawn.update(delta);
 
   if (inside && travel === 1) {
@@ -214,7 +253,7 @@ renderer.setAnimationLoop((timestamp) => {
 // F switches the soft 448-line picture on and off.
 const hint = document.getElementById('hint');
 function showSoft() {
-  hint.textContent = `F: 480-line picture ${post.isSoft() ? 'on' : 'off'}`;
+  hint.textContent = `F: 480-line picture ${post.isSoft() ? 'on' : 'off'} · M: sound`;
 }
 window.addEventListener('keydown', (event) => {
   if (event.key.toLowerCase() !== 'f') return;

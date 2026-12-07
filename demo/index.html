@@ -20,6 +20,13 @@
         pointer-events: none; user-select: none;
       }
       #caption.on { opacity: 0.9; }
+      #sound {
+        position: fixed; right: 12px; bottom: 8px; z-index: 12; padding: 2px 4px;
+        font: 11px/1.2 ui-monospace, Consolas, monospace; letter-spacing: 0.04em;
+        color: #dfe6d8; background: none; border: 0; opacity: 0.7; cursor: pointer;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+      }
+      #sound:hover, #sound:focus-visible { opacity: 1; text-decoration: underline; }
       @media (prefers-reduced-motion: reduce) { #caption { transition: none; } }
     </style>
   </head>
@@ -27,6 +34,7 @@
     <canvas id="view"></canvas>
     <p id="caption" aria-live="polite"></p>
     <p id="hint"></p>
+    <button id="sound" type="button" aria-pressed="false">sound: off</button>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
