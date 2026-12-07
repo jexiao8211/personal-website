@@ -390,7 +390,7 @@ export function createDungeon() {
       // THE SLEEPING GIANTS: four of them, each a different creature. The
       // marks on them are the only light. Each line: which giant, where it
       // stands (x, z), how far it is turned, and its size beside the others.
-      for (const [build, x, z, turn, size] of [[bearer, -4.6, -3.6, 0.6, 1], [beast, 3.2, -4.6, -1.15, 0.68], [sleeper, -1.2, -7.2, 0.05, 1], [watcher, 4.4, -7.4, -0.3, 1]]) {
+      for (const [build, x, z, turn, size] of [[bearer, -4.6, -3.6, 0.6, 1], [beast, 2.3, -4.4, -1.15, 0.68], [sleeper, -1.2, -7.2, 0.05, 1], [watcher, 4.4, -7.4, -0.3, 1]]) {
         const big = GIANT * size;
         const made = build(0.74 + random() * 0.14);
         for (const geometry of made.parts) {
