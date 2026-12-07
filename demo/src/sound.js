@@ -1,15 +1,26 @@
 /*
- * sound.js — the forest's wind, the dungeon's hum, and the crow's caw.
+ * sound.js — the forest's air, the dungeon's hum, and the crow.
  *
  * WHAT IT IS
- * Three sounds, all made in code as they play. There are no sound files.
+ * Two recordings (the forest, and a real crow's caw, in public/sounds) and
+ * a handful of sounds made in code as they play (a faint wind under the
+ * forest, the dungeon, the crow's wings).
  *
  * HOW IT WORKS
  * The browser's Web Audio system is a box of small parts ("nodes") that
  * you wire together: things that make a signal, things that shape it, and
  * the loudspeaker at the end.
+ * - A recording is fetched, unpacked into a long list of numbers (a
+ *   "buffer"), and played from that list.
+ * - THE OLD-CONSOLE SOUND. A recording is a list of loudness values, many
+ *   thousand a second. Old consoles had little memory, so they kept far
+ *   fewer values a second and stored each one coarsely. retro() does the
+ *   same to our recordings: it keeps one value where there were several
+ *   and rounds it to one of a few hundred steps. The result is duller and
+ *   a little gritty, like the picture.
  * - "Noise" is hiss: every pitch at once. Passed through a filter that
- *   only lets low pitches by, hiss becomes wind.
+ *   only lets low pitches by, hiss becomes wind; a very short puff of it
+ *   is a wingbeat.
  * - An "oscillator" hums at one pitch. Two of them a hair apart beat
  *   slowly against each other, which is the dungeon's drone.
  * - A "gain" is a volume knob. Turning knobs slowly, by hand or with a
@@ -21,6 +32,14 @@
 
 const KEY = 'sound'; // where the choice is remembered
 
+// Knobs to turn by ear.
+const RETRO_RATE = 11025; // values kept per second (a CD keeps 44,100)
+const RETRO_STEPS = 256; // how many loudness steps each value may take
+const FOREST_LOUD = 0.7; // the forest recording
+const WIND_LOUD = 0.1; // the made-up wind under it: one tenth of what it was
+const CAW_LOUD = 0.5;
+const FLAP_LOUD = 0.05;
+
 export function createSound() {
   let context = null; // made on the first switch-on
   let master = null;
@@ -29,21 +48,58 @@ export function createSound() {
   let on = false;
   let below = 0; // 0 = in the forest, 1 = in the dungeon
   let dripTimer = 0;
+  let hiss = null; // the noise buffer, shared by everything that uses it
+  let cawSound = null; // the crow recording, once it has arrived
+
+  // Fetch a recording and make it sound like an old console's (see the top).
+  async function recording(file) {
+    const reply = await fetch(`sounds/${file}`);
+    const heard = await context.decodeAudioData(await reply.arrayBuffer());
+    return retro(heard);
+  }
+  function retro(heard) {
+    const step = Math.max(1, Math.round(heard.sampleRate / RETRO_RATE));
+    const half = RETRO_STEPS / 2;
+    const out = context.createBuffer(1, heard.length, heard.sampleRate);
+    const data = out.getChannelData(0);
+    for (let from = 0; from < heard.length; from += step) {
+      const to = Math.min(from + step, heard.length);
+      let sum = 0; // the average of this stretch, over both ears
+      for (let c = 0; c < heard.numberOfChannels; c++) {
+        const channel = heard.getChannelData(c);
+        for (let i = from; i < to; i++) sum += channel[i];
+      }
+      const value = Math.round((sum / ((to - from) * heard.numberOfChannels)) * half) / half;
+      data.fill(value, from, to); // held for the whole stretch
+    }
+    return out;
+  }
+  // The part of a recording that is not silence, so a loop has no gap in it.
+  function sounding(buffer) {
+    const data = buffer.getChannelData(0);
+    let first = 0;
+    let last = data.length - 1;
+    while (first < last && Math.abs(data[first]) < 0.004) first++;
+    while (last > first && Math.abs(data[last]) < 0.004) last--;
+    return [first / buffer.sampleRate, (last + 1) / buffer.sampleRate];
+  }
 
   // Two seconds of hiss, played round and round.
   function noise() {
-    const buffer = context.createBuffer(1, context.sampleRate * 2, context.sampleRate);
-    const data = buffer.getChannelData(0);
-    let last = 0;
-    for (let i = 0; i < data.length; i++) {
-      // Each value leans on the one before, which takes the harsh edge off.
-      last = (last + 0.04 * (Math.random() * 2 - 1)) / 1.04;
-      data[i] = last * 6;
+    if (!hiss) {
+      hiss = context.createBuffer(1, context.sampleRate * 2, context.sampleRate);
+      const data = hiss.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < data.length; i++) {
+        // Each value leans on the one before, which takes the harsh edge off.
+        last = (last + 0.04 * (Math.random() * 2 - 1)) / 1.04;
+        data[i] = last * 6;
+      }
     }
     const source = context.createBufferSource();
-    source.buffer = buffer;
+    source.buffer = hiss;
     source.loop = true;
-    source.start();
+    source.start(0, Math.random() * 2); // each user starts somewhere else in it
     return source;
   }
   function gain(amount, into) {
@@ -81,14 +137,29 @@ export function createSound() {
     context = new AudioContext();
     master = gain(0, context.destination);
 
-    // THE FOREST: low wind that rises and falls, and a faint stir of leaves.
+    // THE FOREST: a recording of one, played round and round, and under it,
+    // very quietly, a made-up wind that rises and falls.
     forest = gain(1, master);
-    const wind = gain(0.5, forest);
+    recording('forest.mp3')
+      .then((buffer) => {
+        const loop = context.createBufferSource();
+        loop.buffer = buffer;
+        loop.loop = true;
+        [loop.loopStart, loop.loopEnd] = sounding(buffer);
+        loop.connect(gain(FOREST_LOUD, forest));
+        loop.start(0, loop.loopStart);
+      })
+      .catch(() => {}); // no recording: the wind alone
+    recording('caw.wav')
+      .then((buffer) => (cawSound = buffer))
+      .catch(() => {});
+    const made = gain(WIND_LOUD, forest);
+    const wind = gain(0.5, made);
     const windTone = filter('lowpass', 420, wind);
     noise().connect(windTone);
     sway(wind.gain, 0.07, 0.22); // gusts, about every 14 seconds
     sway(windTone.frequency, 0.045, 160);
-    const leaves = gain(0.05, forest);
+    const leaves = gain(0.05, made);
     noise().connect(filter('bandpass', 3200, leaves, 0.6));
     sway(leaves.gain, 0.11, 0.035);
 
@@ -136,45 +207,32 @@ export function createSound() {
     }, 1800 + Math.random() * 5200);
   }
 
-  // The crow: two or three harsh calls. A buzzing tone, made rough by
-  // switching its loudness up and down very fast, through a filter that
-  // gives it the hollow sound of a throat. loudness: 0 to 1.
+  // The crow's call: the recording, a little higher or lower each time so
+  // it never sounds quite the same twice. loudness: 0 to 1.
   function caw(loudness = 1) {
+    if (!on || below > 0.5 || !cawSound) return;
+    const call = context.createBufferSource();
+    call.buffer = cawSound;
+    call.playbackRate.value = 0.92 + Math.random() * 0.16;
+    call.connect(gain(CAW_LOUD * loudness, forest));
+    call.start();
+  }
+
+  // One wingbeat: a short soft puff of air. Hiss through a filter that
+  // keeps the middle pitches, loud at once and gone in a tenth of a second.
+  function flap(loudness = 1) {
     if (!on || below > 0.5) return;
-    const calls = 2 + Math.floor(Math.random() * 2);
-    for (let i = 0; i < calls; i++) {
-      const start = context.currentTime + 0.05 + i * (0.34 + Math.random() * 0.06);
-      const long = 0.2 + Math.random() * 0.07;
-      const voice = context.createOscillator();
-      voice.type = 'sawtooth';
-      const pitch = 520 + Math.random() * 60;
-      voice.frequency.setValueAtTime(pitch, start);
-      voice.frequency.linearRampToValueAtTime(pitch * 1.12, start + long * 0.25);
-      voice.frequency.linearRampToValueAtTime(pitch * 0.78, start + long);
-      const rough = context.createGain(); // the rasp
-      rough.gain.value = 0.55;
-      const rasp = context.createOscillator();
-      rasp.type = 'square';
-      rasp.frequency.value = 68 + Math.random() * 14;
-      const raspDepth = context.createGain();
-      raspDepth.gain.value = 0.45;
-      rasp.connect(raspDepth).connect(rough.gain);
-      const shape = context.createGain(); // loud at once, then dying away
-      shape.gain.setValueAtTime(0.0001, start);
-      shape.gain.exponentialRampToValueAtTime(0.16 * loudness, start + 0.02);
-      shape.gain.setValueAtTime(0.16 * loudness, start + long * 0.6);
-      shape.gain.exponentialRampToValueAtTime(0.0001, start + long);
-      const throat = filter('bandpass', 1500, shape, 1.4);
-      const breath = filter('bandpass', 2600, shape, 2);
-      voice.connect(rough);
-      rough.connect(throat);
-      rough.connect(breath);
-      shape.connect(forest);
-      voice.start(start);
-      rasp.start(start);
-      voice.stop(start + long + 0.05);
-      rasp.stop(start + long + 0.05);
-    }
+    const now = context.currentTime;
+    const shape = gain(0, forest);
+    shape.gain.setValueAtTime(0.0001, now);
+    shape.gain.exponentialRampToValueAtTime(FLAP_LOUD * loudness, now + 0.025);
+    shape.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
+    const air = filter('bandpass', 1500 + Math.random() * 500, shape, 0.8);
+    air.frequency.setValueAtTime(air.frequency.value, now);
+    air.frequency.exponentialRampToValueAtTime(700, now + 0.13); // the pitch falls as the wing comes down
+    const puff = noise();
+    puff.connect(air);
+    puff.stop(now + 0.15);
   }
 
   // Turn the sound on or off. Must be called from a click or a key press.
@@ -225,5 +283,5 @@ export function createSound() {
     });
   }
 
-  return { set, isOn: () => on, remembered, setBelow, caw, level };
+  return { set, isOn: () => on, remembered, setBelow, caw, flap, level };
 }

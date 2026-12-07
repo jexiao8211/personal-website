@@ -573,5 +573,9 @@ export function createCrow(stones) {
   }
 
   showPerched(0);
-  return { group: crow, flyTo, update, pose };
+  // Which wingbeat it is on since leaving the perch (0, 1, 2 ...), or -1
+  // when it is not in the air. Each new number is the start of a downstroke.
+  const wingbeat = () => (stage === 'air' ? Math.floor(beat) : -1);
+
+  return { group: crow, flyTo, update, pose, wingbeat };
 }

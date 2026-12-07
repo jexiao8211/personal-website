@@ -203,6 +203,7 @@ if (sound.remembered) {
 const crowWas = new Vector3(); // where the crow was last frame
 let crowStill = true;
 let nextCall = 20; // seconds until the crow next calls from its perch
+let wingbeat = -1; // the crow's wingbeat last frame (-1 = not flying)
 
 // Timer measures the time between frames. connect() makes it pause while
 // the browser tab is hidden, so nothing jumps when you return.
@@ -238,6 +239,10 @@ renderer.setAnimationLoop((timestamp) => {
     nextCall = 25 + Math.random() * 40;
   }
   crowStill = still;
+  // Each downstroke of its wings is a soft puff, the first ones strongest.
+  const beatNow = crow.wingbeat();
+  if (beatNow !== wingbeat && beatNow >= 0) sound.flap(beatNow < 2 ? 1 : 0.7);
+  wingbeat = beatNow;
   sound.setBelow(inside && travel === 1 ? 1 : 0);
   if (!reducedMotion.matches) fawn.update(delta);
 
@@ -283,3 +288,4 @@ window.forestTravel = () => ({ inside, travel });
 // Is anything sounding? Gives the loudest value heard in a short listen.
 window.forestSound = () => sound.level();
 window.forestCaw = () => sound.caw();
+window.forestFlap = () => sound.flap();
