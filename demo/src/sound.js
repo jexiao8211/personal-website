@@ -254,10 +254,10 @@ export function createSound() {
     if (on && !context) build();
     if (!context) return;
     if (on) context.resume();
-    master.gain.setTargetAtTime(on ? 0.5 : 0, context.currentTime, 0.4);
+    master.gain.setTargetAtTime(on ? 0.5 : 0, context.currentTime, on ? 0.4 : 0.08); // in gently, out at once
     clearTimeout(dripTimer);
     if (on) scheduleDrip();
-    else setTimeout(() => !on && context.suspend(), 2500); // stop working once it has faded
+    else setTimeout(() => !on && context.suspend(), 600); // stop working once it has faded
   }
 
   // amount: 0 = in the forest, 1 = in the dungeon. Called every frame.

@@ -181,17 +181,27 @@ function setSound(on) {
   soundButton.textContent = `sound: ${on ? 'on' : 'off'}`;
   soundButton.setAttribute('aria-pressed', on);
 }
-soundButton.addEventListener('click', () => setSound(!sound.isOn()));
+// If it was on last visit it comes back on at the first click or key press
+// (a page may not start sound by itself). Until then the button already
+// reads "on", so pressing the button or M in that time means "off".
+let waiting = sound.remembered;
+function toggleSound() {
+  setSound(waiting ? false : !sound.isOn());
+  waiting = false;
+}
+soundButton.addEventListener('click', toggleSound);
 window.addEventListener('keydown', (event) => {
-  if (event.key.toLowerCase() === 'm' && !event.ctrlKey && !event.metaKey && !event.altKey) setSound(!sound.isOn());
+  if (event.key.toLowerCase() === 'm' && !event.ctrlKey && !event.metaKey && !event.altKey) toggleSound();
 });
-// If it was on last visit, turn it back on at the first click or key press.
-if (sound.remembered) {
+if (waiting) {
   soundButton.textContent = 'sound: on (click anywhere)';
   const wake = (event) => {
+    if (event.target === soundButton || event.key?.toLowerCase() === 'm') return; // toggleSound deals with these
     window.removeEventListener('pointerdown', wake);
     window.removeEventListener('keydown', wake);
-    if (event.target !== soundButton && event.key?.toLowerCase() !== 'm') setSound(true);
+    if (!waiting) return; // already switched by hand
+    waiting = false;
+    setSound(true);
   };
   window.addEventListener('pointerdown', wake);
   window.addEventListener('keydown', wake);
