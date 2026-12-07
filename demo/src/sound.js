@@ -153,7 +153,6 @@ export function createSound() {
         loop.buffer = buffer;
         loop.loop = true;
         [loop.loopStart, loop.loopEnd] = sounding(buffer);
-        forest.loop = [loop.loopStart, loop.loopEnd, buffer.duration];
         // Two filters one after the other cut the high pitches twice as hard.
         loop.connect(filter('lowpass', FOREST_SOFT, filter('lowpass', FOREST_SOFT, gain(FOREST_LOUD, forest))));
         loop.start(0, loop.loopStart);
@@ -287,7 +286,7 @@ export function createSound() {
         const data = new Float32Array(meter.fftSize);
         meter.getFloatTimeDomainData(data);
         master.disconnect(meter);
-        done({ state: context.state, peak: Math.max(...data.map(Math.abs)), below, forestLoop: forest.loop, cawReady: !!cawSound });
+        done({ state: context.state, peak: Math.max(...data.map(Math.abs)), below, forestKnob: forest.gain.value, dungeonKnob: dungeon.gain.value, cawReady: !!cawSound });
       }, 400);
     });
   }
