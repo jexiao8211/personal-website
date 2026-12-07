@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>console menu</title>
+    <style>html, body { margin: 0; height: 100%; background: #000; }</style>
+  </head>
+  <body>
+    <!-- The old-console menu, kept as its own page. B or Escape leaves for the forest. -->
+    <script type="module">
+      import { createMenu } from '/src/menu.js';
+      const menu = createMenu(() => { window.location.href = './'; });
+      const key = window.location.hash.slice(1).toLowerCase();
+      menu.show(menu.has(key) ? key : 'work', true);
+    </script>
+  </body>
+</html>

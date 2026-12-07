@@ -1,0 +1,10 @@
+# Installed packages and build output: recreated by npm, never stored.
+node_modules/
+dist/
+
+# Local history kept on this computer only.
+archive/
+demo/src-v*/
+
+# Tool leftovers.
+.playwright-mcp/

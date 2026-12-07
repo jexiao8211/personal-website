@@ -1,0 +1,39 @@
+/* The old-console menu behind the gate. See menu.js. */
+
+#menu {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  background: #000;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.6s, visibility 0s 0.6s;
+}
+#menu.open { opacity: 1; visibility: visible; transition: opacity 0.6s; }
+#menu.instant, #menu.instant.open { transition: none; }
+
+/* The 320 x 240 picture, stretched to the largest 4:3 shape that fits.
+   The browser smooths it as it stretches: that is the television smear. */
+#menu canvas {
+  display: block;
+  width: min(100vw, 133.34vh);
+  aspect-ratio: 4 / 3;
+  cursor: pointer;
+  outline: none;
+}
+
+/* Read aloud by screen readers, not shown. */
+#menu .spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #menu, #menu.open { transition: none; }
+}

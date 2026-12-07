@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>old console menu · mock</title>
+    <style>
+      html { background: #131613; color: #cfd4c6; }
+      body { margin: 0; padding: 28px; font: 15px/1.5 Georgia, 'Times New Roman', serif; }
+      h1 { margin: 0 0 6px; font-size: 22px; font-weight: normal; letter-spacing: 0.3em; text-transform: uppercase; color: #e6ecdc; }
+      p { margin: 0 0 18px; max-width: 72ch; color: #9a9f90; }
+      /* The picture is only 320 x 240 and is stretched to fit, smoothly, the
+         way an old console's picture was smeared across a television. */
+      canvas { display: block; width: min(100%, 133vh); aspect-ratio: 4 / 3; background: #000; outline: 1px solid #333a33; cursor: pointer; }
+      canvas.sharp { image-rendering: pixelated; }
+      label { display: inline-block; margin: 14px 18px 0 0; color: #9a9f90; }
+      kbd { font: 12px ui-monospace, Consolas, monospace; padding: 1px 5px; border: 1px solid #4a5148; border-radius: 3px; color: #dfe6d8; }
+    </style>
+  </head>
+  <body>
+    <h1>Old console menu</h1>
+    <p>A mock of the menu as its own home page, and of the section pages inside it. Four panels sit like the inside walls of a box; turning the box brings the next one round. <kbd>&larr;</kbd> <kbd>&rarr;</kbd> turn, <kbd>&uarr;</kbd> <kbd>&darr;</kbd> choose, or click. Everything is drawn 320 by 240 and stretched. Entries are placeholders.</p>
+    <canvas id="menu" width="320" height="240" tabindex="0" aria-label="Menu mock: Work, Writing, About, Contact"></canvas>
+    <label><input type="checkbox" id="sharp" /> hard pixels instead of the television smear</label>
+
+    <script type="module">
+      import { engravedTexture, stoneTexture } from '/src/textures.js';
+
+      const W = 320;
+      const H = 240;
+      const canvas = document.getElementById('menu');
+      const ctx = canvas.getContext('2d');
+
+      const FACES = [
+        { name: 'Work', tint: [70, 84, 112], rows: [
+          ['Placeholder project one', 'What it is and what it does, in a line or two.'],
+          ['Placeholder project two', 'What it is and what it does, in a line or two.'],
+          ['Placeholder project three', 'What it is and what it does, in a line or two.'],
+          ['Placeholder project four', 'What it is and what it does, in a line or two.'],
+        ] },
+        { name: 'Writing', tint: [112, 66, 60], rows: [
+          ['Placeholder essay one', 'A sentence that says what the piece is about.'],
+          ['Placeholder essay two', 'A sentence that says what the piece is about.'],
+          ['Placeholder essay three', 'A sentence that says what the piece is about.'],
+        ] },
+        { name: 'About', tint: [62, 100, 76], rows: [
+          ['Who', 'Placeholder: who you are and what you do.'],
+          ['Now', 'Placeholder: what you are working on.'],
+          ['Before', 'Placeholder: where you have been.'],
+        ] },
+        { name: 'Contact', tint: [116, 98, 52], rows: [
+          ['Email', 'Placeholder: address goes here.'],
+          ['Elsewhere', 'Placeholder: links to other places.'],
+          ['Enter the forest', 'Leave the menu for the 3D forest.'],
+        ] },
+      ];
+
+      // A 32 x 32 copy of the scene's stone: few, fat pixels.
+      const small = document.createElement('canvas');
+      small.width = small.height = 32;
+      small.getContext('2d').drawImage(stoneTexture().image, 0, 0, 32, 32);
+      const wall = ctx.createPattern(small, 'repeat');
+      // Each section's sign, shrunk to 16 x 16.
+      for (const face of FACES) {
+        face.sign = document.createElement('canvas');
+        face.sign.width = face.sign.height = 16;
+        face.sign.getContext('2d').drawImage(engravedTexture(face.name).image, 0, 0, 128, 128, 0, 0, 16, 16);
+      }
+
+      const state = { face: 0, row: 0, turning: null, tick: 0 };
+      const rgba = ([r, g, b], a, k = 1) => `rgba(${Math.round(r * k)},${Math.round(g * k)},${Math.round(b * k)},${a})`;
+
+      // A raised (or sunk) plate: lit edge on top and left, dark edge below.
+      function plate(x, y, w, h, fill, sunk = false) {
+        ctx.fillStyle = fill;
+        ctx.fillRect(x, y, w, h);
+        ctx.fillStyle = sunk ? 'rgba(0,0,0,0.55)' : 'rgba(255,255,255,0.35)';
+        ctx.fillRect(x, y, w, 1);
+        ctx.fillRect(x, y, 1, h);
+        ctx.fillStyle = sunk ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.6)';
+        ctx.fillRect(x, y + h - 1, w, 1);
+        ctx.fillRect(x + w - 1, y, 1, h);
+      }
+      function text(string, x, y, color, font = 'bold 10px Verdana, Geneva, sans-serif', align = 'left') {
+        ctx.font = font;
+        ctx.textAlign = align;
+        ctx.fillStyle = 'rgba(0,0,0,0.85)';
+        ctx.fillText(string, x + 1, y + 1);
+        ctx.fillStyle = color;
+        ctx.fillText(string, x, y);
+      }
+
+      function drawFace(face, selected) {
+        // The panel itself, with a faint grid like a tiled menu background.
+        plate(-128, 40, 256, 142, rgba(face.tint, 0.86));
+        ctx.fillStyle = 'rgba(255,255,255,0.05)';
+        for (let x = -112; x < 128; x += 16) ctx.fillRect(x, 41, 1, 140);
+        for (let y = 56; y < 182; y += 16) ctx.fillRect(-127, y, 254, 1);
+        ctx.strokeStyle = '#000';
+        ctx.strokeRect(-128.5, 39.5, 257, 143);
+
+        // Name plate, standing proud of the panel's top edge.
+        plate(-56, 28, 112, 22, rgba(face.tint, 1, 0.55));
+        ctx.drawImage(face.sign, -50, 31);
+        text(face.name.toUpperCase(), 6, 43, '#f2e27a', 'bold 11px Verdana, Geneva, sans-serif', 'center');
+
+        face.rows.forEach(([name], i) => {
+          const y = 62 + i * 26;
+          plate(-114, y, 228, 20, 'rgba(0,0,0,0.38)', true);
+          ctx.fillStyle = i === selected ? '#fff' : rgba(face.tint, 1, 1.5);
+          ctx.fillRect(-106, y + 8, 4, 4);
+          text(name, -96, y + 14, i === selected ? '#ffffff' : '#c9cfd6');
+        });
+
+        if (selected >= 0) {
+          // The cursor: a box that breathes in and out, as they did.
+          const beat = Math.floor(state.tick / 4) % 2;
+          const y = 62 + selected * 26 - 2 - beat;
+          const w = 232 + beat * 2;
+          ctx.strokeStyle = beat ? '#ffffff' : '#7fd8ff';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(-116 - beat, y, w, 24 + beat * 2);
+          ctx.lineWidth = 1;
+        }
+      }
+
+      function draw() {
+        state.tick++;
+        ctx.imageSmoothingEnabled = false;
+        ctx.fillStyle = wall;
+        ctx.fillRect(0, 0, W, H);
+        const shade = ctx.createRadialGradient(160, 110, 40, 160, 120, 210);
+        shade.addColorStop(0, 'rgba(6,8,7,0.5)');
+        shade.addColorStop(1, 'rgba(0,0,0,0.92)');
+        ctx.fillStyle = shade;
+        ctx.fillRect(0, 0, W, H);
+
+        // One panel faces you. During a turn the old one swings away to one
+        // side and narrows while the new one swings in from the other.
+        const turn = state.turning;
+        const showing = [[state.face, 0, state.row]];
+        if (turn) {
+          const k = turn.step / turn.steps;
+          showing.length = 0;
+          showing.push([turn.from, -turn.way * k, -1], [turn.to, turn.way * (1 - k), -1]);
+        }
+        for (const [index, swing, selected] of showing) {
+          ctx.save();
+          ctx.translate(160 + swing * 200, Math.abs(swing) * 6);
+          ctx.scale(Math.cos(swing * Math.PI * 0.5), 1);
+          ctx.globalAlpha = 1 - Math.abs(swing) * 0.5;
+          drawFace(FACES[index], selected);
+          ctx.restore();
+        }
+
+        // Which panels are next door, with arrows that blink.
+        if (!turn) {
+          const blink = Math.floor(state.tick / 6) % 2 ? '#f2e27a' : '#b89c3c';
+          const left = FACES[(state.face + FACES.length - 1) % FACES.length].name;
+          const right = FACES[(state.face + 1) % FACES.length].name;
+          ctx.fillStyle = blink;
+          ctx.beginPath(); ctx.moveTo(6, 112); ctx.lineTo(16, 104); ctx.lineTo(16, 120); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(314, 112); ctx.lineTo(304, 104); ctx.lineTo(304, 120); ctx.fill();
+          text(`to ${left}`, 4, 134, '#c9cfd6', '8px Verdana, Geneva, sans-serif');
+          text(`to ${right}`, 316, 134, '#c9cfd6', '8px Verdana, Geneva, sans-serif', 'right');
+
+          // The plate along the bottom says what the chosen entry is.
+          const face = FACES[state.face];
+          plate(32, 190, 256, 30, 'rgba(12,16,22,0.88)');
+          text(face.rows[state.row][1], 40, 208, '#e8ecdf', '9px Verdana, Geneva, sans-serif');
+        }
+
+        // Key hints: coloured studs, like the buttons printed on old menus.
+        const stud = (x, color, key, label) => {
+          ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(x + 1, 231, 5, 0, 7); ctx.fill();
+          ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, 230, 5, 0, 7); ctx.fill();
+          text(key, x, 233, '#fff', 'bold 7px Verdana, Geneva, sans-serif', 'center');
+          text(label, x + 9, 233, '#c9cfd6', '8px Verdana, Geneva, sans-serif');
+        };
+        stud(40, '#3c7ad0', 'A', 'open');
+        stud(96, '#3f9a52', 'B', 'forest');
+        text('← → turn    ↑ ↓ choose', 288, 233, '#8f968c', '8px Verdana, Geneva, sans-serif', 'right');
+
+        if (turn && ++turn.step > turn.steps) {
+          state.face = turn.to;
+          state.row = 0;
+          state.turning = null;
+        }
+      }
+
+      function turnTo(way) {
+        if (state.turning) return;
+        const to = (state.face + way + FACES.length) % FACES.length;
+        state.turning = { from: state.face, to, way, step: 0, steps: 7 };
+      }
+      function choose(step) {
+        if (state.turning) return;
+        const count = FACES[state.face].rows.length;
+        state.row = (state.row + step + count) % count;
+      }
+      window.addEventListener('keydown', (event) => {
+        const moves = { ArrowLeft: () => turnTo(-1), ArrowRight: () => turnTo(1), ArrowUp: () => choose(-1), ArrowDown: () => choose(1) };
+        if (!moves[event.key]) return;
+        event.preventDefault();
+        moves[event.key]();
+      });
+      canvas.addEventListener('click', (event) => {
+        const box = canvas.getBoundingClientRect();
+        const x = ((event.clientX - box.left) / box.width) * W;
+        const y = ((event.clientY - box.top) / box.height) * H;
+        if (x < 40) return turnTo(-1);
+        if (x > 280) return turnTo(1);
+        const row = Math.floor((y - 62) / 26);
+        if (row >= 0 && row < FACES[state.face].rows.length) state.row = row;
+      });
+      document.getElementById('sharp').addEventListener('change', (event) => canvas.classList.toggle('sharp', event.target.checked));
+
+      // Twenty pictures a second: old menus were not smooth either.
+      setInterval(draw, 50);
+      draw();
+    </script>
+  </body>
+</html>

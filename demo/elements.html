@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>foggy forest · element sheet</title>
+    <style>
+      html { background: #1d211c; color: #dfe6d8; font: 14px/1.45 Georgia, 'Times New Roman', serif; }
+      body { margin: 0 auto; padding: 28px 24px 80px; max-width: 1500px; }
+      h1 { font-size: 22px; font-weight: normal; letter-spacing: 0.2em; text-transform: uppercase; margin: 0 0 6px; }
+      h2 { font-size: 13px; font-weight: normal; letter-spacing: 0.3em; text-transform: uppercase; color: #9aa58c;
+           border-top: 1px solid #353c32; padding-top: 18px; margin: 38px 0 14px; }
+      p.lead { color: #9aa58c; margin: 0; max-width: 70ch; }
+      .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+      .grid.small { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+      figure { margin: 0; background: #272c25; border: 1px solid #353c32; }
+      figure canvas { display: block; width: 100%; height: auto; image-rendering: auto; }
+      figure .swatch { height: 70px; }
+      figcaption { padding: 8px 10px 10px; }
+      figcaption b { display: block; font-weight: normal; font-size: 15px; color: #eef2e6; }
+      figcaption span { color: #9aa58c; font-size: 12.5px; }
+      a { color: #c9d6c4; }
+    </style>
+  </head>
+  <body>
+    <h1>Element sheet</h1>
+    <p class="lead">Every piece of the forest scene on its own, built from the same code as <a href="./">the scene</a>.
+      Tell me which to keep, change or drop by its name. Shown sharp and in full colour; the scene itself is drawn 448 lines tall, softened, greyed and given glow.</p>
+    <h2>Models</h2><div class="grid" id="models"></div>
+    <h2>Ruin, part by part</h2><div class="grid" id="ruin"></div>
+    <h2>Ground, light and fog</h2><div class="grid" id="world"></div>
+    <h2>Painted textures (each is a small image repeated across a surface)</h2><div class="grid small" id="textures"></div>
+    <h2>Colours</h2><div class="grid small" id="palette"></div>
+    <script type="module" src="/src/elements.js"></script>
+  </body>
+</html>

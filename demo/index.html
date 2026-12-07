@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>foggy forest · tech demo</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #b1bdb9; }
+      #view { display: block; width: 100vw; height: 100vh; }
+      #hint {
+        position: fixed; left: 12px; bottom: 10px; margin: 0;
+        font: 11px/1.2 ui-monospace, Consolas, monospace;
+        letter-spacing: 0.04em; color: #dfe6d8; opacity: 0.5;
+        pointer-events: none; user-select: none;
+      }
+      #caption {
+        position: fixed; left: 50%; bottom: 9vh; margin: 0; transform: translateX(-50%);
+        font: 15px/1 Georgia, 'Times New Roman', serif; letter-spacing: 0.42em; text-transform: uppercase;
+        color: #e6ecdc; text-shadow: 0 1px 6px #10140c; opacity: 0; transition: opacity 0.4s;
+        pointer-events: none; user-select: none;
+      }
+      #caption.on { opacity: 0.9; }
+      @media (prefers-reduced-motion: reduce) { #caption { transition: none; } }
+    </style>
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <a id="to-menu" href="menu.html">console menu</a>
+    <p id="caption" aria-live="polite"></p>
+    <p id="hint">tech demo</p>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

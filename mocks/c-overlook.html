@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>datafawn &mdash; Mock C &middot; Overlook</title>
+<style>
+  :root { color-scheme: light; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #dfe6d8; }
+  body { font-family: "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  #scene { position: fixed; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+
+  h1 {
+    position: fixed; left: 0; right: 0; top: 12.5vh; margin: 0;
+    text-align: center; pointer-events: none; white-space: nowrap;
+    font-family: "Segoe UI Light", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-weight: 200; font-size: min(11vw, 150px); line-height: 1;
+    letter-spacing: .34em; text-indent: .34em; text-transform: lowercase;
+    color: rgba(84, 96, 72, .42);
+    text-shadow: 0 0 28px rgba(246, 249, 240, .9);
+  }
+
+  nav a {
+    position: fixed; left: var(--x); top: var(--y);
+    transform: translate(-50%, -100%);
+    display: flex; flex-direction: column; align-items: center;
+    padding: 10px 12px 0; text-decoration: none;
+    color: #1f2319; opacity: var(--o, .86);
+    font-size: var(--f, 11px); font-weight: 600; line-height: 1;
+    letter-spacing: .3em; text-transform: uppercase;
+    text-shadow: 0 0 5px rgba(234, 240, 226, .95), 0 0 12px rgba(234, 240, 226, .9), 0 0 22px rgba(234, 240, 226, .7);
+    transition: opacity .5s ease;
+  }
+  nav a span { padding-left: .3em; }
+  nav a i {
+    display: block; width: 1px; height: var(--h, 26px); margin-top: 7px;
+    background: linear-gradient(rgba(31, 35, 25, .8), rgba(31, 35, 25, .12));
+    transition: height .5s ease;
+  }
+  nav a::after {
+    content: ""; width: 5px; height: 5px; border-radius: 50%;
+    background: #f6f8ee; box-shadow: 0 0 9px 4px rgba(246, 248, 238, .75);
+  }
+  nav a:hover, nav a:focus-visible { opacity: 1; outline: none; }
+  nav a:hover i, nav a:focus-visible i { height: calc(var(--h, 26px) + 10px); }
+  nav a:focus-visible span { border-bottom: 1px solid rgba(31, 35, 25, .6); padding-bottom: 3px; }
+
+  .tag {
+    position: fixed; right: 12px; bottom: 9px; margin: 0;
+    font-size: 10px; letter-spacing: .14em; color: rgba(228, 234, 220, .6);
+    pointer-events: none;
+  }
+
+  @media (max-aspect-ratio: 4/5) {
+    h1 { top: 19.5vh; font-size: 12vw; }
+    nav a { left: var(--px); top: var(--py); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    nav a, nav a i { transition: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<h1>datafawn</h1>
+<nav aria-label="Places">
+  <a href="#work"    style="--x:55%;--y:72.5%;--px:21%;--py:69%;--o:.8;--f:10.5px;--h:22px"><span>Work</span><i></i></a>
+  <a href="#writing" style="--x:67%;--y:68.5%;--px:74%;--py:66.5%;--o:.7;--f:10px;--h:18px"><span>Writing</span><i></i></a>
+  <a href="#about"   style="--x:86%;--y:77.5%;--px:80%;--py:76.5%;--o:.88;--f:11px;--h:28px"><span>About</span><i></i></a>
+  <a href="#contact" style="--x:60%;--y:85%;--px:72%;--py:86.5%;--o:.92;--f:11.5px;--h:32px"><span>Contact</span><i></i></a>
+</nav>
+<p class="tag">Mock C &middot; Overlook</p>
+
+<script>
+(function () {
+  'use strict';
+
+  var SEED = 7741;
+  var cv = document.getElementById('scene');
+  var ctx = cv.getContext('2d');
+  var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var TAU = Math.PI * 2;
+
+  var W = 0, H = 0, DPR = 1, P = false, s = 1;
+  var back, mid, front, shaftSprite, fogSprite, grainTile;
+  var fogs = [], shafts = [], tufts = [], spots = [];
+  var fawn = { x: 0, y: 0, S: 100 };
+  var bloom = { x: 0, y: 0 };
+
+  /* ---------- helpers ---------- */
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function makeNoise(rng, n) {
+    var v = [], i;
+    for (i = 0; i <= n + 1; i++) v.push(rng());
+    return function (x) {
+      if (x < 0) x = 0; if (x > 0.9999) x = 0.9999;
+      x *= n;
+      var k = Math.floor(x), f = x - k;
+      f = f * f * (3 - 2 * f);
+      return v[k] * (1 - f) + v[k + 1] * f;
+    };
+  }
+  function hex(h) { return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; }
+  function mix(a, b, t) {
+    var A = hex(a), B = hex(b);
+    return 'rgb(' + Math.round(A[0] + (B[0] - A[0]) * t) + ',' + Math.round(A[1] + (B[1] - A[1]) * t) + ',' + Math.round(A[2] + (B[2] - A[2]) * t) + ')';
+  }
+  function rgba(h, a) { var c = hex(h); return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; }
+  function blob(g, x, y, rx, ry, rot) { g.beginPath(); g.ellipse(x, y, Math.max(.3, rx), Math.max(.3, ry), rot || 0, 0, TAU); g.fill(); }
+  function layer() {
+    var c = document.createElement('canvas');
+    c.width = Math.round(W * DPR); c.height = Math.round(H * DPR);
+    var g = c.getContext('2d');
+    g.setTransform(DPR, 0, 0, DPR, 0, 0);
+    return { c: c, g: g };
+  }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function smooth(t) { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); }
+
+  /* ---------- sky ---------- */
+  function drawSky(g) {
+    var lg = g.createLinearGradient(0, 0, 0, H);
+    lg.addColorStop(0, '#c9d2c2');
+    lg.addColorStop(.3, '#d9e0d1');
+    lg.addColorStop(.6, '#e9eee1');
+    lg.addColorStop(1, '#dfe6d8');
+    g.fillStyle = lg; g.fillRect(0, 0, W, H);
+    var R = Math.max(W, H * .9) * .72;
+    var rg = g.createRadialGradient(bloom.x, bloom.y, 0, bloom.x, bloom.y, R);
+    rg.addColorStop(0, 'rgba(252,253,246,.98)');
+    rg.addColorStop(.35, 'rgba(246,249,239,.6)');
+    rg.addColorStop(1, 'rgba(240,244,232,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, W, H);
+  }
+
+  /* ---------- distant valley walls ---------- */
+  function wall(g, fromRight, fxIn, yEdge, yIn, col, rng) {
+    var nz = makeNoise(rng, 9), nz2 = makeNoise(rng, 31), n = 70, i;
+    g.fillStyle = col; g.beginPath();
+    g.moveTo(fromRight ? W + 10 : -10, H);
+    for (i = 0; i <= n; i++) {
+      var k = i / n, e = smooth(k);
+      var fx = fromRight ? 1.01 - (1.01 - fxIn) * k : -.01 + (fxIn + .01) * k;
+      var y = (yEdge + (yIn - yEdge) * e + ((nz(k) - .5) * .06 + (nz2(k) - .5) * .02) * (1 - k * .8)) * H;
+      g.lineTo(fx * W, y);
+    }
+    g.lineTo(fxIn * W, H); g.closePath(); g.fill();
+  }
+
+  /* ---------- the ruined bridge ---------- */
+  function drawBridge(dst) {
+    var L = layer(), g = L.g, rng = mulberry32(SEED + 11);
+    var u = Math.max(W, H * .95);
+    var xR = W + .07 * u, xE = (P ? .2 : .41) * W;
+    var hor = .63 * H, top0 = .345 * H;
+    function k(x) { return lerp(.8, 1, (x - xE) / (xR - xE)); }
+    function deckY(x) { return hor - (hor - top0) * k(x); }
+    var stone = '#98a392';
+    g.fillStyle = stone;
+
+    // piers, right to left
+    var piers = [], x = xR - .02 * u;
+    while (x > xE) { piers.push(x); x -= .112 * u * k(x); }
+    var i, px, kk, pw;
+    for (i = 0; i < piers.length; i++) {
+      px = piers[i]; kk = k(px); pw = .019 * u * kk;
+      g.beginPath();
+      g.moveTo(px - pw / 2, deckY(px)); g.lineTo(px + pw / 2, deckY(px));
+      g.lineTo(px + pw * .62, .74 * H); g.lineTo(px - pw * .62, .74 * H);
+      g.closePath(); g.fill();
+      // pier cap
+      g.fillRect(px - pw * .75, deckY(px) + .03 * H * kk, pw * 1.5, .008 * H * kk);
+    }
+    // deck + spandrel band
+    var endX = piers[piers.length - 1] - .045 * u;
+    g.beginPath();
+    g.moveTo(xR, deckY(xR));
+    for (x = xR; x > endX; x -= 8) g.lineTo(x, deckY(x) + (rng() - .5) * 1.2);
+    // ragged broken end
+    var dEnd = deckY(endX), tk = .03 * H * k(endX), ad = .05 * u * k(endX);
+    g.lineTo(endX, dEnd);
+    g.lineTo(endX + .006 * u, dEnd + tk * .5);
+    g.lineTo(endX + .016 * u, dEnd + tk * .9);
+    g.lineTo(endX + .014 * u, dEnd + tk + ad * .4);
+    g.lineTo(endX + .03 * u, dEnd + tk + ad * .75);
+    g.lineTo(endX + .04 * u, dEnd + tk + ad);
+    for (x = endX + .04 * u; x < xR; x += 8) g.lineTo(x, deckY(x) + .03 * H * k(x) + .05 * u * k(x));
+    g.lineTo(xR, deckY(xR) + .03 * H + .05 * u);
+    g.closePath(); g.fill();
+
+    // tower on the third pier
+    var tp = piers[Math.min(2, piers.length - 1)], tk2 = k(tp), tw = .036 * u * tk2, th = .1 * H * tk2;
+    g.beginPath();
+    g.moveTo(tp - tw / 2, deckY(tp) + 2);
+    g.lineTo(tp - tw / 2, deckY(tp) - th * .82);
+    g.lineTo(tp - tw * .28, deckY(tp) - th * .86);
+    g.lineTo(tp - tw * .22, deckY(tp) - th);
+    g.lineTo(tp + tw * .1, deckY(tp) - th * .97);
+    g.lineTo(tp + tw * .16, deckY(tp) - th * .7);
+    g.lineTo(tp + tw * .5, deckY(tp) - th * .62);
+    g.lineTo(tp + tw / 2, deckY(tp) + 2);
+    g.closePath(); g.fill();
+
+    // lone piers beyond the break
+    var lone = [[endX - .085 * u, .46, .017], [endX - .2 * u, .525, .013]];
+    for (i = 0; i < lone.length; i++) {
+      px = lone[i][0]; pw = lone[i][2] * u;
+      g.globalAlpha = i ? .6 : .82;
+      g.beginPath();
+      g.moveTo(px - pw / 2, lone[i][1] * H + pw * .5);
+      g.lineTo(px - pw * .1, lone[i][1] * H);
+      g.lineTo(px + pw * .2, lone[i][1] * H + pw * .35);
+      g.lineTo(px + pw / 2, lone[i][1] * H + pw * .2);
+      g.lineTo(px + pw * .6, .74 * H); g.lineTo(px - pw * .6, .74 * H);
+      g.closePath(); g.fill();
+    }
+    g.globalAlpha = 1;
+
+    // cut the arches, slits and crumbled notches
+    g.globalCompositeOperation = 'destination-out';
+    g.fillStyle = '#000';
+    for (i = 0; i < piers.length - 1; i++) {
+      var a = piers[i + 1], b = piers[i], m = (a + b) / 2, km = k(m);
+      var rx = (b - a) / 2 - .012 * u * km, yb = deckY(m) + .03 * H * km + .05 * u * km;
+      g.beginPath(); g.ellipse(m, yb + 1, rx, .041 * u * km, 0, Math.PI, TAU); g.fill();
+    }
+    g.fillRect(tp - tw * .06, deckY(tp) - th * .6, tw * .12, th * .16);
+    g.fillRect(tp - tw * .06, deckY(tp) - th * .3, tw * .12, th * .14);
+    for (i = 0; i < 26; i++) {
+      x = lerp(endX, xR, rng());
+      g.fillRect(x, deckY(x) - 2, (2 + rng() * 9) * s, (1.5 + rng() * 3) * s);
+    }
+    // the piers sink into fog; the far end thins out
+    var fg = g.createLinearGradient(0, .47 * H, 0, .7 * H);
+    fg.addColorStop(0, 'rgba(0,0,0,0)'); fg.addColorStop(.55, 'rgba(0,0,0,.7)'); fg.addColorStop(1, 'rgba(0,0,0,1)');
+    g.fillStyle = fg; g.fillRect(0, 0, W, H);
+    var hg = g.createLinearGradient(xE - .25 * W, 0, W, 0);
+    hg.addColorStop(0, 'rgba(0,0,0,.62)'); hg.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = hg; g.fillRect(0, 0, W, H);
+    g.globalCompositeOperation = 'source-over';
+
+    dst.save(); dst.globalAlpha = .6; dst.drawImage(L.c, 0, 0, W, H); dst.restore();
+  }
+
+  /* ---------- forest ridges ---------- */
+  function tree(g, x, y, h, rng, col, hi, dk) {
+    var i, n;
+    if (h < 9) {
+      g.fillStyle = col;
+      for (i = 0; i < 3; i++) blob(g, x + (rng() - .5) * h, y - h * (.15 + rng() * .5), h * (.35 + rng() * .3), h * (.22 + rng() * .2));
+      g.fillStyle = hi; g.globalAlpha = .45; blob(g, x, y - h * .7, h * .3, h * .12); g.globalAlpha = 1;
+      return;
+    }
+    if (rng() < .34) {
+      g.fillStyle = dk; g.fillRect(x - .5, y - h * 1.3, Math.max(1, h * .04), h * 1.3);
+      g.fillStyle = col;
+      for (i = 0; i < 4; i++) blob(g, x + (rng() - .5) * h * .14, y - h * (.5 + i * .25), h * (.13 - .02 * i), h * .19);
+      g.fillStyle = hi; g.globalAlpha = .22; blob(g, x + h * .03, y - h * 1.22, h * .06, h * .1); g.globalAlpha = 1;
+    } else {
+      g.fillStyle = dk; g.fillRect(x - .5, y - h * .6, Math.max(1, h * .05), h * .6);
+      g.fillStyle = col; n = 4 + Math.floor(rng() * 4);
+      for (i = 0; i < n; i++) blob(g, x + (rng() - .5) * h * .75, y - h * (.5 + rng() * .45), h * (.15 + rng() * .14), h * (.09 + rng() * .08));
+      g.fillStyle = hi; g.globalAlpha = .22;
+      for (i = 0; i < 2; i++) blob(g, x + (rng() - .5) * h * .4, y - h * (.82 + rng() * .15), h * .17, h * .055);
+      g.globalAlpha = 1;
+    }
+  }
+  function forest(g, L, seed) {
+    var rng = mulberry32(seed);
+    var nz = makeNoise(rng, 13), nz2 = makeNoise(rng, 47), x, i;
+    function ry(fx) {
+      var d = Math.abs(fx - L.cx) * 2;
+      return (L.y0 - L.side * Math.pow(d, 1.6) + L.amp * ((nz(fx) - .5) * 2 + (nz2(fx) - .5) * .8)) * H;
+    }
+    function path() {
+      g.beginPath(); g.moveTo(-10, H + 10);
+      for (x = -10; x <= W + 10; x += 5) g.lineTo(x, ry(x / W));
+      g.lineTo(W + 10, H + 10); g.closePath();
+    }
+    path(); g.fillStyle = L.col; g.fill();
+    var n = Math.round(L.count * Math.max(.45, W / 1440)), list = [];
+    for (i = 0; i < n; i++) {
+      var fx = rng(), dep = Math.pow(rng(), 1.7) * L.depth * H;
+      list.push([fx * W, ry(fx) + dep + 2, L.th * s * (.55 + rng() * .95), rng()]);
+    }
+    list.sort(function (a, b) { return a[1] - b[1]; });
+    for (i = 0; i < list.length; i++) {
+      var t = list[i];
+      tree(g, t[0], t[1], t[2], rng, mix(L.col, L.dark, .1 + t[3] * .55), L.hi, mix(L.col, L.dark, .7));
+    }
+    // fog pools below the ridge line
+    g.save(); path(); g.clip();
+    var top = (L.y0 - L.side * 1.2) * H, bot = (L.y0 + L.fogD) * H;
+    var fg = g.createLinearGradient(0, top, 0, bot);
+    fg.addColorStop(0, 'rgba(214,222,206,0)');
+    fg.addColorStop(.45, 'rgba(214,222,206,' + (L.fogA * .35) + ')');
+    fg.addColorStop(1, 'rgba(218,226,210,' + L.fogA + ')');
+    g.fillStyle = fg; g.fillRect(0, 0, W, H);
+    g.restore();
+  }
+
+  /* ---------- near slope with tall thin trees (right) ---------- */
+  function strand(g, x, y, len, rng, col) {
+    var dx = (rng() - .5) * len * .3, n = Math.max(3, Math.round(len / (7 * s))), i;
+    g.strokeStyle = col; g.lineWidth = Math.max(.7, s * .8);
+    g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + dx * .2, y + len * .6, x + dx, y + len); g.stroke();
+    g.fillStyle = col;
+    for (i = 1; i <= n; i++) {
+      var t = i / n, px = x + dx * t * t, py = y + len * t, side = (i % 2 ? 1 : -1);
+      var r = (2 + rng() * 3.2) * s * (1 - t * .35);
+      blob(g, px + side * r * .9, py + r * .4, r, r * .42, side * .7 + (rng() - .5) * .5);
+    }
+  }
+  function tallTree(g, x, y, h, rng, col) {
+    var lean = (rng() - .5) * h * .14, tw = Math.max(1.4, h * .018), i, j;
+    g.fillStyle = col; g.beginPath();
+    g.moveTo(x - tw, y);
+    g.quadraticCurveTo(x + lean * .2 - tw * .6, y - h * .5, x + lean - tw * .25, y - h);
+    g.lineTo(x + lean + tw * .25, y - h);
+    g.quadraticCurveTo(x + lean * .2 + tw * .6, y - h * .5, x + tw, y);
+    g.closePath(); g.fill();
+    var nb = 4 + Math.floor(rng() * 4);
+    for (i = 0; i < nb; i++) {
+      var f = .5 + rng() * .5, by = y - h * f, bx = x + lean * f * f;
+      var dir = rng() < .5 ? -1 : 1, bl = h * (.08 + rng() * .16);
+      var ex = bx + dir * bl, ey = by - bl * (.15 + rng() * .3);
+      g.strokeStyle = col; g.lineWidth = Math.max(.8, h * .006);
+      g.beginPath(); g.moveTo(bx, by); g.quadraticCurveTo(bx + dir * bl * .5, by - bl * .35, ex, ey); g.stroke();
+      g.fillStyle = col;
+      for (j = 0; j < 9; j++) blob(g, ex + (rng() - .7) * bl * .9 * dir, ey + (rng() - .4) * bl * .35, h * (.008 + rng() * .016), h * (.004 + rng() * .007), (rng() - .5) * 1.2);
+      strand(g, ex - dir * bl * rng() * .5, ey, h * (.04 + rng() * .1), rng, col);
+      if (rng() < .5) strand(g, ex - dir * bl * rng() * .8, ey + 1, h * (.03 + rng() * .07), rng, col);
+    }
+  }
+  function nearSlope(g) {
+    var rng = mulberry32(SEED + 55), nz = makeNoise(rng, 17), x, i;
+    var x0 = P ? .52 : .5, yA = P ? 1.03 : 1.03, yB = P ? .915 : .865;
+    function ry(fx) { return (lerp(yA, yB, smooth((fx - x0) / (1 - x0))) + (nz(fx) - .5) * .02) * H; }
+    var trees = [], n = P ? 6 : 11;
+    for (i = 0; i < n; i++) {
+      var fx = lerp(x0 + (P ? .12 : .23), 1.02, (i + rng() * .8) / n);
+      trees.push([fx, (P ? .1 : .13) + rng() * (P ? .13 : .2)]);
+    }
+    for (i = 0; i < trees.length; i++) tallTree(g, trees[i][0] * W, ry(trees[i][0]) + 4, trees[i][1] * H, rng, i % 3 ? '#262b1f' : '#30362a');
+    g.beginPath(); g.moveTo(x0 * W - 20, H + 10);
+    for (x = x0 * W - 20; x <= W + 10; x += 6) g.lineTo(x, ry(x / W));
+    g.lineTo(W + 10, H + 10); g.closePath();
+    var lg = g.createLinearGradient(0, yB * H, 0, H);
+    lg.addColorStop(0, '#2c3225'); lg.addColorStop(1, '#1b1f16');
+    g.fillStyle = lg; g.fill();
+    // low scrub along the top of the slope
+    g.fillStyle = '#272c20';
+    for (i = 0; i < 60; i++) {
+      var f2 = lerp(x0 + .03, 1, rng()), r = (4 + rng() * 10) * s;
+      blob(g, f2 * W, ry(f2) + 1, r * 1.5, r * .7);
+    }
+  }
+
+  /* ---------- the ledge ---------- */
+  var LEDGE_TOP = [[0, -.036], [.1, -.041], [.2, -.031], [.32, -.022], [.42, -.012], [.5, -.004], [.56, 0], [.9, 0], [.955, .005], [1, .017]];
+  var LEDGE_UNDER = [[.985, .2], [.93, .32], [.95, .5], [.86, .68], [.84, .85], [.78, 1.02]];
+  function ledgeGeom() {
+    var tip = (P ? .68 : .5) * W, ly = (P ? .895 : .808) * H, rng = mulberry32(SEED + 77), i;
+    var top = [], under = [];
+    for (i = 0; i < LEDGE_TOP.length; i++) {
+      var flat = LEDGE_TOP[i][0] >= .56 && LEDGE_TOP[i][0] <= .9;
+      top.push([LEDGE_TOP[i][0] * tip - (i === 0 ? 12 : 0), ly + LEDGE_TOP[i][1] * H + (flat ? 0 : (rng() - .5) * 3 * s)]);
+    }
+    var tipY = top[top.length - 1][1];
+    for (i = 0; i < LEDGE_UNDER.length; i++) under.push([LEDGE_UNDER[i][0] * tip + (rng() - .5) * 6 * s, lerp(tipY, H + 12, LEDGE_UNDER[i][1])]);
+    return { top: top, under: under, tip: tip, ly: ly };
+  }
+  function ledgeTopY(G, x) {
+    var t = G.top, i;
+    for (i = 0; i < t.length - 1; i++) if (x >= t[i][0] && x <= t[i + 1][0]) return lerp(t[i][1], t[i + 1][1], (x - t[i][0]) / (t[i + 1][0] - t[i][0]));
+    return t[t.length - 1][1];
+  }
+  function drawLedge(g, G) {
+    var i, rng = mulberry32(SEED + 78);
+    g.beginPath(); g.moveTo(-12, H + 12);
+    for (i = 0; i < G.top.length; i++) g.lineTo(G.top[i][0], G.top[i][1]);
+    for (i = 0; i < G.under.length; i++) g.lineTo(G.under[i][0], G.under[i][1]);
+    g.closePath();
+    var lg = g.createLinearGradient(0, G.ly - .04 * H, 0, H);
+    lg.addColorStop(0, '#2b3024'); lg.addColorStop(.35, '#20241a'); lg.addColorStop(1, '#151811');
+    g.fillStyle = lg; g.fill();
+    // mossy top face catching the sky
+    g.save(); g.clip();
+    g.beginPath(); g.moveTo(G.top[0][0], G.top[0][1]);
+    for (i = 1; i < G.top.length; i++) g.lineTo(G.top[i][0], G.top[i][1]);
+    for (i = G.top.length - 1; i >= 0; i--) g.lineTo(G.top[i][0] - 6 * s, G.top[i][1] + (7 + rng() * 7) * s);
+    g.closePath();
+    var mg = g.createLinearGradient(0, G.ly - .04 * H, 0, G.ly + .03 * H);
+    mg.addColorStop(0, 'rgba(96,107,74,.85)'); mg.addColorStop(1, 'rgba(70,79,54,.75)');
+    g.fillStyle = mg; g.fill();
+    // rock facets and cracks
+    g.strokeStyle = 'rgba(8,10,6,.55)'; g.lineWidth = Math.max(1, s);
+    for (i = 0; i < 9; i++) {
+      var cx = rng() * G.tip * .95, cy = ledgeTopY(G, cx) + (12 + rng() * 20) * s;
+      g.beginPath(); g.moveTo(cx, cy);
+      g.lineTo(cx + (rng() - .5) * 30 * s, cy + (20 + rng() * 40) * s);
+      g.lineTo(cx + (rng() - .5) * 50 * s, cy + (50 + rng() * 70) * s); g.stroke();
+    }
+    g.fillStyle = 'rgba(58,66,46,.35)';
+    for (i = 0; i < 7; i++) {
+      var qx = rng() * G.tip * .9, qy = ledgeTopY(G, qx) + (25 + rng() * 60) * s;
+      g.beginPath(); g.moveTo(qx, qy); g.lineTo(qx + (30 + rng() * 40) * s, qy + (rng() - .3) * 14 * s);
+      g.lineTo(qx + (20 + rng() * 30) * s, qy + (30 + rng() * 30) * s); g.lineTo(qx - 8 * s, qy + (18 + rng() * 20) * s); g.closePath(); g.fill();
+    }
+    g.restore();
+    // pale rim along the very top edge
+    g.strokeStyle = 'rgba(168,178,140,.5)'; g.lineWidth = Math.max(1, 1.2 * s);
+    g.beginPath(); g.moveTo(G.top[0][0], G.top[0][1]);
+    for (i = 1; i < G.top.length; i++) g.lineTo(G.top[i][0], G.top[i][1]);
+    g.stroke();
+  }
+
+  /* ---------- framing trunks and hanging foliage ---------- */
+  function trunk(g, xb, xt, wb, wt, col) {
+    g.fillStyle = col; g.beginPath();
+    g.moveTo(xb - wb / 2, H + 10);
+    g.quadraticCurveTo(lerp(xb, xt, .4) - wb * .42, H * .5, xt - wt / 2, -10);
+    g.lineTo(xt + wt / 2, -10);
+    g.quadraticCurveTo(lerp(xb, xt, .4) + wb * .42, H * .5, xb + wb / 2, H + 10);
+    g.closePath(); g.fill();
+  }
+  function branch(g, x0, y0, x1, y1, rng, col, nStr, maxLen) {
+    var i;
+    g.strokeStyle = col; g.lineCap = 'round';
+    g.lineWidth = Math.max(1.5, 3.2 * s);
+    var mx = lerp(x0, x1, .5), my = Math.min(y0, y1) - Math.abs(x1 - x0) * .08;
+    g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(mx, my, x1, y1); g.stroke();
+    for (i = 0; i < nStr; i++) {
+      var t = .15 + rng() * .85, u = 1 - t;
+      var bx = u * u * x0 + 2 * u * t * mx + t * t * x1, by = u * u * y0 + 2 * u * t * my + t * t * y1;
+      strand(g, bx, by, maxLen * (.3 + rng() * .7), rng, rng() < .75 ? col : '#2b3123');
+    }
+  }
+  function drawFraming(g) {
+    var rng = mulberry32(SEED + 91), i, u = Math.min(W, H * 1.4);
+    var dark = '#1c2017';
+    if (P) {
+      trunk(g, .035 * W, .075 * W, .075 * W, .05 * W, dark);
+      branch(g, .07 * W, .1 * H, .5 * W, .035 * H, rng, dark, 13, .11 * H);
+      branch(g, .06 * W, .2 * H, .3 * W, .16 * H, rng, dark, 6, .07 * H);
+      branch(g, 1.02 * W, .02 * H, .7 * W, .06 * H, rng, dark, 8, .09 * H);
+      for (i = 0; i < 8; i++) strand(g, rng() * W, -4, (.02 + rng() * .05) * H, rng, dark);
+    } else {
+      trunk(g, .028 * W, .05 * W, .034 * u, .022 * u, dark);
+      trunk(g, .1 * W, .083 * W, .011 * u, .007 * u, '#22271c');
+      branch(g, .048 * W, .13 * H, .3 * W, .05 * H, rng, dark, 16, .15 * H);
+      branch(g, .045 * W, .3 * H, .17 * W, .25 * H, rng, dark, 7, .1 * H);
+      branch(g, .085 * W, .43 * H, .14 * W, .4 * H, rng, '#22271c', 4, .07 * H);
+      trunk(g, .982 * W, .968 * W, .026 * u, .018 * u, dark);
+      branch(g, .97 * W, .11 * H, .8 * W, .04 * H, rng, dark, 12, .14 * H);
+      branch(g, .975 * W, .27 * H, .9 * W, .23 * H, rng, dark, 5, .08 * H);
+      for (i = 0; i < 16; i++) {
+        var fx = rng() < .5 ? rng() * .26 : 1 - rng() * .2;
+        strand(g, fx * W, -4, (.03 + rng() * .08) * H, rng, dark);
+      }
+    }
+  }
+
+  /* ---------- the fawn (unit space: y up, 1.0 = ear-tip height) ---------- */
+  function ub(g, x, y, rx, ry, rot) { g.beginPath(); g.ellipse(x, y, rx, ry, rot || 0, 0, TAU); g.fill(); }
+  function limb(g, pts, fill) {
+    var i;
+    g.fillStyle = fill;
+    for (i = 0; i < pts.length - 1; i++) {
+      var a = pts[i], b = pts[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.sqrt(dx * dx + dy * dy);
+      var nx = -dy / l, ny = dx / l;
+      g.beginPath();
+      g.moveTo(a[0] + nx * a[2] / 2, a[1] + ny * a[2] / 2); g.lineTo(b[0] + nx * b[2] / 2, b[1] + ny * b[2] / 2);
+      g.lineTo(b[0] - nx * b[2] / 2, b[1] - ny * b[2] / 2); g.lineTo(a[0] - nx * a[2] / 2, a[1] - ny * a[2] / 2);
+      g.closePath(); g.fill();
+      g.beginPath(); g.arc(b[0], b[1], b[2] / 2, 0, TAU); g.fill();
+    }
+  }
+  function hoof(g, x, y) {
+    g.fillStyle = '#1b1914'; g.beginPath();
+    g.moveTo(x - .012, y + .024); g.lineTo(x + .011, y + .024); g.lineTo(x + .017, y); g.lineTo(x - .013, y);
+    g.closePath(); g.fill();
+  }
+  function leaf(g, bx, by, ang, len, w, fill) {
+    g.save(); g.translate(bx, by); g.rotate(ang);
+    g.beginPath(); g.moveTo(0, 0);
+    g.bezierCurveTo(-w, len * .3, -w * .75, len * .82, 0, len);
+    g.bezierCurveTo(w * .75, len * .82, w, len * .3, 0, 0);
+    g.fillStyle = fill; g.fill(); g.restore();
+  }
+  function bodyPath(g) {
+    g.beginPath();
+    g.moveTo(-.262, .56);
+    g.bezierCurveTo(-.225, .622, -.14, .602, -.05, .586);
+    g.bezierCurveTo(0, .577, .05, .572, .1, .576);
+    g.bezierCurveTo(.145, .58, .192, .56, .192, .5);
+    g.bezierCurveTo(.2, .44, .18, .392, .14, .374);
+    g.bezierCurveTo(.06, .352, -.02, .372, -.1, .392);
+    g.bezierCurveTo(-.14, .402, -.18, .368, -.22, .376);
+    g.bezierCurveTo(-.272, .39, -.292, .43, -.288, .48);
+    g.bezierCurveTo(-.287, .52, -.278, .548, -.262, .56);
+    g.closePath();
+  }
+  function makeSpots() {
+    var rng = mulberry32(SEED + 99), i;
+    spots = [];
+    for (i = 0; i < 11; i++) spots.push([-.235 + i * .031 + (rng() - .5) * .008, .024 + (rng() - .5) * .006, .0075 + rng() * .003]);
+    for (i = 0; i < 10; i++) spots.push([-.22 + i * .032 + (rng() - .5) * .01, .052 + (rng() - .5) * .008, .007 + rng() * .003]);
+    for (i = 0; i < 13; i++) spots.push([-.23 + rng() * .34, .075 + rng() * .05, .0055 + rng() * .003]);
+  }
+  function backY(x) { return x < -.14 ? lerp(.585, .605, smooth((-x - .14) / .08)) - Math.max(0, (-x - .22) * .9) : lerp(.6, .578, smooth((x + .14) / .2)); }
+
+  function drawFawn(g, t) {
+    var S = fawn.S, ear = 0, head = 0, tail = 0, p;
+    if (!reduce) {
+      p = (t + 2.2) % 7.3; if (p < .42) ear = Math.sin(p / .42 * TAU) * .38;
+      p = (t + 9) % 21; if (p < 5) head = Math.sin(p / 5 * Math.PI); head = head * head * .05;
+      p = (t + 4) % 11.7; if (p < .6) tail = Math.sin(p / .6 * TAU * 1.5) * .35;
+    }
+    g.save(); g.translate(fawn.x, fawn.y); g.scale(S, -S);
+
+    // contact shadow
+    g.fillStyle = 'rgba(8,10,6,.4)'; ub(g, -.03, .004, .29, .016);
+
+    var farLeg = g.createLinearGradient(0, .45, 0, 0);
+    farLeg.addColorStop(0, '#6f604c'); farLeg.addColorStop(1, '#40382d');
+    var nearLeg = g.createLinearGradient(0, .46, 0, 0);
+    nearLeg.addColorStop(0, '#927d62'); nearLeg.addColorStop(.55, '#7d6b54'); nearLeg.addColorStop(1, '#4d4336');
+
+    // far legs
+    limb(g, [[-.125, .44, .07], [-.172, .23, .028], [-.15, .058, .019], [-.143, .03, .022]], farLeg);
+    hoof(g, -.142, .012);
+    limb(g, [[.165, .42, .05], [.19, .215, .025], [.184, .058, .018], [.188, .03, .021]], farLeg);
+    hoof(g, .189, .012);
+
+    // tail underside and rump
+    leaf(g, -.27, .553, Math.PI - .22 + tail, .092, .04, '#ece3cc');
+
+    // body
+    var coat = g.createLinearGradient(-.29, 0, .2, 0);
+    coat.addColorStop(0, '#8b775d'); coat.addColorStop(.5, '#a48d70'); coat.addColorStop(1, '#b89f80');
+    bodyPath(g); g.fillStyle = coat; g.fill();
+    g.save(); bodyPath(g); g.clip();
+    var sh = g.createLinearGradient(0, .61, 0, .36);
+    sh.addColorStop(0, 'rgba(46,38,26,0)'); sh.addColorStop(.42, 'rgba(46,38,26,.06)'); sh.addColorStop(1, 'rgba(46,38,26,.5)');
+    g.fillStyle = sh; g.fillRect(-.4, .3, .8, .4);
+    // pale rump patch
+    g.fillStyle = 'rgba(236,227,204,.7)'; ub(g, -.272, .47, .02, .05);
+    // spots
+    g.fillStyle = 'rgba(240,231,206,.92)';
+    for (var i = 0; i < spots.length; i++) ub(g, spots[i][0], backY(spots[i][0]) - spots[i][1], spots[i][2] * 1.25, spots[i][2]);
+    // rim light along the back
+    var rim = g.createLinearGradient(0, .61, 0, .54);
+    rim.addColorStop(0, 'rgba(244,236,214,.85)'); rim.addColorStop(1, 'rgba(244,236,214,0)');
+    g.strokeStyle = rim; g.lineWidth = .02; bodyPath(g); g.stroke();
+    g.restore();
+
+    // near legs
+    limb(g, [[-.195, .46, .1], [-.264, .226, .032], [-.238, .05, .02], [-.231, .022, .023]], nearLeg);
+    hoof(g, -.23, 0);
+    limb(g, [[.112, .42, .058], [.12, .205, .027], [.115, .05, .019], [.119, .022, .022]], nearLeg);
+    hoof(g, .12, 0);
+    // soften the thigh into the body
+    g.save(); bodyPath(g); g.clip();
+    g.fillStyle = 'rgba(139,119,93,.55)'; ub(g, -.2, .46, .06, .07);
+    g.restore();
+
+    // tail top
+    leaf(g, -.27, .556, Math.PI - .22 + tail, .074, .024, '#8a765c');
+
+    // neck and head (lifts a little now and then)
+    g.save(); g.translate(.13, .55); g.rotate(head); g.translate(-.13, -.55);
+    var nk = g.createLinearGradient(.05, 0, .26, 0);
+    nk.addColorStop(0, '#927d62'); nk.addColorStop(1, '#bfa787');
+    g.beginPath();
+    g.moveTo(.05, .57);
+    g.bezierCurveTo(.1, .63, .147, .72, .168, .838);
+    g.lineTo(.238, .778);
+    g.bezierCurveTo(.213, .69, .216, .59, .195, .485);
+    g.lineTo(.1, .5);
+    g.closePath(); g.fillStyle = nk; g.fill();
+    // far ear
+    leaf(g, .218, .86, -.38 - ear * .25, .145, .046, '#86735a');
+    // head
+    g.beginPath();
+    g.moveTo(.165, .838);
+    g.bezierCurveTo(.172, .875, .205, .888, .236, .868);
+    g.bezierCurveTo(.262, .857, .288, .832, .305, .812);
+    g.bezierCurveTo(.318, .808, .323, .797, .316, .789);
+    g.bezierCurveTo(.312, .778, .306, .772, .297, .772);
+    g.bezierCurveTo(.278, .768, .258, .763, .24, .771);
+    g.bezierCurveTo(.224, .777, .21, .782, .2, .792);
+    g.closePath(); g.fillStyle = nk; g.fill();
+    g.fillStyle = 'rgba(238,229,208,.55)'; ub(g, .292, .783, .017, .009, -.2);
+    g.fillStyle = '#1b1813'; ub(g, .313, .796, .0085, .0075);
+    ub(g, .244, .834, .0085, .0085);
+    g.strokeStyle = 'rgba(244,236,214,.6)'; g.lineWidth = .006; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(.176, .866); g.bezierCurveTo(.2, .884, .225, .876, .25, .862); g.stroke();
+    // near ear
+    leaf(g, .186, .85, .56 + ear, .158, .052, '#a08a6c');
+    g.save(); g.translate(.186, .85); g.rotate(.56 + ear);
+    g.strokeStyle = 'rgba(60,50,38,.5)'; g.lineWidth = .005;
+    g.beginPath(); g.moveTo(0, .02); g.lineTo(0, .12); g.stroke();
+    g.strokeStyle = 'rgba(244,236,214,.55)'; g.lineWidth = .005;
+    g.beginPath(); g.moveTo(.026, .05); g.bezierCurveTo(.03, .09, .02, .13, 0, .156); g.stroke();
+    g.restore();
+    g.restore();
+
+    g.restore();
+  }
+
+  /* ---------- sprites ---------- */
+  function buildSprites() {
+    var c = document.createElement('canvas'), g, lg, i;
+    c.width = 128; c.height = 256; g = c.getContext('2d');
+    lg = g.createLinearGradient(0, 0, 128, 0);
+    lg.addColorStop(0, 'rgba(246,249,236,0)'); lg.addColorStop(.5, 'rgba(246,249,236,1)'); lg.addColorStop(1, 'rgba(246,249,236,0)');
+    g.fillStyle = lg; g.fillRect(0, 0, 128, 256);
+    g.globalCompositeOperation = 'destination-in';
+    lg = g.createLinearGradient(0, 0, 0, 256);
+    lg.addColorStop(0, 'rgba(0,0,0,.95)'); lg.addColorStop(.6, 'rgba(0,0,0,.5)'); lg.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = lg; g.fillRect(0, 0, 128, 256);
+    shaftSprite = c;
+
+    c = document.createElement('canvas'); c.width = 256; c.height = 128; g = c.getContext('2d');
+    g.scale(1, .5);
+    var rg = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(226,233,218,.85)'); rg.addColorStop(.5, 'rgba(226,233,218,.4)'); rg.addColorStop(1, 'rgba(226,233,218,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    fogSprite = c;
+
+    c = document.createElement('canvas'); c.width = 128; c.height = 128; g = c.getContext('2d');
+    var id = g.createImageData(128, 128), rng = mulberry32(SEED + 3);
+    for (i = 0; i < id.data.length; i += 4) {
+      var v = Math.floor(rng() * 256);
+      id.data[i] = v; id.data[i + 1] = v; id.data[i + 2] = v; id.data[i + 3] = 255;
+    }
+    g.putImageData(id, 0, 0);
+    grainTile = c;
+  }
+
+  /* ---------- build static layers ---------- */
+  function build() {
+    W = window.innerWidth; H = window.innerHeight;
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    P = W / H <= .8;
+    s = H / 900;
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    bloom.x = (P ? .58 : .6) * W; bloom.y = .5 * H;
+
+    var G = ledgeGeom();
+    fawn.S = (P ? .168 : .212) * H;
+    fawn.x = .73 * G.tip + .02 * fawn.S;
+    fawn.y = ledgeTopY(G, fawn.x) + 1.5;
+
+    // back: sky, valley walls, bridge, far forest
+    back = layer();
+    var g = back.g, rng = mulberry32(SEED + 5), fg;
+    drawSky(g);
+    wall(g, false, .37, .44, .64, '#d9dfd1', rng);
+    wall(g, true, .7, .37, .64, '#d6dccd', rng);
+    fg = g.createLinearGradient(0, .46 * H, 0, .66 * H);
+    fg.addColorStop(0, 'rgba(236,241,229,0)'); fg.addColorStop(1, 'rgba(236,241,229,.85)');
+    g.fillStyle = fg; g.fillRect(0, 0, W, H);
+    drawBridge(g);
+    wall(g, false, .27, .53, .655, '#cbd3c2', rng);
+    wall(g, true, .82, .49, .655, '#c8d0bf', rng);
+    fg = g.createLinearGradient(0, .52 * H, 0, .67 * H);
+    fg.addColorStop(0, 'rgba(232,238,224,0)'); fg.addColorStop(1, 'rgba(232,238,224,.8)');
+    g.fillStyle = fg; g.fillRect(0, 0, W, H);
+    forest(g, { y0: .64, side: .03, amp: .007, cx: .55, col: '#c4cdb9', dark: '#b2bda6', hi: '#d6ddcc', th: 7, count: 170, depth: .03, fogA: .88, fogD: .05 }, SEED + 21);
+    forest(g, { y0: .674, side: .045, amp: .01, cx: .55, col: '#adb8a0', dark: '#97a389', hi: '#c3ccb6', th: 11, count: 190, depth: .04, fogA: .82, fogD: .07 }, SEED + 22);
+
+    // mid: nearer forest
+    mid = layer(); g = mid.g;
+    forest(g, { y0: .726, side: .06, amp: .013, cx: .53, col: '#8f9b7b', dark: '#788565', hi: '#a9b494', th: 18, count: 190, depth: .06, fogA: .78, fogD: .1 }, SEED + 23);
+    forest(g, { y0: .8, side: .075, amp: .017, cx: .52, col: '#717d5a', dark: '#5b6748', hi: '#8c9872', th: 30, count: 170, depth: .09, fogA: .66, fogD: .17 }, SEED + 24);
+    // a pool of fog behind where the fawn stands
+    var fr = fawn.S * 1.5, fcx = fawn.x + fawn.S * .1, fcy = fawn.y - fawn.S * .5;
+    fg = g.createRadialGradient(fcx, fcy, 0, fcx, fcy, fr);
+    fg.addColorStop(0, 'rgba(226,233,218,.7)'); fg.addColorStop(.5, 'rgba(226,233,218,.38)'); fg.addColorStop(1, 'rgba(226,233,218,0)');
+    g.fillStyle = fg; g.fillRect(fcx - fr, fcy - fr, fr * 2, fr * 2);
+
+    // front: near slope, ledge, framing
+    front = layer(); g = front.g;
+    nearSlope(g);
+    drawLedge(g, G);
+    drawFraming(g);
+
+    // grass tufts on the ledge (drawn over the hooves)
+    var tr = mulberry32(SEED + 80), i;
+    tufts = [];
+    for (i = 0; i < (P ? 46 : 70); i++) {
+      var tx = tr() * G.tip * .98;
+      tufts.push([tx, ledgeTopY(G, tx) + 2, (4 + tr() * 11) * s, (tr() - .5) * 9 * s, tr() < .3]);
+    }
+
+    // drifting fog banks
+    var fr2 = mulberry32(SEED + 60);
+    fogs = [];
+    for (i = 0; i < 5; i++) fogs.push({ grp: 0, y: .625 + fr2() * .07, w: .45 + fr2() * .5, h: .035 + fr2() * .04, sp: .004 + fr2() * .005, ph: fr2(), a: .5 + fr2() * .3 });
+    for (i = 0; i < 6; i++) fogs.push({ grp: 1, y: .72 + fr2() * .14, w: .5 + fr2() * .6, h: .05 + fr2() * .06, sp: .006 + fr2() * .008, ph: fr2(), a: .4 + fr2() * .3 });
+    for (i = 0; i < 3; i++) fogs.push({ grp: 2, y: .86 + fr2() * .12, w: .6 + fr2() * .5, h: .07 + fr2() * .06, sp: .009 + fr2() * .008, ph: fr2(), a: .16 + fr2() * .12 });
+
+    // light shafts falling from upper right
+    var sr = mulberry32(SEED + 70), u = Math.max(W, H * .8);
+    shafts = [];
+    for (i = 0; i < 6; i++) shafts.push({ x: W * (.5 + i * .11 + sr() * .05) + (P ? .1 * W : 0), w: u * (.05 + sr() * .1), a: .1 + sr() * .13, ph: sr() * TAU, sp: .18 + sr() * .25 });
+  }
+
+  /* ---------- frame ---------- */
+  function drawFogs(grp, t) {
+    var i, f, x;
+    for (i = 0; i < fogs.length; i++) {
+      f = fogs[i]; if (f.grp !== grp) continue;
+      x = (((f.ph + t * f.sp) % 1.8) - .4 - f.w / 2 + .5) * W;
+      ctx.globalAlpha = f.a;
+      ctx.drawImage(fogSprite, x - f.w * W / 2, f.y * H - f.h * H / 2, f.w * W, f.h * H);
+    }
+    ctx.globalAlpha = 1;
+  }
+  function drawShafts(t, k) {
+    var i, sh;
+    ctx.save(); ctx.globalCompositeOperation = 'screen';
+    for (i = 0; i < shafts.length; i++) {
+      sh = shafts[i];
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, sh.a * k * (1 + .3 * Math.sin(t * sh.sp + sh.ph)));
+      ctx.translate(sh.x, -.12 * H); ctx.rotate(.42);
+      ctx.drawImage(shaftSprite, -sh.w / 2, 0, sh.w, H * 1.35);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+  function drawTufts() {
+    var i, tf;
+    ctx.lineWidth = Math.max(1, 1.1 * s); ctx.lineCap = 'round';
+    for (i = 0; i < tufts.length; i++) {
+      tf = tufts[i];
+      ctx.strokeStyle = tf[4] ? 'rgba(104,115,78,.85)' : '#222719';
+      ctx.beginPath(); ctx.moveTo(tf[0], tf[1]);
+      ctx.quadraticCurveTo(tf[0] + tf[3] * .2, tf[1] - tf[2] * .6, tf[0] + tf[3], tf[1] - tf[2]);
+      ctx.stroke();
+    }
+  }
+  function frame(t) {
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    ctx.drawImage(back.c, 0, 0, W, H);
+    drawFogs(0, t);
+    ctx.drawImage(mid.c, 0, 0, W, H);
+    drawFogs(1, t);
+    drawShafts(t, 1);
+    ctx.drawImage(front.c, 0, 0, W, H);
+    drawFawn(ctx, t);
+    drawTufts();
+    drawShafts(t, .32);
+    drawFogs(2, t);
+
+    // overexposed bloom from the bright centre
+    var R = Math.max(W, H) * .62, g;
+    ctx.globalCompositeOperation = 'screen';
+    g = ctx.createRadialGradient(bloom.x, bloom.y, 0, bloom.x, bloom.y, R);
+    g.addColorStop(0, 'rgba(244,248,236,.5)'); g.addColorStop(.5, 'rgba(236,241,226,.2)'); g.addColorStop(1, 'rgba(230,236,220,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = 'rgba(223,230,216,.07)'; ctx.fillRect(0, 0, W, H);
+
+    // vignette
+    R = Math.max(W, H);
+    g = ctx.createRadialGradient(bloom.x, bloom.y, R * .38, bloom.x, bloom.y, R * .9);
+    g.addColorStop(0, 'rgba(22,26,17,0)'); g.addColorStop(1, 'rgba(22,26,17,.4)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+    // film grain (coarse, stepped)
+    var step = reduce ? 0 : Math.floor(t * 11), gr = mulberry32(SEED + 1000 + step);
+    var ox = -Math.floor(gr() * 128), oy = -Math.floor(gr() * 128), gs = 192, x, y;
+    ctx.save(); ctx.imageSmoothingEnabled = false;
+    ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = .1;
+    for (y = oy * 1.5; y < H; y += gs) for (x = ox * 1.5; x < W; x += gs) ctx.drawImage(grainTile, x, y, gs, gs);
+    ctx.restore();
+  }
+
+  /* ---------- run ---------- */
+  var raf = 0, t0 = null;
+  function loop(now) {
+    if (t0 === null) t0 = now;
+    frame((now - t0) / 1000);
+    raf = window.requestAnimationFrame(loop);
+  }
+  function start() {
+    build();
+    frame(0);
+    if (!reduce) { window.cancelAnimationFrame(raf); raf = window.requestAnimationFrame(loop); }
+  }
+  buildSprites();
+  makeSpots();
+  start();
+  var rt = 0;
+  window.addEventListener('resize', function () {
+    window.clearTimeout(rt);
+    rt = window.setTimeout(start, 120);
+  });
+})();
+</script>
+</body>
+</html>

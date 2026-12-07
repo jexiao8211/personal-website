@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>datafawn</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #b9c4b0; }
+  body { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; color: #1f2319; }
+  #stage { position: fixed; inset: 0; overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+  #stage.dragging { cursor: grabbing; }
+  #sky { position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 70% 62% at 52% 34%, #f6f8f0 0%, #eef2e6 22%, #dfe6d8 48%, rgba(185,196,176,0) 100%),
+      linear-gradient(#cfd8c8 0%, #dfe6d8 30%, #c6d0bd 62%, #a9b59f 100%); }
+  .layer { position: absolute; left: 0; top: 0; will-change: transform; pointer-events: none; }
+  #far { filter: blur(5px); }
+  #mid { filter: blur(3.2px); }
+  #nearmid { filter: blur(1.6px); }
+  #fg { filter: blur(4.5px); }
+  .shaft { filter: blur(14px); }
+  #world { position: absolute; left: 0; top: 0; will-change: transform; pointer-events: none; }
+  #world canvas { position: absolute; left: 0; top: 0; }
+  #fawn { filter: blur(0.35px); }
+  .fogwrap { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .fog { position: absolute; left: 0; top: 0; width: 400%; height: 100%; background-size: 50% 100%; background-repeat: repeat-x; }
+  #fogA { opacity: .75; background-image:
+      radial-gradient(ellipse 19% 13% at 22% 71%, rgba(214,222,206,.85), rgba(214,222,206,0) 70%),
+      radial-gradient(ellipse 16% 10% at 55% 66%, rgba(205,214,196,.7), rgba(205,214,196,0) 70%),
+      radial-gradient(ellipse 18% 15% at 80% 74%, rgba(220,227,212,.8), rgba(220,227,212,0) 70%),
+      radial-gradient(ellipse 14% 22% at 40% 40%, rgba(226,232,219,.35), rgba(226,232,219,0) 70%); }
+  #fogB { opacity: .5; background-image:
+      radial-gradient(ellipse 20% 9% at 30% 88%, rgba(200,209,190,.8), rgba(200,209,190,0) 70%),
+      radial-gradient(ellipse 17% 8% at 70% 84%, rgba(208,216,198,.7), rgba(208,216,198,0) 70%); }
+  #vignette { position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 85% 80% at 50% 45%, rgba(20,24,16,0) 45%, rgba(20,24,16,.34) 100%),
+      linear-gradient(rgba(24,28,19,.42) 0%, rgba(24,28,19,0) 20%, rgba(24,28,19,0) 80%, rgba(20,24,16,.5) 100%); }
+  #bloom { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen;
+    background: radial-gradient(ellipse 55% 48% at 52% 36%, rgba(255,255,244,.30), rgba(255,255,244,0) 70%); }
+  #grain { position: absolute; inset: -128px; pointer-events: none; opacity: .5; }
+
+  #caps { position: absolute; left: 0; top: 0; will-change: transform; }
+  .cap { position: absolute; transform: translateX(-50%); text-align: center; white-space: nowrap; }
+  .cap .line { display: block; width: 1px; margin: 9px auto 0; background: linear-gradient(rgba(31,35,25,.6), rgba(31,35,25,0)); transition: height .9s ease; }
+  a.cap, .cap a { color: rgba(31,35,25,.8); text-decoration: none; font-size: 12px; letter-spacing: .34em; text-transform: uppercase; padding: 10px 14px 0 calc(14px + .34em); outline: none;
+    text-shadow: 0 0 10px rgba(223,230,216,.9), 0 0 2px rgba(223,230,216,.7); transition: color .6s ease, letter-spacing .9s ease; cursor: pointer; }
+  .cap a { display: inline-block; padding: 6px 14px 0 calc(14px + .34em); }
+  a.cap:hover, a.cap:focus-visible, .cap a:hover, .cap a:focus-visible { color: rgba(18,21,14,1); letter-spacing: .42em; }
+  a.cap:focus-visible, .cap a:focus-visible { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+  h1 { margin: 0; font-weight: 400; font-size: clamp(21px, 2.3vw, 33px); letter-spacing: .36em; padding-left: .36em; color: rgba(31,35,25,.86);
+    text-shadow: 0 0 14px rgba(232,238,224,.95), 0 0 3px rgba(232,238,224,.6); }
+
+  #hint, #label { position: absolute; bottom: max(12px, env(safe-area-inset-bottom)); font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: rgba(223,230,216,.55); pointer-events: none; }
+  #hint { left: 16px; }
+  #label { right: 16px; letter-spacing: .12em; }
+
+  @media (max-width: 600px) { #hint { left: 0; right: 0; bottom: auto; top: max(12px, env(safe-area-inset-top)); text-align: center; } }
+  @keyframes drift { to { transform: translateX(-50%); } }
+  @keyframes shimA { from { opacity: .5; } to { opacity: 1; } }
+  @keyframes shimB { from { opacity: 1; } to { opacity: .35; } }
+  @keyframes grain { 0% { transform: translate(0,0); } 25% { transform: translate(-61px,37px); } 50% { transform: translate(43px,-71px); } 75% { transform: translate(-29px,-53px); } 100% { transform: translate(0,0); } }
+  #fogA { animation: drift 190s linear infinite; }
+  #fogB { animation: drift 130s linear infinite reverse; transform: translateX(-50%); }
+  #shA { animation: shimA 13s ease-in-out infinite alternate; }
+  #shB { animation: shimB 19s ease-in-out infinite alternate; }
+  #grain { animation: grain .6s steps(1) infinite; }
+  .still #fogA, .still #fogB, .still #shA, .still #shB, .still #grain { animation: none; }
+  @media (prefers-reduced-motion: reduce) {
+    #fogA, #fogB, #shA, #shB, #grain { animation: none; }
+    .cap .line, a.cap, .cap a { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="sky"></div>
+  <canvas id="far" class="layer"></canvas>
+  <canvas id="mid" class="layer"></canvas>
+  <canvas id="nearmid" class="layer"></canvas>
+  <canvas id="shA" class="layer shaft"></canvas>
+  <canvas id="shB" class="layer shaft"></canvas>
+  <div id="bloom"></div>
+  <div class="fogwrap"><div id="fogA" class="fog"></div></div>
+  <div id="world">
+    <canvas id="ground"></canvas>
+    <canvas id="fawn"></canvas>
+    <canvas id="grass"></canvas>
+  </div>
+  <div class="fogwrap"><div id="fogB" class="fog"></div></div>
+  <canvas id="fg" class="layer"></canvas>
+  <div id="vignette"></div>
+  <main id="caps">
+    <div class="cap" id="capFawn"><h1>datafawn</h1><a href="#about" data-stop="fawn">About</a><span class="line"></span></div>
+    <a class="cap" id="capStone" href="#work" data-stop="stone">Work<span class="line"></span></a>
+    <a class="cap" id="capBird" href="#writing" data-stop="bird">Writing<span class="line"></span></a>
+    <a class="cap" id="capRuin" href="#contact" data-stop="ruin">Contact<span class="line"></span></a>
+  </main>
+  <div id="grain"></div>
+  <div id="hint">Move or drag to look around</div>
+  <div id="label">Mock D &middot; Close to the fawn</div>
+</div>
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- seeded helpers ---------- */
+  function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function noise1(seed) {
+    var r = mulberry32(seed), v = [], i;
+    for (i = 0; i < 512; i++) v.push(r());
+    return function (x) { var i = Math.floor(x), f = x - i; f = f * f * (3 - 2 * f); var a = v[((i % 512) + 512) % 512], b = v[(((i + 1) % 512) + 512) % 512]; return a + (b - a) * f; };
+  }
+  var FOG = [185, 196, 176], SKY = [223, 230, 216], TRUNK = [31, 35, 25], OLIVE = [95, 107, 74], MOSS = [125, 138, 99], GROUND = [143, 154, 114], STONE = [118, 122, 106];
+  function mix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+  function rgb(c, a) { return 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + (a == null ? 1 : a) + ')'; }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function $(id) { return document.getElementById(id); }
+
+  /* ---------- options ---------- */
+  var opts = {};
+  location.hash.replace(/^#/, '').split('&').forEach(function (kv) { var p = kv.split('='); if (p[0]) opts[p[0]] = p[1] == null ? true : p[1]; });
+  var reduced = (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || !!opts.still;
+  if (opts.still) document.documentElement.classList.add('still');
+
+  var stage = $('stage');
+  var homePan = 0, vw, vh, k, u, W, maxPan, pan = 0, target = 0, layers = [], stops = {}, groundY, footY, fawnX, fawnBox;
+  var gn1 = noise1(11), gn2 = noise1(12);
+
+  /* ---------- drawing primitives ---------- */
+  function trunk(ctx, x, w, top, bot, lean, col, r) {
+    var n = 9, i, L = [], R = [];
+    for (i = 0; i <= n; i++) {
+      var t = i / n, y = lerp(bot, top, t), cx = x + lean * t + (r() - .5) * w * .25, ww = w * (1 - .35 * t) * (t < .08 ? 1.5 - t * 6 : 1);
+      L.push([cx - ww / 2, y]); R.push([cx + ww / 2, y]);
+    }
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(L[0][0], L[0][1]);
+    for (i = 1; i <= n; i++) ctx.lineTo(L[i][0], L[i][1]);
+    for (i = n; i >= 0; i--) ctx.lineTo(R[i][0], R[i][1]);
+    ctx.closePath(); ctx.fill();
+  }
+  function spray(ctx, x, y, len, dir, col, r) {
+    var ex = x + dir * len * (.35 + r() * .5), ey = y + len * (.6 + r() * .7), cx = x + dir * len * .55, cy = y - len * .08, n = 6 + (r() * 7 | 0), i;
+    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = Math.max(.7, len * .018);
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(cx, cy, ex, ey); ctx.stroke();
+    for (i = 0; i < n; i++) {
+      var t = (i + 1) / n, a = 1 - t, px = a * a * x + 2 * a * t * cx + t * t * ex, py = a * a * y + 2 * a * t * cy + t * t * ey;
+      ctx.beginPath(); ctx.ellipse(px + (r() - .5) * len * .16, py + r() * len * .14, len * (.05 + r() * .06), len * (.018 + r() * .022), r() * 3.1, 0, 6.3); ctx.fill();
+    }
+  }
+  function branch(ctx, x, y, L, dir, colW, colL, r) {
+    var ex = x + dir * L, ey = y - L * (.1 + r() * .25), i, n = 3 + (r() * 4 | 0);
+    ctx.strokeStyle = colW; ctx.lineWidth = Math.max(1, L * .03);
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + dir * L * .5, y - L * .25, ex, ey); ctx.stroke();
+    for (i = 0; i < n; i++) { var t = .35 + r() * .65; spray(ctx, lerp(x, ex, t), lerp(y, ey, t) - L * .08 * Math.sin(t * 3.1), L * (.35 + r() * .5), r() < .5 ? -1 : 1, colL, r); }
+  }
+  function canopy(ctx, w, h, depth, col, n, r) {
+    ctx.fillStyle = col;
+    for (var i = 0; i < n / 5; i++) {
+      var cx = r() * w, cy = Math.pow(r(), 2.4) * depth, sp = (30 + r() * 70) * k, m = 10 + (r() * 22 | 0);
+      for (var j = 0; j < m; j++) {
+        var s = (2.5 + r() * 6.5) * k;
+        ctx.beginPath(); ctx.ellipse(cx + (r() - .5) * sp * 2, cy + (r() - .3) * sp * .8, s, s * (.3 + r() * .3), (r() - .5) * 2, 0, 6.3); ctx.fill();
+      }
+    }
+  }
+  function ruinArch(ctx, x, base, hgt, wid, col, r) {
+    var pw = wid * .17; ctx.fillStyle = col;
+    ctx.fillRect(x, base - hgt, pw, hgt + 20);
+    var h2 = hgt * (.45 + r() * .3);
+    ctx.fillRect(x + wid - pw, base - h2, pw, h2 + 20);
+    ctx.beginPath(); ctx.moveTo(x - pw * .25, base - hgt); ctx.lineTo(x - pw * .25, base - hgt * 1.16); ctx.lineTo(x + wid * .58, base - hgt * 1.16);
+    ctx.lineTo(x + wid * .52, base - hgt * 1.08); ctx.lineTo(x + wid * .6, base - hgt * 1.02);
+    ctx.quadraticCurveTo(x + wid * .5, base - hgt * 1.02, x + pw, base - hgt * .8); ctx.lineTo(x + pw, base - hgt); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x + wid * .55, base + 4, wid * .3, hgt * .06, 0, 0, 6.3); ctx.fill();
+  }
+  function blade(ctx, x, y, hgt, lean, w, col) {
+    ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + lean * .15, y - hgt * .65, x + lean, y - hgt); ctx.stroke();
+  }
+
+  /* ---------- layer baking ---------- */
+  function bake(id, f, S, seed, draw) {
+    var c = $(id), cssW = Math.ceil(vw + maxPan * f) + 4;
+    c.width = Math.ceil(cssW * S); c.height = Math.ceil(vh * S);
+    c.style.width = cssW + 'px'; c.style.height = vh + 'px';
+    var ctx = c.getContext('2d'); ctx.setTransform(S, 0, 0, S, 0, 0); ctx.lineCap = 'round';
+    draw(ctx, cssW, vh, mulberry32(seed));
+    layers.push({ el: c, f: f });
+  }
+
+  function drawFar(ctx, w, h, r) {
+    var gy = h * .64, g = ctx.createLinearGradient(0, gy, 0, h), i;
+    g.addColorStop(0, rgb(mix(GROUND, SKY, .74))); g.addColorStop(1, rgb(mix(GROUND, FOG, .55)));
+    ctx.fillStyle = g; ctx.fillRect(0, gy, w, h - gy);
+    for (i = 0; i < w / 420; i++) ruinArch(ctx, r() * w, gy, h * (.2 + r() * .16), (130 + r() * 110) * k, rgb(mix(STONE, SKY, .76)), r);
+    for (i = 0; i < w / 34; i++) trunk(ctx, r() * w, (5 + r() * 13) * k, -10, gy + r() * 12, (r() - .5) * 40, rgb(mix(TRUNK, SKY, .74 + r() * .14)), r);
+    canopy(ctx, w, h, h * .22, rgb(mix(OLIVE, SKY, .72), .6), w / 6, r);
+  }
+  function drawMid(ctx, w, h, r) {
+    var gy = h * .69, i, j, g = ctx.createLinearGradient(0, gy, 0, h);
+    g.addColorStop(0, rgb(mix(GROUND, FOG, .55))); g.addColorStop(1, rgb(mix(OLIVE, FOG, .45)));
+    ctx.fillStyle = g; ctx.fillRect(0, gy - 2, w, h - gy);
+    for (i = 0; i < w / 900 + 1; i++) ruinArch(ctx, (i + .25 + r() * .5) * 900, gy, h * (.26 + r() * .14), (180 + r() * 90) * k, rgb(mix(STONE, FOG, .5)), r);
+    for (i = 0; i < w / 115; i++) {
+      var x = r() * w, tw = (13 + r() * 22) * k, cw = mix(TRUNK, FOG, .4 + r() * .22), cl = rgb(mix(OLIVE, FOG, .42 + r() * .15), .9);
+      trunk(ctx, x, tw, -10, gy + 4 + r() * 10, (r() - .5) * 70, rgb(cw), r);
+      for (j = 0; j < 2 + (r() * 3 | 0); j++) branch(ctx, x, h * (.05 + r() * .4), (60 + r() * 110) * k, r() < .5 ? -1 : 1, rgb(cw), cl, r);
+    }
+    canopy(ctx, w, h, h * .2, rgb(mix(OLIVE, FOG, .4), .75), w / 5, r);
+    g = ctx.createLinearGradient(0, h * .42, 0, gy + 10);
+    g.addColorStop(0, rgb(FOG, 0)); g.addColorStop(1, rgb(mix(FOG, SKY, .35), .72));
+    ctx.fillStyle = g; ctx.fillRect(0, h * .42, w, h);
+  }
+  function drawNearMid(ctx, w, h, r) {
+    var n = noise1(31), x, i, j, base = h * .735;
+    var g = ctx.createLinearGradient(0, base - 20, 0, h);
+    g.addColorStop(0, rgb(mix(GROUND, FOG, .3))); g.addColorStop(1, rgb(mix(OLIVE, FOG, .15)));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, h);
+    for (x = 0; x <= w; x += 12) ctx.lineTo(x, base - 22 * k * (n(x / 300) - .5));
+    ctx.lineTo(w, h); ctx.closePath(); ctx.fill();
+    for (i = 0; i < w / 300; i++) {
+      x = (i + .15 + r() * .7) * 300; var tw = (24 + r() * 30) * k, cw = mix(TRUNK, FOG, .14 + r() * .16), lean = (r() - .5) * 90;
+      trunk(ctx, x, tw, -10, base + 14, lean, rgb(cw), r);
+      ctx.fillStyle = rgb(mix(MOSS, FOG, .25), .5);
+      for (j = 0; j < 14; j++) { var t = r(), yy = lerp(base, 0, t); ctx.beginPath(); ctx.ellipse(x + lean * t - tw * .2 + (r() - .5) * tw * .3, yy, tw * .16, tw * (.3 + r() * .6), 0, 0, 6.3); ctx.fill(); }
+      for (j = 0; j < 2 + (r() * 3 | 0); j++) { var by = h * (.04 + r() * .36); branch(ctx, x + lean * (1 - by / base), by, (80 + r() * 150) * k, r() < .5 ? -1 : 1, rgb(cw), rgb(mix(r() < .5 ? OLIVE : MOSS, FOG, .18 + r() * .15), .92), r); }
+    }
+    for (x = 0; x < w; x += 5) blade(ctx, x + r() * 5, base + 8 - 22 * k * (n(x / 300) - .5), (10 + r() * 30) * k, (r() - .5) * 16, 1.4, rgb(mix(r() < .5 ? OLIVE : GROUND, FOG, .25 + r() * .2), .9));
+    canopy(ctx, w, h, h * .16, rgb(mix(OLIVE, TRUNK, .35), .8), w / 7, r);
+    g = ctx.createLinearGradient(0, h * .5, 0, base + 20);
+    g.addColorStop(0, rgb(FOG, 0)); g.addColorStop(1, rgb(mix(FOG, SKY, .3), .42));
+    ctx.fillStyle = g; ctx.fillRect(0, h * .5, w, h);
+  }
+  function drawShafts(seedShift) {
+    return function (ctx, w, h, r) {
+      var n = Math.ceil(w / 520);
+      for (var i = -1; i < n; i++) {
+        var x = (i + .2 + r() * .6) * 520 + seedShift, w0 = (36 + r() * 70) * k, w1 = w0 * (1.8 + r() * 1.2), sl = h * .36, a = .4 + r() * .3, len = h * (.72 + r() * .2);
+        if (i < 0) { if (seedShift) continue; x = .22 * homePan + vw * .47 - sl * .5; w0 = 80 * k; w1 = 190 * k; a = .7; len = h * .86; }
+        var g = ctx.createLinearGradient(x, 0, x + sl * len / h, len);
+        g.addColorStop(0, 'rgba(255,255,238,' + a + ')'); g.addColorStop(.6, 'rgba(250,252,232,' + a * .5 + ')'); g.addColorStop(1, 'rgba(250,252,232,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - w0 / 2, -20); ctx.lineTo(x + w0 / 2, -20);
+        ctx.lineTo(x + sl * len / h + w1 / 2, len); ctx.lineTo(x + sl * len / h - w1 / 2, len); ctx.closePath(); ctx.fill();
+      }
+    };
+  }
+
+  function drawStone(ctx, sx, gy, r) {
+    var g = ctx.createLinearGradient(0, gy - 90 * k, 0, gy + 10 * k), i;
+    g.addColorStop(0, rgb(mix(STONE, SKY, .38))); g.addColorStop(.55, rgb(mix(STONE, FOG, .1))); g.addColorStop(1, rgb(mix(STONE, TRUNK, .6)));
+    ctx.save(); ctx.beginPath(); ctx.moveTo(sx - 84 * k, gy + 12 * k);
+    ctx.bezierCurveTo(sx - 92 * k, gy - 36 * k, sx - 56 * k, gy - 92 * k, sx - 10 * k, gy - 86 * k);
+    ctx.bezierCurveTo(sx + 34 * k, gy - 84 * k, sx + 74 * k, gy - 50 * k, sx + 86 * k, gy + 12 * k); ctx.closePath();
+    ctx.fillStyle = g; ctx.fill(); ctx.clip();
+    for (i = 0; i < 520; i++) {
+      var t = Math.pow(r(), 1.7), x = sx + (r() - .5) * 190 * k, y = gy - 92 * k + t * 62 * k + Math.abs(x - sx) * .18;
+      ctx.fillStyle = rgb(mix(r() < .55 ? MOSS : OLIVE, r() < .3 ? GROUND : TRUNK, r() * .28), .75);
+      ctx.beginPath(); ctx.ellipse(x, y, (2 + r() * 7) * k, (1.5 + r() * 4) * k, r() * 3, 0, 6.3); ctx.fill();
+    }
+    ctx.strokeStyle = rgb(TRUNK, .45); ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(sx + 20 * k, gy - 40 * k); ctx.lineTo(sx + 30 * k, gy - 18 * k); ctx.lineTo(sx + 26 * k, gy + 6 * k); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(sx - 48 * k, gy - 22 * k); ctx.lineTo(sx - 38 * k, gy + 4 * k); ctx.stroke();
+    g = ctx.createLinearGradient(sx - 90 * k, 0, sx + 90 * k, 0); g.addColorStop(0, 'rgba(240,244,228,.22)'); g.addColorStop(.5, 'rgba(0,0,0,0)'); g.addColorStop(1, rgb(TRUNK, .3));
+    ctx.fillStyle = g; ctx.fillRect(sx - 100 * k, gy - 100 * k, 200 * k, 120 * k);
+    ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.ellipse(sx + 112 * k, gy + 6 * k, 30 * k, 22 * k, -.1, 0, 6.3);
+    g = ctx.createLinearGradient(0, gy - 16 * k, 0, gy + 16 * k); g.addColorStop(0, rgb(mix(MOSS, STONE, .4))); g.addColorStop(1, rgb(mix(STONE, TRUNK, .6)));
+    ctx.fillStyle = g; ctx.fill(); ctx.restore();
+  }
+  function drawSnagBird(ctx, bx, gy, r) {
+    var H = 215 * k, top = gy - H, i, col = mix(TRUNK, FOG, .1);
+    ctx.fillStyle = rgb(col); ctx.beginPath();
+    ctx.moveTo(bx - 11 * k, gy + 10 * k); ctx.lineTo(bx - 5 * k, gy - H * .5); ctx.lineTo(bx + 9 * k, top + 14 * k); ctx.lineTo(bx + 13 * k, top - 6 * k);
+    ctx.lineTo(bx + 17 * k, top + 6 * k); ctx.lineTo(bx + 22 * k, top); ctx.lineTo(bx + 24 * k, top + 20 * k); ctx.lineTo(bx + 14 * k, gy - H * .45); ctx.lineTo(bx + 13 * k, gy + 10 * k); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = rgb(col); ctx.lineWidth = 5 * k; ctx.beginPath(); ctx.moveTo(bx + 2 * k, gy - H * .58); ctx.lineTo(bx - 34 * k, gy - H * .72); ctx.stroke();
+    ctx.lineWidth = 2.5 * k; ctx.beginPath(); ctx.moveTo(bx - 34 * k, gy - H * .72); ctx.lineTo(bx - 52 * k, gy - H * .7); ctx.stroke();
+    ctx.fillStyle = rgb(mix(MOSS, TRUNK, .3), .7);
+    for (i = 0; i < 26; i++) { var t = r(); ctx.beginPath(); ctx.ellipse(bx - 6 * k + t * 12 * k + (r() - .5) * 6 * k, gy - t * H * .9, 3 * k, (4 + r() * 8) * k, 0, 0, 6.3); ctx.fill(); }
+    ctx.fillStyle = 'rgba(236,240,224,.25)'; ctx.fillRect(bx - 7 * k, gy - H * .5, 2.5 * k, H * .5);
+    /* bird, perched on the broken top, facing left */
+    var b = k * 1.35, ox = bx + 20 * k, oy = top + 1 * k, dark = [46, 48, 40];
+    ctx.save(); ctx.translate(ox, oy);
+    ctx.strokeStyle = rgb(dark); ctx.lineWidth = 1.2 * b; ctx.beginPath(); ctx.moveTo(-1 * b, -3 * b); ctx.lineTo(-2 * b, 2 * b); ctx.moveTo(3 * b, -3 * b); ctx.lineTo(2.5 * b, 2 * b); ctx.stroke();
+    ctx.fillStyle = rgb(dark);
+    ctx.beginPath(); ctx.moveTo(7 * b, -9 * b); ctx.lineTo(25 * b, -1 * b); ctx.lineTo(22 * b, 3 * b); ctx.lineTo(5 * b, -3 * b); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0, -10 * b, 12 * b, 7.6 * b, .38, 0, 6.3); ctx.fill();
+    ctx.beginPath(); ctx.arc(-9.5 * b, -17.5 * b, 5.4 * b, 0, 6.3); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-13.5 * b, -19.5 * b); ctx.lineTo(-21 * b, -17 * b); ctx.lineTo(-13.5 * b, -15.5 * b); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = rgb([134, 128, 104], .9); ctx.beginPath(); ctx.ellipse(-5 * b, -8.5 * b, 6 * b, 4.6 * b, .7, 0, 6.3); ctx.fill();
+    ctx.fillStyle = 'rgba(236,240,224,.35)'; ctx.beginPath(); ctx.ellipse(1 * b, -15 * b, 8 * b, 1.6 * b, .38, 0, 6.3); ctx.fill();
+    ctx.restore();
+  }
+  function drawRuin(ctx, rx, gy, r) {
+    var pw = 80 * k, H = 245 * k, i, base = mix(STONE, FOG, .16), g;
+    /* fallen drum behind-right */
+    ctx.save(); ctx.translate(rx + 128 * k, gy - 22 * k); ctx.rotate(-.07);
+    g = ctx.createLinearGradient(0, -34 * k, 0, 34 * k); g.addColorStop(0, rgb(mix(base, SKY, .35))); g.addColorStop(1, rgb(mix(base, TRUNK, .6)));
+    ctx.fillStyle = g; ctx.fillRect(-62 * k, -32 * k, 124 * k, 64 * k);
+    ctx.fillStyle = rgb(mix(base, SKY, .2)); ctx.beginPath(); ctx.ellipse(-62 * k, 0, 13 * k, 32 * k, 0, 0, 6.3); ctx.fill();
+    ctx.fillStyle = rgb(mix(base, TRUNK, .45)); ctx.beginPath(); ctx.ellipse(62 * k, 0, 13 * k, 32 * k, 0, 0, 6.3); ctx.fill();
+    ctx.fillStyle = rgb(mix(MOSS, OLIVE, .4), .7);
+    for (i = 0; i < 90; i++) { ctx.beginPath(); ctx.ellipse((r() - .5) * 124 * k, -32 * k + Math.pow(r(), 2) * 26 * k, (3 + r() * 7) * k, (2 + r() * 3) * k, 0, 0, 6.3); ctx.fill(); }
+    ctx.restore();
+    /* standing broken pillar */
+    ctx.save(); ctx.beginPath();
+    ctx.moveTo(rx - pw * .56, gy + 12 * k); ctx.lineTo(rx - pw * .47, gy - H * .86); ctx.lineTo(rx - pw * .3, gy - H); ctx.lineTo(rx - pw * .05, gy - H * .95);
+    ctx.lineTo(rx + pw * .12, gy - H * .9); ctx.lineTo(rx + pw * .3, gy - H * .8); ctx.lineTo(rx + pw * .47, gy - H * .78); ctx.lineTo(rx + pw * .56, gy + 12 * k); ctx.closePath();
+    g = ctx.createLinearGradient(rx - pw * .56, 0, rx + pw * .56, 0);
+    g.addColorStop(0, rgb(mix(base, SKY, .5))); g.addColorStop(.3, rgb(mix(base, SKY, .12))); g.addColorStop(1, rgb(mix(base, TRUNK, .58)));
+    ctx.fillStyle = g; ctx.fill(); ctx.clip();
+    ctx.strokeStyle = rgb(TRUNK, .4); ctx.lineWidth = 1.3;
+    for (i = 1; i < 5; i++) { ctx.beginPath(); ctx.moveTo(rx - pw, gy - i * 52 * k + (r() - .5) * 4); ctx.lineTo(rx + pw, gy - i * 52 * k + (r() - .5) * 4); ctx.stroke(); }
+    for (i = 0; i < 380; i++) {
+      var t = r(), top = r() < .45, y = top ? gy - H + Math.pow(t, 1.6) * 80 * k : gy + 12 * k - Math.pow(t, 1.8) * 90 * k;
+      ctx.fillStyle = rgb(mix(r() < .5 ? MOSS : OLIVE, TRUNK, r() * .3), .7);
+      ctx.beginPath(); ctx.ellipse(rx + (r() - .5) * pw * 1.15, y, (2 + r() * 7) * k, (2 + r() * 5) * k, r() * 3, 0, 6.3); ctx.fill();
+    }
+    g = ctx.createLinearGradient(0, gy - 70 * k, 0, gy + 12 * k); g.addColorStop(0, rgb(TRUNK, 0)); g.addColorStop(1, rgb(TRUNK, .4));
+    ctx.fillStyle = g; ctx.fillRect(rx - pw, gy - 70 * k, pw * 2, 90 * k);
+    ctx.restore();
+    for (i = 0; i < 5; i++) spray(ctx, rx - pw * .4 + r() * pw * .8, gy - H * (.8 + r() * .14), (40 + r() * 46) * k, r() < .5 ? -1 : 1, rgb(mix(OLIVE, TRUNK, .3), .9), r);
+    /* tilted block on the left */
+    ctx.save(); ctx.translate(rx - 104 * k, gy - 8 * k); ctx.rotate(.22);
+    g = ctx.createLinearGradient(0, -24 * k, 0, 24 * k); g.addColorStop(0, rgb(mix(base, SKY, .32))); g.addColorStop(1, rgb(mix(base, TRUNK, .55)));
+    ctx.fillStyle = g; ctx.fillRect(-36 * k, -24 * k, 72 * k, 48 * k);
+    ctx.fillStyle = rgb(mix(MOSS, OLIVE, .5), .65);
+    for (i = 0; i < 40; i++) { ctx.beginPath(); ctx.ellipse((r() - .5) * 72 * k, -24 * k + Math.pow(r(), 2) * 18 * k, (3 + r() * 6) * k, (2 + r() * 3) * k, 0, 0, 6.3); ctx.fill(); }
+    ctx.restore();
+  }
+
+  function drawGround(ctx, w, h, r) {
+    var x, i, g = ctx.createLinearGradient(0, h * .76, 0, h);
+    g.addColorStop(0, rgb(mix(GROUND, SKY, .22))); g.addColorStop(.25, rgb(mix(GROUND, OLIVE, .45))); g.addColorStop(1, rgb(mix(OLIVE, TRUNK, .62)));
+    /* soft far lip of the meadow so the plane melts into the fog */
+    for (x = 0; x < w; x += 3) blade(ctx, x + r() * 3, groundY(x) + 6, (14 + r() * 30) * k, (r() - .5) * 18, 1.3, rgb(mix(r() < .5 ? GROUND : MOSS, SKY, .18 + r() * .25), .85));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, h);
+    for (x = 0; x <= w + 8; x += 8) ctx.lineTo(x, groundY(x));
+    ctx.lineTo(w, h); ctx.closePath(); ctx.fill();
+    for (i = 0; i < w / 14; i++) {
+      x = r() * w; var y = groundY(x) + 8 + r() * (h - groundY(x));
+      ctx.fillStyle = rgb(r() < .5 ? mix(GROUND, SKY, .2) : mix(OLIVE, TRUNK, .3), .16);
+      ctx.beginPath(); ctx.ellipse(x, y, (30 + r() * 70) * k, (5 + r() * 9) * k, 0, 0, 6.3); ctx.fill();
+    }
+    drawRuin(ctx, stops.ruin, groundY(stops.ruin) + 8 * k, mulberry32(404));
+    var k0 = k; k *= 1.4; drawStone(ctx, stops.stone, groundY(stops.stone) + 10 * k0, mulberry32(202)); k = k0;
+    drawSnagBird(ctx, stops.bird - 20 * k, groundY(stops.bird) + 6 * k, mulberry32(303));
+    for (x = 0; x < w; x += 2.4) {
+      var gy = groundY(x) + 4 + r() * 16 * k;
+      blade(ctx, x + r() * 3, gy, (10 + r() * 26) * k, (r() - .5) * 20, 1 + r() * .8, rgb(mix(r() < .55 ? GROUND : MOSS, r() < .3 ? SKY : OLIVE, r() * .45), .9));
+    }
+    /* contact shadow under the fawn */
+    g = ctx.createRadialGradient(fawnX - 6 * u, footY + 2, 2, fawnX - 6 * u, footY + 2, 46 * u);
+    g.addColorStop(0, rgb(TRUNK, .34)); g.addColorStop(1, rgb(TRUNK, 0));
+    ctx.save(); ctx.translate(0, footY + 2); ctx.scale(1, .16); ctx.translate(0, -(footY + 2)); ctx.fillStyle = g; ctx.fillRect(fawnX - 60 * u, footY - 300, 120 * u, 600); ctx.restore();
+  }
+  function drawGrass(ctx, w, h, r) {
+    var x, row, rows = 7;
+    for (row = 0; row < rows; row++) {
+      var t = row / (rows - 1), step = 2.6 + t * 3;
+      for (x = 0; x < w; x += step) {
+        var px = x + r() * step, gy = groundY(px) + (7 + t * (h - groundY(px) + 30) * .95) * (0.9 + r() * .2);
+        var near = Math.abs(px - fawnX) < 60 * u ? .8 : 1;
+        var hh = (13 + r() * 24 + t * 60) * k * near, c = mix(mix(r() < .5 ? GROUND : MOSS, OLIVE, .25 + t * .5 + r() * .2), TRUNK, t * .62 + r() * .1);
+        blade(ctx, px, gy, hh, (r() - .5) * (18 + t * 40), 1 + t * 2.2 + r() * .8, rgb(c, .95));
+        if (r() < .035 && t < .7) { ctx.fillStyle = rgb(mix(GROUND, SKY, .45), .8); ctx.beginPath(); ctx.ellipse(px + (r() - .5) * 8, gy - hh * 1.02, 1.2 * k, 3.4 * k, r() - .5, 0, 6.3); ctx.fill(); }
+      }
+    }
+  }
+  function drawFg(ctx, w, h, r) {
+    var n = noise1(51), x, i, col;
+    /* framing trunks sit between the stops, so they slide to the frame edges at each stop */
+    var order = [stops.stone, fawnX, stops.bird, stops.ruin], xs = [26 * k, w - 30 * k];
+    for (i = 0; i < 3; i++) { var pm = clamp((order[i] + order[i + 1]) / 2 - vw / 2, 0, maxPan); xs.push(1.45 * pm + vw * .5); }
+    xs.forEach(function (tx, j) {
+      var tw = (70 + r() * 60) * k * (vw < 600 ? .6 : 1);
+      trunk(ctx, tx, tw, -20, h + 30, (r() - .5) * 60, rgb(mix(TRUNK, [16, 19, 13], .5)), r);
+      for (i = 0; i < 4; i++) branch(ctx, tx, h * (.02 + r() * .22), (120 + r() * 200) * k * (vw < 600 ? .6 : 1), r() < .5 ? -1 : 1, rgb(TRUNK), rgb(mix(TRUNK, OLIVE, .2), .95), r);
+    });
+    for (x = -10; x < w + 10; x += 3.2) {
+      var hh = h * (.05 + .19 * Math.pow(n(x / 170), 1.5)) * (.55 + r() * .6);
+      col = rgb(mix(TRUNK, OLIVE, r() * .28), .93);
+      blade(ctx, x + r() * 4, h + 12, hh + 12, (r() - .5) * 70 * k, (2 + r() * 4.5) * k, col);
+      if (r() < .05) { ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x + (r() - .5) * 20, h - hh, 3 * k, 12 * k, (r() - .5) * .8, 0, 6.3); ctx.fill(); }
+    }
+    canopy(ctx, w, h, h * .09, rgb(TRUNK, .85), w / 16, r);
+  }
+
+  /* ---------- the fawn (original drawing, side-on, facing right) ---------- */
+  var COAT = [184, 159, 128], LIT = [212, 192, 162], SHADE = [136, 116, 92], HOOF = [58, 49, 40], CREAM = [236, 227, 204];
+  var spots = (function () {
+    var r = mulberry32(909), a = [], j, x;
+    for (j = 0; j < 3; j++) for (x = -37 + j * 2; x < 15; x += 5 + r() * 1.6) a.push([x + (r() - .5) * 1.6, -72.5 + j * 4.3 + (r() - .5) * 1.5 - (x < -22 ? (-22 - x) * .22 : 0), 1.05 + r() * .7]);
+    for (j = 0; j < 7; j++) a.push([-40 + r() * 12, -64 + r() * 9, .9 + r() * .6]);
+    for (j = 0; j < 5; j++) a.push([13 + r() * 9, -72 + r() * 8, .9 + r() * .5]);
+    return a;
+  })();
+  function leg(ctx, pts, ws, col) {
+    for (var i = 0; i < pts.length - 1; i++) {
+      var a = pts[i], b = pts[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.sqrt(dx * dx + dy * dy) || 1, nx = -dy / L, ny = dx / L, wa = ws[i] / 2, wb = ws[i + 1] / 2;
+      ctx.fillStyle = i === pts.length - 2 ? rgb(HOOF) : rgb(i === pts.length - 3 ? mix(col, HOOF, .25) : col);
+      ctx.beginPath(); ctx.moveTo(a[0] + nx * wa, a[1] + ny * wa); ctx.lineTo(b[0] + nx * wb, b[1] + ny * wb); ctx.lineTo(b[0] - nx * wb, b[1] - ny * wb); ctx.lineTo(a[0] - nx * wa, a[1] - ny * wa); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.arc(b[0], b[1], wb, 0, 6.3); ctx.fill();
+    }
+  }
+  function bodyPath(ctx) {
+    ctx.beginPath(); ctx.moveTo(14, -76);
+    ctx.bezierCurveTo(2, -72.6, -18, -73.2, -30, -78);
+    ctx.bezierCurveTo(-39, -80.5, -45.5, -72, -43.5, -62);
+    ctx.bezierCurveTo(-42.5, -55, -38, -51, -32, -50);
+    ctx.bezierCurveTo(-18, -48.2, -2, -48, 12, -49.5);
+    ctx.bezierCurveTo(22, -50.5, 29, -54.5, 29, -62);
+    ctx.bezierCurveTo(29, -70, 22, -76, 14, -76); ctx.closePath();
+  }
+  function ear(ctx, x, y, ang, len, col, inner) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-1, -2.2); ctx.quadraticCurveTo(len * .45, -len * .34, len, -.4); ctx.quadraticCurveTo(len * .55, len * .27, -1, 2.6); ctx.closePath(); ctx.fill();
+    if (inner) { ctx.fillStyle = inner; ctx.beginPath(); ctx.moveTo(1.5, -.6); ctx.quadraticCurveTo(len * .45, -len * .2, len * .86, -.2); ctx.quadraticCurveTo(len * .5, len * .13, 1.5, 1.4); ctx.closePath(); ctx.fill(); }
+    ctx.restore();
+  }
+  function drawFawn(ctx, p) {
+    var lift = p.lift, D = Math.PI / 180;
+    var nA = lerp(48, -63, lift) * D, hA = lerp(76, 6, lift) * D, NL = 43, bx = 20, by = -66, hs = .9;
+    var hx = bx + NL * Math.cos(nA), hy = by + NL * Math.sin(nA), ch = Math.cos(hA), sh = Math.sin(hA);
+    function HW(x, y) { x *= hs; y *= hs; return [hx + x * ch - y * sh, hy + x * sh + y * ch]; }
+    var g, i;
+    /* far legs */
+    leg(ctx, [[23, -56], [20.5, -29], [17.5, -6], [18.8, 0]], [7, 3.3, 2.4, 2.9], SHADE);
+    leg(ctx, [[-26, -58], [-30.5, -31], [-24.5, -6], [-23, 0]], [11, 3.7, 2.4, 2.9], SHADE);
+    /* far ear */
+    var fe = HW(-1, -7.5);
+    ear(ctx, fe[0], fe[1], lerp(-96, -70, lift) * D + p.earF, 18, rgb(SHADE));
+    /* tail */
+    ctx.save(); ctx.translate(-42.5, -71); ctx.rotate((112 + p.tail * 34) * D);
+    ctx.fillStyle = rgb(mix(COAT, SHADE, .4)); ctx.beginPath(); ctx.moveTo(0, -2.6); ctx.quadraticCurveTo(7, -3.6, 11.5, 0); ctx.quadraticCurveTo(7, 3.4, 0, 2.6); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = rgb(CREAM); ctx.beginPath(); ctx.moveTo(1, 1); ctx.quadraticCurveTo(7, 1.2, 11.5, 0); ctx.quadraticCurveTo(7, 3.6, 1, 2.8); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    /* neck */
+    var Hs = HW(-6.5, -5), Ht = HW(-3, 6.5), T = [9, -75.2], C = [27.5, -57];
+    var to = [lerp(6, 3.5, lift), lerp(-5, 2.5, lift)], bo = [lerp(-2.5, 4.5, lift), lerp(-2.5, 3.5, lift)];
+    g = ctx.createLinearGradient(T[0], T[1], C[0] + 10, C[1] + 6); g.addColorStop(0, rgb(LIT)); g.addColorStop(.5, rgb(COAT)); g.addColorStop(1, rgb(mix(COAT, CREAM, .35)));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(T[0], T[1]);
+    ctx.quadraticCurveTo((T[0] + Hs[0]) / 2 + to[0], (T[1] + Hs[1]) / 2 + to[1], Hs[0], Hs[1]);
+    ctx.lineTo(Ht[0], Ht[1]);
+    ctx.quadraticCurveTo((C[0] + Ht[0]) / 2 + bo[0], (C[1] + Ht[1]) / 2 + bo[1], C[0], C[1]);
+    ctx.lineTo(20, -52); ctx.closePath(); ctx.fill();
+    /* body */
+    g = ctx.createLinearGradient(0, -80, 0, -47); g.addColorStop(0, rgb(LIT)); g.addColorStop(.35, rgb(COAT)); g.addColorStop(.82, rgb(mix(COAT, SHADE, .75))); g.addColorStop(1, rgb(mix(SHADE, CREAM, .35)));
+    bodyPath(ctx); ctx.fillStyle = g; ctx.fill();
+    ctx.save(); bodyPath(ctx); ctx.clip();
+    ctx.fillStyle = rgb(CREAM, .55); ctx.beginPath(); ctx.ellipse(-44, -60, 4.5, 8, .2, 0, 6.3); ctx.fill();
+    ctx.fillStyle = rgb(SHADE, .35); ctx.beginPath(); ctx.ellipse(-30, -52, 12, 9, .3, 0, 6.3); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(19, -52, 8, 8, 0, 0, 6.3); ctx.fill();
+    ctx.restore();
+    /* near legs */
+    leg(ctx, [[-33, -60], [-40, -31], [-35.5, -6], [-34, 0]], [15.5, 4.3, 2.7, 3.1], mix(COAT, SHADE, .3));
+    leg(ctx, [[17.5, -56], [20.5, -28.5], [22.5, -6], [24, 0]], [9, 3.8, 2.7, 3.1], mix(COAT, SHADE, .22));
+    /* spots on back, haunch and shoulder */
+    ctx.fillStyle = rgb(CREAM, .9);
+    for (i = 0; i < spots.length; i++) { ctx.beginPath(); ctx.ellipse(spots[i][0], spots[i][1], spots[i][2] * 1.15, spots[i][2] * .9, 0, 0, 6.3); ctx.fill(); }
+    /* rim light along the back */
+    ctx.strokeStyle = 'rgba(244,238,218,.7)'; ctx.lineWidth = .9; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(12, -75.6); ctx.bezierCurveTo(2, -72.6, -18, -73.2, -30, -78); ctx.bezierCurveTo(-36, -79.6, -41, -77, -43, -71); ctx.stroke();
+    /* head */
+    ctx.save(); ctx.translate(hx, hy); ctx.rotate(hA); ctx.scale(hs, hs);
+    g = ctx.createLinearGradient(0, -9, 0, 9); g.addColorStop(0, rgb(LIT)); g.addColorStop(.5, rgb(COAT)); g.addColorStop(1, rgb(mix(COAT, CREAM, .45)));
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-7, -4);
+    ctx.quadraticCurveTo(-4, -9.2, 2, -8.6); ctx.quadraticCurveTo(9, -7.2, 15, -3.6); ctx.quadraticCurveTo(19.6, -2.6, 20, .4);
+    ctx.quadraticCurveTo(20, 3.4, 16, 4); ctx.quadraticCurveTo(8, 5.4, 3, 7.6); ctx.quadraticCurveTo(-3, 9, -6.5, 5); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = rgb(CREAM, .6); ctx.beginPath(); ctx.ellipse(15, 2.4, 4.2, 1.7, -.15, 0, 6.3); ctx.fill();
+    ctx.fillStyle = rgb([44, 38, 32]); ctx.beginPath(); ctx.ellipse(18.9, -.6, 1.7, 1.9, 0, 0, 6.3); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(4.6, -3.2, 1.9, 1.6, .2, 0, 6.3); ctx.fill();
+    ctx.fillStyle = 'rgba(244,240,226,.7)'; ctx.beginPath(); ctx.arc(4.1, -3.8, .5, 0, 6.3); ctx.fill();
+    ctx.restore();
+    /* near ear */
+    var ne = HW(-3.5, -6.5);
+    ear(ctx, ne[0], ne[1], lerp(-128, -112, lift) * D + p.earN, 19, rgb(mix(COAT, SHADE, .25)), rgb(mix(CREAM, [200, 160, 140], .45), .85));
+    /* sit it in the haze */
+    ctx.globalCompositeOperation = 'source-atop'; ctx.fillStyle = rgb(mix(FOG, SKY, .5), .15); ctx.fillRect(-80, -150, 200, 170); ctx.globalCompositeOperation = 'source-over';
+  }
+  var fawnCtx, FS = 0.7, pose = { lift: 0, earN: 0, earF: 0, tail: 0 }, lastKey = '';
+  function paintFawn() {
+    var key = pose.lift.toFixed(3) + pose.earN.toFixed(3) + pose.earF.toFixed(3) + pose.tail.toFixed(3);
+    if (key === lastKey) return; lastKey = key;
+    var c = fawnCtx.canvas; fawnCtx.setTransform(1, 0, 0, 1, 0, 0); fawnCtx.clearRect(0, 0, c.width, c.height);
+    fawnCtx.setTransform(u * FS, 0, 0, u * FS, 62 * u * FS, 140 * u * FS);
+    drawFawn(fawnCtx, pose);
+  }
+
+  /* ---------- build ---------- */
+  function build() {
+    vw = stage.clientWidth || window.innerWidth; vh = stage.clientHeight || window.innerHeight; k = vh / 900;
+    u = Math.min(vh * .5 / 125, vw * .8 / 118);
+    W = Math.round(Math.max(vw * 2.4, vw + 1500)); maxPan = W - vw;
+    groundY = function (x) { return vh * .8 - 26 * k * (gn1(x / 420) - .5) - 8 * k * (gn2(x / 90) - .5); };
+    fawnX = W * .42; footY = groundY(fawnX) + 4 * k;
+    stops = { stone: W * .16, fawn: fawnX, bird: W * .66, ruin: W * .86 };
+    layers = [];
+    homePan = clamp(fawnX + 4 * u - vw / 2, 0, maxPan);
+    bake('far', .12, .5, 101, drawFar);
+    bake('mid', .34, .55, 102, drawMid);
+    bake('shA', .22, .3, 103, drawShafts(0));
+    bake('shB', .22, .3, 104, drawShafts(260));
+    bake('nearmid', .62, .6, 105, drawNearMid);
+    bake('ground', 1, .8, 106, drawGround);
+    bake('grass', 1, .8, 107, drawGrass);
+    bake('fg', 1.45, .5, 108, drawFg);
+    layers = layers.filter(function (l) { return l.el.id !== 'ground' && l.el.id !== 'grass'; });
+    layers.push({ el: $('world'), f: 1 }, { el: $('caps'), f: 1 });
+
+    var fc = $('fawn'); fawnBox = { w: 150 * u, h: 150 * u };
+    fc.width = Math.ceil(fawnBox.w * FS); fc.height = Math.ceil(fawnBox.h * FS);
+    fc.style.width = fawnBox.w + 'px'; fc.style.height = fawnBox.h + 'px';
+    fc.style.left = (fawnX - 62 * u) + 'px'; fc.style.top = (footY - 140 * u) + 'px';
+    fawnCtx = fc.getContext('2d'); lastKey = ''; paintFawn();
+
+    function place(id, x, y, line) { var e = $(id); e.style.left = x + 'px'; e.style.top = y + 'px'; e.querySelector('.line').style.height = line + 'px'; }
+    var small = vw < 600;
+    place('capFawn', fawnX - 14 * u, footY - 146 * u - (small ? 26 : 34), 44 * u);
+    place('capStone', stops.stone - 6 * k, groundY(stops.stone) - 228 * k, 78 * k);
+    place('capBird', stops.bird + 2 * k, groundY(stops.bird) - 330 * k, 62 * k);
+    place('capRuin', stops.ruin - 6 * k, groundY(stops.ruin) - 340 * k, 70 * k);
+
+    var p0 = homePan;
+    if (opts.pan != null) p0 = clamp(parseFloat(opts.pan), 0, 1) * maxPan;
+    pan = target = p0; applyPan();
+  }
+  function applyPan() { for (var i = 0; i < layers.length; i++) layers[i].el.style.transform = 'translate3d(' + (-pan * layers[i].f).toFixed(2) + 'px,0,0)'; }
+  function setTarget(v) { target = clamp(v, 0, maxPan); if (reduced) { pan = target; applyPan(); } }
+
+  /* ---------- grain ---------- */
+  (function () {
+    var c = document.createElement('canvas'), r = mulberry32(606), i; c.width = c.height = 192;
+    var x = c.getContext('2d'), d = x.createImageData(192, 192);
+    for (i = 0; i < d.data.length; i += 4) { var v = r() * 255 | 0; d.data[i] = v; d.data[i + 1] = v; d.data[i + 2] = v * .92; d.data[i + 3] = 20 + r() * 34; }
+    x.putImageData(d, 0, 0); $('grain').style.backgroundImage = 'url(' + c.toDataURL() + ')'; $('grain').style.backgroundSize = '288px 288px';
+  })();
+
+  /* ---------- input: mouse move, drag, wheel, keys, focus ---------- */
+  var drag = null, moved = false, hold = null;
+  stage.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, t: target, id: e.pointerId }; moved = false; });
+  window.addEventListener('pointermove', function (e) {
+    if (drag) {
+      var dx = e.clientX - drag.x;
+      if (!moved && Math.abs(dx) > 6) { moved = true; stage.classList.add('dragging'); try { stage.setPointerCapture(drag.id); } catch (err) {} }
+      if (moved) setTarget(drag.t - dx * 1.25);
+    } else if (e.pointerType === 'mouse') {
+      if (hold !== null) { if (Math.abs(e.clientX - hold) < 48) return; hold = null; }
+      var t = e.clientX / vw;
+      setTarget(t < .5 ? homePan * clamp((t - .08) / .42, 0, 1) : homePan + (maxPan - homePan) * clamp((t - .5) / .42, 0, 1));
+    }
+  });
+  function endDrag(e) { if (drag && moved && e) hold = e.clientX; drag = null; stage.classList.remove('dragging'); }
+  window.addEventListener('pointerup', endDrag); window.addEventListener('pointercancel', endDrag);
+  stage.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } else if (e.target.closest && e.target.closest('a')) { e.preventDefault(); } }, true);
+  stage.addEventListener('wheel', function (e) { e.preventDefault(); setTarget(target + (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY)); }, { passive: false });
+  window.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') setTarget(target + vw * .35); else if (e.key === 'ArrowLeft') setTarget(target - vw * .35); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-stop]'), function (a) { a.addEventListener('focus', function () { setTarget(stops[a.getAttribute('data-stop')] - vw / 2); stage.scrollLeft = 0; }); });
+  stage.addEventListener('scroll', function () { stage.scrollLeft = 0; });
+  var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(build, 150); });
+
+  /* ---------- life ---------- */
+  var ar = mulberry32(777), tEar = 2.5 + ar() * 3, tTail = 5 + ar() * 5, tLift = 7 + ar() * 5, liftHold = 3.2, t0 = null, lastT = 0;
+  function ease(x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }
+  function pulse(x) { return x <= 0 || x >= 1 ? 0 : Math.sin(x * Math.PI * 2) * (1 - x); }
+  function frame(ms) {
+    if (t0 === null) t0 = ms; var t = (ms - t0) / 1000, dt = Math.min(.1, t - lastT); lastT = t;
+    if (Math.abs(target - pan) > .05) { pan += (target - pan) * (1 - Math.exp(-dt * 2.2)); applyPan(); }
+    var up = 1.2, down = 1.7, lt = t - tLift;
+    if (lt > up + liftHold + down) { tLift = t + 13 + ar() * 12; liftHold = 2.4 + ar() * 3; lt = -1; }
+    pose.lift = lt < 0 ? 0 : lt < up ? ease(lt / up) : lt < up + liftHold ? 1 : 1 - ease((lt - up - liftHold) / down);
+    var et = (t - tEar) / .42; if (et > 1) { tEar = t + (pose.lift > .5 ? .9 : 2.8) + ar() * 5; et = -1; }
+    pose.earN = pulse(et) * .5; pose.earF = pulse(et - .12) * -.4;
+    var tt = (t - tTail) / .5; if (tt > 1) { tTail = t + 4 + ar() * 7; tt = -1; }
+    pose.tail = Math.abs(pulse(tt));
+    paintFawn();
+    requestAnimationFrame(frame);
+  }
+
+  if (opts.pose === 'lift') pose.lift = 1;
+  build();
+  if (!reduced) requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

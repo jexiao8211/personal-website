@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>inside the gate · mock</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #0a0d0b; }
+      /* The room: painted 320 x 200 and stretched soft, like the forest's picture. */
+      #room { position: fixed; inset: 0; width: 100%; height: 100%; }
+      /* The real page (src/pages.js) sits on top with its own veil removed. */
+      #pages { background: linear-gradient(rgba(8, 11, 9, 0.1), rgba(8, 11, 9, 0.45)) !important; }
+      #switch { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding: 8px 20px; background: rgba(8, 10, 9, 0.92); font: 12px/1.4 ui-monospace, Consolas, monospace; color: #a9b3a6; }
+      #switch label { margin-right: 18px; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <canvas id="room" width="320" height="200"></canvas>
+    <div id="switch">
+      mock · what is inside the gate:
+      <label><input type="radio" name="room" value="hall" checked /> a hall of pillars</label>
+      <label><input type="radio" name="room" value="wall" /> a wall of signs</label>
+      <label><input type="radio" name="room" value="door" /> the doorway behind you</label>
+    </div>
+
+    <script type="module">
+      import { createPages } from '/src/pages.js';
+      import { stoneTexture } from '/src/textures.js';
+
+      // The real section page, so the mock shows exactly what would ship.
+      const pages = createPages(() => {});
+      const open = () => pages.show(pages.has(location.hash.slice(1)) ? location.hash.slice(1) : 'work', true);
+      window.addEventListener('hashchange', open);
+      open();
+
+      const canvas = document.getElementById('room');
+      const ctx = canvas.getContext('2d');
+      const W = 320;
+      const H = 200;
+      const GLOW = [159, 230, 210]; // the gate's pale green light
+      const glow = (alpha) => `rgba(${GLOW},${alpha})`;
+
+      // The same list of numbers every time, so nothing jumps between pictures.
+      function numbers(seed) {
+        return () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+      }
+      // Dust in the light: slow specks that rise and drift.
+      const dust = Array.from({ length: 40 }, (_, i) => {
+        const r = numbers(i * 97 + 5);
+        return { x: r() * W, y: r() * H, speed: 2 + r() * 5, sway: r() * 6.28, size: r() > 0.8 ? 2 : 1 };
+      });
+      function drawDust(t, strength, inside) {
+        for (const speck of dust) {
+          const x = (speck.x + Math.sin(t * 0.4 + speck.sway) * 6 + W) % W;
+          const y = (((speck.y - t * speck.speed) % H) + H) % H;
+          if (inside && !inside(x, y)) continue;
+          ctx.fillStyle = glow(strength * (0.4 + 0.6 * Math.sin(t + speck.sway) ** 2));
+          ctx.fillRect(Math.round(x), Math.round(y), speck.size, speck.size);
+        }
+      }
+      // Dark corners, as in a room lit from one place.
+      function corners(amount) {
+        const shade = ctx.createRadialGradient(160, 95, 40, 160, 100, 200);
+        shade.addColorStop(0, 'rgba(0,0,0,0)');
+        shade.addColorStop(1, `rgba(0,0,0,${amount})`);
+        ctx.fillStyle = shade;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      // A small stone picture, darkened, to tile walls with.
+      const small = document.createElement('canvas');
+      small.width = small.height = 32;
+      small.getContext('2d').drawImage(stoneTexture().image, 0, 0, 32, 32);
+      const stone = ctx.createPattern(small, 'repeat');
+
+      // ONE: a long hall. Pillars stand in two rows and a light waits at the end.
+      function hall(t) {
+        ctx.fillStyle = '#0b0f0d';
+        ctx.fillRect(0, 0, W, H);
+        const breathe = 0.85 + 0.15 * Math.sin(t * 0.7);
+        const far = ctx.createRadialGradient(160, 92, 2, 160, 92, 150);
+        far.addColorStop(0, glow(0.95 * breathe));
+        far.addColorStop(0.12, glow(0.5 * breathe));
+        far.addColorStop(0.5, glow(0.12 * breathe));
+        far.addColorStop(1, glow(0));
+        ctx.fillStyle = far;
+        ctx.fillRect(0, 0, W, H);
+        // The floor catches the light in a long streak.
+        const floor = ctx.createLinearGradient(0, 96, 0, H);
+        floor.addColorStop(0, glow(0.35 * breathe));
+        floor.addColorStop(1, glow(0.02));
+        ctx.fillStyle = floor;
+        ctx.beginPath();
+        ctx.moveTo(156, 96); ctx.lineTo(164, 96); ctx.lineTo(230, H); ctx.lineTo(90, H);
+        ctx.fill();
+        // Pillars, far ones first. Each is a dark shape with one lit edge.
+        for (let depth = 7; depth >= 1; depth--) {
+          const scale = 1 / depth;
+          for (const side of [-1, 1]) {
+            const x = 160 + side * 150 * scale;
+            const wide = 62 * scale;
+            const foot = 92 + 150 * scale;
+            const top = 92 - 210 * scale;
+            const dark = Math.round(8 + 22 * (1 - scale));
+            ctx.fillStyle = `rgb(${dark},${dark + 5},${dark + 2})`;
+            ctx.fillRect(x - wide / 2, top, wide, foot - top);
+            ctx.fillStyle = glow(0.28 * breathe * (0.4 + scale));
+            ctx.fillRect(side < 0 ? x + wide / 2 - Math.max(1, wide * 0.12) : x - wide / 2, top, Math.max(1, wide * 0.12), foot - top);
+            ctx.fillStyle = `rgb(${dark + 6},${dark + 12},${dark + 8})`; // the foot stone
+            ctx.fillRect(x - wide * 0.7, foot - 5 * scale * 3, wide * 1.4, 5 * scale * 3);
+          }
+        }
+        drawDust(t, 0.5);
+        corners(0.8);
+      }
+
+      // TWO: a wall cut with signs. The light moves through them like breath.
+      const signs = (() => {
+        const r = numbers(7741);
+        const list = [];
+        for (let row = 0; row < 7; row++) {
+          for (let column = 0; column < 11; column++) {
+            const at = () => [Math.floor(r() * 3) * 7, Math.floor(r() * 3) * 7];
+            list.push({ x: 12 + column * 28, y: 10 + row * 28, strokes: [0, 1, 2].map(() => [at(), at(), r() > 0.5 ? at() : null]) });
+          }
+        }
+        return list;
+      })();
+      function wall(t) {
+        ctx.fillStyle = stone;
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = 'rgba(8,12,10,0.82)';
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = 'rgba(0,0,0,0.35)'; // the joints between courses of stone
+        for (let y = 2; y < H; y += 28) ctx.fillRect(0, y, W, 1);
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'square';
+        for (const sign of signs) {
+          // A slow wave of light crossing the wall from left to right.
+          const lit = Math.max(0, Math.sin(t * 0.6 - sign.x * 0.02 - sign.y * 0.008)) ** 3;
+          ctx.strokeStyle = glow(0.1 + 0.8 * lit);
+          ctx.shadowColor = glow(lit);
+          ctx.shadowBlur = 5 * lit;
+          for (const [a, b, c] of sign.strokes) {
+            ctx.beginPath();
+            ctx.moveTo(sign.x + a[0], sign.y + a[1]);
+            ctx.lineTo(sign.x + b[0], sign.y + b[1]);
+            if (c) ctx.lineTo(sign.x + c[0], sign.y + c[1]);
+            ctx.stroke();
+          }
+        }
+        ctx.shadowBlur = 0;
+        corners(0.85);
+      }
+
+      // THREE: you have stepped in and turned round. The forest is a bright
+      // doorway behind you and its light lies on the floor.
+      function door(t) {
+        ctx.fillStyle = stone;
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = 'rgba(7,10,8,0.88)';
+        ctx.fillRect(0, 0, W, H);
+        // The opening: fog, and a few trunks standing in it.
+        const fog = ctx.createLinearGradient(0, 30, 0, 140);
+        fog.addColorStop(0, '#c4cfca');
+        fog.addColorStop(1, '#8a9a90');
+        ctx.fillStyle = fog;
+        ctx.fillRect(128, 30, 64, 110);
+        for (const [x, wide, shade] of [[136, 5, 150], [150, 9, 118], [171, 4, 158], [181, 7, 128]]) {
+          ctx.fillStyle = `rgb(${shade - 8},${shade},${shade - 6})`;
+          ctx.fillRect(x, 30, wide, 110);
+        }
+        ctx.fillStyle = 'rgba(196,207,202,0.35)';
+        ctx.fillRect(128, 30, 64, 110);
+        // Jambs and lintel, with the signs still alight.
+        ctx.fillStyle = '#131915';
+        ctx.fillRect(116, 22, 12, 118); ctx.fillRect(192, 22, 12, 118); ctx.fillRect(110, 14, 100, 16);
+        const pulse = 0.55 + 0.45 * Math.sin(t * 0.9);
+        ctx.fillStyle = glow(pulse);
+        for (let i = 0; i < 7; i++) ctx.fillRect(119 + i * 13, 20 + (i % 2) * 3, 6, 2);
+        for (let i = 0; i < 5; i++) { ctx.fillRect(120, 40 + i * 20, 2, 8); ctx.fillRect(198, 46 + i * 20, 2, 8); }
+        // The light on the floor, widening towards you.
+        const spill = ctx.createLinearGradient(0, 140, 0, H);
+        spill.addColorStop(0, 'rgba(196,220,210,0.55)');
+        spill.addColorStop(1, 'rgba(159,230,210,0.04)');
+        ctx.fillStyle = spill;
+        ctx.beginPath();
+        ctx.moveTo(128, 140); ctx.lineTo(192, 140); ctx.lineTo(262, H); ctx.lineTo(58, H);
+        ctx.fill();
+        // A soft haze round the opening, and dust caught in the beam.
+        const haze = ctx.createRadialGradient(160, 90, 20, 160, 90, 130);
+        haze.addColorStop(0, 'rgba(196,220,210,0.22)');
+        haze.addColorStop(1, 'rgba(196,220,210,0)');
+        ctx.fillStyle = haze;
+        ctx.fillRect(0, 0, W, H);
+        drawDust(t, 0.7, (x, y) => Math.abs(x - 160) < 36 + Math.max(0, y - 140) * 1.1);
+        corners(0.8);
+      }
+
+      const rooms = { hall, wall, door };
+      let room = 'hall';
+      document.querySelectorAll('input[name=room]').forEach((input) => input.addEventListener('change', () => (room = input.value)));
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const began = performance.now();
+      const paint = () => rooms[room](still.matches ? 0 : (performance.now() - began) / 1000);
+      setInterval(paint, 80); // about 12 pictures a second: slow, like the forest's fog
+      paint();
+      window.mockRoom = (name) => { room = name; paint(); };
+    </script>
+  </body>
+</html>

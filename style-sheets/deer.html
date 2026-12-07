@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fawn - model sheet</title>
+<style>
+  :root{ --paper:#e9e6df; --ink:#33312c; --soft:#6f6b62; --rule:#cfcac0; --fog:#a3b09c; }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; background:var(--paper); color:var(--ink);
+    font:14px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif; }
+  .sheet{ width:1400px; margin:0 auto; padding:28px 20px 60px; }
+  header{ display:flex; justify-content:space-between; align-items:flex-end;
+    border-bottom:1.5px solid var(--ink); padding-bottom:10px; }
+  h1{ font:600 26px/1.1 Georgia,"Times New Roman",serif; margin:0; letter-spacing:.01em; }
+  header .sub{ color:var(--soft); font-size:13px; max-width:760px; text-align:right; }
+  section{ margin-top:30px; }
+  h2{ font:600 13px/1 "Segoe UI",system-ui,sans-serif; letter-spacing:.14em; text-transform:uppercase;
+    margin:0 0 4px; padding-bottom:7px; border-bottom:1px solid var(--rule); }
+  h2 span{ color:var(--soft); font-weight:400; letter-spacing:.02em; text-transform:none; margin-left:10px; }
+  .lede{ color:var(--soft); margin:6px 0 10px; max-width:1100px; }
+  canvas{ display:block; }
+  .pose h3{ font:600 14px/1.25 "Segoe UI",system-ui,sans-serif; margin:9px 0 3px; }
+  .pose p{ margin:0 0 4px; color:var(--soft); font-size:12.5px; }
+  .poses{ display:grid; grid-template-columns:repeat(4,1fr); gap:14px 16px; }
+  .pose canvas{ border-bottom:1px solid var(--rule); }
+  .pose .state{ font:11px Consolas,monospace; color:var(--soft); margin-left:6px; font-weight:400; }
+  .pal{ display:grid; grid-template-columns:repeat(12,1fr); gap:10px; }
+  .heroRow{ display:grid; grid-template-columns:540px 1fr; gap:36px; }
+  .look{ margin:10px 0 0; padding-left:18px; } .look li{ margin:6px 0; font-size:13.5px; }
+  .cols{ display:grid; grid-template-columns:repeat(3,1fr); gap:30px; }
+  .sw .chip{ height:56px; border:1px solid rgba(0,0,0,.12); }
+  .sw .chip.fog{ height:38px; }
+  .sw .nm{ font-weight:600; font-size:12.5px; margin-top:5px; }
+  .sw .hx{ font:12px Consolas,monospace; }
+  .sw .use{ color:var(--soft); font-size:12px; line-height:1.3; }
+    border:1px solid var(--rule); }
+  .notes h4{ font:600 12.5px/1.2 "Segoe UI",system-ui,sans-serif; margin:12px 0 3px; }
+  .notes ul{ margin:0; padding-left:17px; }
+  .notes li{ margin:2px 0; font-size:13px; }
+  .notes code{ font:12px Consolas,monospace; }
+  footer{ margin-top:34px; padding-top:8px; border-top:1px solid var(--rule); color:var(--soft); font-size:12px; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header>
+    <h1>Fawn &mdash; model sheet</h1>
+    <div class="sub">Emblem animal of &ldquo;datafawn&rdquo;, for the foggy-forest site. One look, matched to the owner's reference:
+      a realistic, slender fawn built as an early-2000s console low-polygon model: hard flat facets, about 300 triangles, a dusty, greyed tan-brown painted coat with a muted dark spine stripe, low contrast. Measures are in head-units
+      (1 HU = head length, nose tip to back of skull). Every drawing is the same rig, posed and projected.</div>
+  </header>
+
+  <section class="heroRow">
+    <div>
+      <h2>1 &middot; Hero <span>three-quarter front, head to the viewer, one foreleg lifted</span></h2>
+      <canvas id="hero"></canvas>
+    </div>
+    <div>
+      <h2>The look in one list</h2>
+      <ul class="look">
+        <li><b>Polygons you can see.</b> About 300 triangles for the whole animal. Every triangle is a flat plane with one colour and one shade, and every edge between two planes shows. Nothing is round: no circles, no smoothed surfaces.</li>
+        <li><b>Body and limbs are one skin.</b> Shoulder and haunch are planes of the body that narrow into the leg; the neck grows out of the whole front of the chest. No part looks stuck on.</li>
+        <li><b>One painted coat.</b> A single small picture made in code (128 by 64) wraps round the body from the spine down each side, the same on left and right: fine hair streaks running along the body, a muted dark brown stripe with feathered edges exactly on the spine ridge (it carries on up the back of the neck and onto the rump), dusty greyed tan-brown beside it lightening gently toward the flank and to pale grey-cream on the low flank and belly. One smooth ramp, no bands, low saturation throughout so nothing pops in the fog. Each facet keeps its own flat shade on top of it.</li>
+        <li><b>One sun, soft and low contrast.</b> Upper surfaces a little lighter, undersides darker with a cool blue-grey ambient. The darkest things are eyes, nose, hooves and ear insides.</li>
+        <li><b>Spots are painted, not built.</b> About 31 a side, off-white, small and long like grains of rice lying along the body, with ragged soft ends: a fairly even row on each edge of the spine stripe, a looser row below, then a scatter that grows a little larger toward the flank. On this sheet a few flat pale dashes stand in for them; they are not triangles.</li>
+        <li><b>Build.</b> Not a barrel: a spine ridge, slab flanks, a deep narrow chest and a belly that rises to the groin, on very long legs with blocky knees and hocks, thin cannon bones and flat-soled dark hooves; upright neck; broad flat face.</li>
+        <li><b>Head.</b> Small, boxy short muzzle, large dark wide-set eyes, each a small hand-painted picture of hard pixels on one flat quad (about a fifth of the head long), dark nose, triangular ears held out sideways at about 45 degrees, each about a head long.</li>
+      </ul>
+      <h2 style="margin-top:22px">5 &middot; Three distances in fog <span>site fog #a3b09c &mdash; near, middle, far</span></h2>
+      <canvas id="dist"></canvas>
+    </div>
+  </section>
+
+  <section>
+    <h2>2 &middot; Turnaround <span>side, front, back, three-quarter &mdash; same scale, 1 grid square = 1 HU</span></h2>
+    <canvas id="turn"></canvas>
+  </section>
+
+  <section>
+    <h2>3 &middot; Key poses <span>one per behaviour state; all are joint angles on the turnaround rig</span></h2>
+    <div class="poses" id="poses"></div>
+  </section>
+
+  <section>
+    <h2>4 &middot; Palette <span>colours sampled from the reference; lower chip is the same colour 50% toward site fog #a3b09c</span></h2>
+    <div class="pal" id="pal"></div>
+  </section>
+
+  <section class="notes">
+    <h2>6 &middot; Notes for the modeller</h2>
+    <div class="cols">
+      <div>
+        <h4>Surface</h4>
+        <ul>
+          <li>Flat shading: one normal and one colour per triangle, corners not shared between triangles, so every edge reads. No smoothing groups.</li>
+          <li>One sun direction plus a cool blue-grey ambient on undersides. No outline pass, no rim light, no specular.</li>
+          <li>Colour by vertex colours, one per triangle; no texture needed. Neighbouring planes stay close in colour, so the light does the work.</li>
+          <li>Spots are a few small pale quads, six a side, on the upper flank only.</li>
+        </ul>
+        <h4>Triangle budget</h4>
+        <ul id="budget"></ul>
+      </div>
+      <div>
+        <h4>Bones needed for the poses in section 3</h4>
+        <ul>
+          <li>Root (pelvis) + 2 spine bones: crouch and the stretched bolt need the back to flex.</li>
+          <li>2 neck bones + head: graze needs the neck to curve down; looking at the viewer needs head yaw.</li>
+          <li>1 bone per ear (sideways / up / flat back is the main mood signal), 1 tail bone.</li>
+          <li>Front leg &times;2: shoulder, elbow, knee (carpus), fetlock.</li>
+          <li>Hind leg &times;2: hip, stifle, hock, fetlock. The hock is the backward-pointing joint; it must not be skinned as a knee.</li>
+          <li>Total 25. No jaw, eye or toe bones.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>Keep</h4>
+        <ul>
+          <li>Legs long and thin all the way down (ground to chest about 1.4 times the chest depth), under a deep, narrow-bottomed chest; knee and hock wider than the bone below them.</li>
+          <li>Rump a little higher than the withers; belly tucked up behind the ribs.</li>
+          <li>Eyes large, dark and set on the sides of a short head; no highlight.</li>
+        </ul>
+        <h4>Avoid</h4>
+        <ul>
+          <li>Smooth shading; rings of six or more equal sides (they read as circles); legs or neck that look like separate pieces pushed into the body; extra polygons that round off the outline; blur, outlines, cel bands.</li>
+          <li>Red, orange or saturated coat; round or outlined spots; dark leg stockings; a white rump flash.</li>
+          <li>Cartoon cues: oversized head, smile.</li>
+          <li>Thick legs, long muzzle (horse), short neck (dog), upright ears held together (rabbit), horns or beard (goat).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <footer>Drawn in code (canvas 2D) from one seeded rig. No images, fonts or scripts are loaded, and nothing from the reference is embedded. Every figure is the same low-polygon mesh: flat triangles, one shade each.</footer>
+</div>
+
+<script>
+'use strict';
+/* ---------- maths ---------- */
+const D2R = Math.PI/180;
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a);
+  t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const len=a=>Math.hypot(a[0],a[1],a[2]);
+const nrm=a=>{ const l=len(a)||1; return [a[0]/l,a[1]/l,a[2]/l]; };
+const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+const cr=(a,b,c,d,t)=>0.5*((2*b)+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+(-a+3*b-3*c+d)*t*t*t);
+const hex2rgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const rgb2hex=c=>'#'+c.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
+const lerpRgb=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+
+/* ---------- palette (sampled from the reference; "est." = estimated) ---------- */
+const PAPER='#e9e6df', FOG='#a3b09c', FOGRGB=hex2rgb(FOG), HAZE='#708185', GROUND='#a0b69d';
+const PAL={ coat:'#8d7868', coat2:'#a08c7a', face:'#8f7a6a', chest:'#ada090', belly:'#bdb5a6', legTop:'#948272', legLow:'#665a50', dark:'#2e2a27', earIn:'#52463e', spot:'#ddd7ca', hoof:'#2f2b28', eye:'#17110e', earOut:'#84705f', earRim:'#927e6c', muzzle:'#98857a', under:'#c8c0b2', stripe:'#57463a' };
+const C={}; for(const k in PAL) C[k]=hex2rgb(PAL[k]);
+const PAL_INFO=[
+  ['stripe','Spine stripe','#57463a','muted dark brown band on the spine ridge, feathered edges; in the coat picture, not drawn on this sheet'],
+  ['coat','Back','#8d7868','dusty greyed tan-brown, darkest beside the spine stripe'],
+  ['coat2','Flank','#a08c7a','a little lighter at mid flank, a gentle ramp out from the spine'],
+  ['face','Face','#8f7a6a','forehead, cheeks, top of the neck'],
+  ['chest','Chest','#ada090','front of the neck, shading to cream'],
+  ['belly','Belly','#bdb5a6','pale grey-cream: low flank, belly, throat, jaw'],
+  ['legTop','Legs, upper','#948272','tan again from forearm and thigh down to knee and hock'],
+  ['legLow','Legs, lower','#665a50','cannon bones, darker toward the hoof'],
+  ['dark','Nose','#2e2a27','nose pad; hooves a touch darker'],
+  ['earIn','Ear inside','#52463e','dark brown inner ear'],
+  ['spot','Spots','#ddd7ca','soft off-white short dashes along the body, only moderately lighter than the coat'],
+  ['haze','Haze','#708185','reference background; hero panel'],
+  ['ground','Ground','#a0b69d','reference ground; hero panel']];
+PAL.haze=HAZE; PAL.ground=GROUND;
+
+/* ---------- rig (head-units; x forward, y up, z = animal's right) ---------- */
+const HS=1.22;     // head (and ears, eyes) scale in model units; 1 HU = HS model units
+const LIFT=0.14;   // body raised by this much: longer legs than the first draft
+// Torso sections, tail to chest: x, spine y, flank y, flank half width, belly y, belly half width
+// (and, for the last, where its spine corner sits: back at the withers, so the neck starts there).
+const TORSO=[
+  [-1.55,3.38,3.10,0.30,2.74,0.16],
+  [-0.95,3.62,3.14,0.60,2.52,0.30],
+  [-0.15,3.50,3.06,0.56,2.34,0.26],
+  [ 0.60,3.52,3.00,0.58,2.00,0.15],
+  [ 1.28,3.46,3.00,0.46,2.34,0.14,1.02]];
+// Head sections, skull to nose: along the nose axis, centre height, half height, half width, jaw width as a share of the brow's.
+const HEAD=[
+  [-0.12,0.12,0.21,0.25,0.70],[0.12,0.15,0.29,0.38,0.60],[0.56,0.04,0.165,0.20,0.75],[0.88,-0.01,0.12,0.135,0.90]];
+const HIP=[-1.18,2.96], SHO=[0.98,2.74], NECK0=[1.12,2.96];
+const NECK_SEG=0.64, EAR_LEN=0.95, TAIL_LEN=0.42, EYE_R=0.085;
+const NECK_R=[[0.55,0.37,0.30],[0.27,0.23]]; // lower section: how far up, half depth, half width; top section: half depth, half width
+// Leg sections: where (1 elbow or stifle, 2 knee or hock, 3 fetlock, 4 sole; 0.5 is halfway down the first bone),
+// half depth front to back, half width. The leg starts on the torso's own corners.
+const LEG_F={ L:[0.55,1.08,1.05,0.26], z:[0.42,0.26],
+  r:[[0.5,0.375,0.20],[1,0.25,0.15],[2,0.155,0.13],[2.22,0.105,0.09],[3,0.085,0.078],[4,0.12,0.09]] };
+const LEG_H={ L:[0.70,1.10,1.33,0.26], z:[0.46,0.28],
+  r:[[0.5,0.50,0.20],[1,0.31,0.16],[2,0.155,0.11],[2.2,0.105,0.085],[3,0.085,0.078],[4,0.12,0.09]] };
+const RES={hi:{},md:{}};
+// Spots on the upper flank, the same on both sides: section gap, which triangle of it, where on the triangle.
+/* section gap, which triangle of it (0 mid flank, 1 by the spine, 2 lower flank), where on the triangle */
+const SPOTS=[[0,1,0.5,0.36],[0,0,0.6,0.2],[0,0,0.8,0.55],[1,1,0.35,0.25],[1,1,0.8,0.66],[1,0,0.5,0.12],[1,0,0.78,0.5],[1,2,0.3,0.25],[1,2,0.75,0.3],
+  [2,1,0.4,0.28],[2,1,0.85,0.7],[2,0,0.55,0.2],[2,0,0.8,0.6],[2,2,0.45,0.22],[3,1,0.45,0.33],[3,0,0.55,0.2]];
+/* the eye, painted a few pixels at a time, nose to the right: d dark, b brown glint, r paler lid line, h highlight */
+const EYE=[
+  '....rrrrrrr.....',
+  '..rrdddddddrr...',
+  '.rdddddddhhddr..',
+  'rddddddddhhdddr.',
+  'ddbbddddddddddd.',
+  'dddbbdddddddddd.',
+  '.dddddddddddddd.',
+  '..dddddddddddd..',
+  '....ddddddddd...',
+  '......ddddd.....'];
+const EYE_PAINT={d:'#17110e',b:'#33231a',r:'#d8ccb6',h:'#f4efe4'}, EYE_LEN=0.2;
+// Section outlines: corners as [sideways, up]; flip picks each face's diagonal so left mirrors right; sn: how far each face looks up or down.
+const DIAMOND={pts:[[1,0],[0,1],[-1,0],[0,-1]], flip:[0,1,1,0], sn:[1,1,-1,-1]};
+const TORSO_FACES={flip:[0,0,0,1,1], sn:[0.6,-0.3,-1,-0.3,0.6]};
+const HEAD_FACES={flip:[0,0,1,0], sn:[0,-1,0,1]};
+
+const STAND={ pitch:0, drop:0, arch:0, n1:60, n2:76, head:-8, headYaw:0, ear:0, tail:-22, plant:true,
+  FR:[-25,4,0,30], FL:[-21,9,4,30], HR:[30,-35,5,30], HL:[26,-40,1,30] };
+
+function bodyXf(pose){
+  const p=pose.pitch*D2R, c=Math.cos(p), s=Math.sin(p);
+  return { pt:(x,y,z)=>{ const ya=y+pose.arch*Math.max(0,1-Math.pow((x+0.1)/1.5,2));
+             const dx=x-HIP[0], dy=ya-HIP[1]; return [HIP[0]+dx*c-dy*s, HIP[1]+dx*s+dy*c+pose.drop+LIFT, z]; },
+           dir:(x,y,z)=>[x*c-y*s, x*s+y*c, z] };
+}
+function subRows(rows,sub){ if(!sub||sub<=1) return rows; const out=[];
+  for(let i=0;i<rows.length-1;i++){ const p0=rows[Math.max(0,i-1)],p1=rows[i],p2=rows[i+1],p3=rows[Math.min(rows.length-1,i+2)];
+    for(let s=0;s<sub;s++){ const t=s/sub; out.push(p1.map((_,q)=>cr(p0[q],p1[q],p2[q],p3[q],t))); } }
+  out.push(rows[rows.length-1]); return out; }
+
+function addFace(M,pts,inside,meta){
+  let n=[0,0,0], c=[0,0,0];
+  for(let i=0;i<pts.length;i++){ const a=pts[i], b=pts[(i+1)%pts.length];
+    n[0]+=(a[1]-b[1])*(a[2]+b[2]); n[1]+=(a[2]-b[2])*(a[0]+b[0]); n[2]+=(a[0]-b[0])*(a[1]+b[1]); c=add(c,a); }
+  c=mul(c,1/pts.length); const l=len(n); if(l<1e-9) return null; n=mul(n,1/l);
+  if(dot(n,sub(c,inside))<0){ n=mul(n,-1); pts=pts.slice().reverse(); }
+  const f=Object.assign({p:pts,n:n,c:c},meta); M.faces.push(f);
+  if(meta.part==='spot'){ /* paint, not triangles */ } else if(meta.decal) M.decalTris+=pts.length-2; else M.tris+=pts.length-2;
+  return f;
+}
+// a skin of triangles through a list of sections (centre c, corner points pts)
+function loft(M,rings,o){
+  const n=rings.length, m=rings[0].pts.length;
+  for(let i=0;i<n-1;i++){ const inside=mul(add(rings[i].c,rings[i+1].c),.5);
+    for(let j=0;j<m;j++){ if(o.skip&&o.skip(i,j)) continue; const j2=(j+1)%m;
+      const a=rings[i].pts[j], b=rings[i].pts[j2], c=rings[i+1].pts[j2], d=rings[i+1].pts[j];
+      const meta={part:o.part, u:(i+.5)/(n-1), sn:o.shape.sn[j], rkey:rings[i].key, k:(rings[i].k+rings[i+1].k)/2};
+      for(const tri of (o.shape.flip[j]?[[a,b,d],[b,c,d]]:[[a,b,c],[a,c,d]])) addFace(M,tri,inside,meta); } }
+  const cap=(ring,inside,which)=>{ for(let q=1;q<m-1;q++) addFace(M,[ring.pts[0],ring.pts[q],ring.pts[q+1]],inside,{part:o.part,cap:which,sn:0,u:which,k:ring.k,rkey:ring.key}); };
+  if(o.cap0) cap(rings[0],rings[1].c,0);
+  if(o.cap1) cap(rings[n-1],rings[n-2].c,1);
+}
+// a diamond section on a path in the side plane: centre c, direction d (forward, up), half depth rp, half width rl
+function diamond(r,side){ const l=Math.hypot(r.d[0],r.d[1])||1, L=[0,0,r.rl*(side||1)], U=[-r.d[1]/l*r.rp, r.d[0]/l*r.rp, 0];
+  return {c:r.c, pts:DIAMOND.pts.map(q=>add(r.c,add(mul(L,q[0]),mul(U,q[1])))), key:r.key, k:r.k}; }
+// a small flat four-cornered patch lying on the triangle p0 p1 p2, long along axis
+function patch(M,p0,p1,p2,s,t,r,stretch,axis,inside,meta){
+  const C0=add(p0,add(mul(sub(p1,p0),s),mul(sub(p2,p1),t)));
+  let n=nrm(cross(sub(p1,p0),sub(p2,p0))); if(dot(n,sub(C0,inside))<0) n=mul(n,-1);
+  const tu=nrm(sub(axis,mul(n,dot(axis,n)))), tv=cross(n,tu);
+  const at=(a,b)=>add(add(C0,mul(n,0.012)),add(mul(tu,a*r*stretch),mul(tv,b*r)));
+  if(meta.part==='eye'){ /* a rectangle carrying the painted eye: corners kept as back-low, front-low, front-high, back-high */
+    const up=tv[1]>=0?1:-1, quad=[at(-1,-up),at(1,-up),at(1,up),at(-1,up)];
+    addFace(M,quad.slice(),inside,Object.assign({decal:true,sn:0,u:0,k:0,quad:quad},meta)); return; }
+  addFace(M,[at(1,0),at(0,1),at(-1,0),at(0,-1)],inside,Object.assign({decal:true,sn:0,u:0,k:0},meta));
+}
+
+function solveLeg(root,L,a,plant){
+  const ang=a.slice();
+  if(plant){ const f=t=>root[1]-L[0]*Math.cos(a[0]*D2R)-L[1]*Math.cos(t*a[1]*D2R)-L[2]*Math.cos(t*a[2]*D2R)-L[3]*Math.cos(a[3]*D2R)-0.03;
+    const tmax=Math.min(6,150/Math.max(1,Math.abs(a[1]),Math.abs(a[2])));
+    if(f(0)<0 && f(tmax)>0){ let lo=0,hi=tmax; for(let i=0;i<40;i++){ const m=(lo+hi)/2; if(f(m)<0) lo=m; else hi=m; }
+      ang[1]=a[1]*hi; ang[2]=a[2]*hi; } }
+  const P=[[root[0],root[1]]];
+  for(let k=0;k<4;k++) P.push([P[k][0]+L[k]*Math.sin(ang[k]*D2R), P[k][1]-L[k]*Math.cos(ang[k]*D2R)]);
+  return P;
+}
+const sstep=(a,b,x)=>{ x=Math.max(0,Math.min(1,(x-a)/(b-a))); return x*x*(3-2*x); };
+function baseColour(f){
+  switch(f.part){
+    case 'torso': {
+      if(f.cap===0) return C.under;
+      let c=f.sn>0?C.coat:(f.sn<-0.6?C.belly:C.coat2);
+      if(f.k>0.7&&f.sn<0) c=lerpRgb(c,C.chest,0.6);
+      if(f.k<-1&&f.sn<0) c=lerpRgb(c,C.under,0.5);
+      return c; }
+    case 'neck': return f.sn<0?lerpRgb(C.coat2,C.chest,0.7):C.coat;
+    case 'haunch': return C.coat2;
+    case 'head': {
+      if(f.cap===1) return C.dark;
+      const c=f.k>0.5?lerpRgb(C.face,C.muzzle,0.8):C.face;
+      return f.sn<-0.5?lerpRgb(c,C.belly,0.6):c; }
+    case 'leg': {
+      if(f.rkey==='hoof') return C.hoof;
+      return f.k<1?C.coat2:(f.k<2?lerpRgb(C.coat2,C.legTop,0.7):C.legLow); }
+    case 'tail': return f.sn>0?C.under:C.coat;
+    case 'ear': return f.inner?C.earIn:C.earOut;
+    case 'eye': return C.eye;
+    case 'spot': return C.spot;
+  }
+  return C.coat;
+}
+
+function buildFawn(poseIn,res,opt){
+  const pose=Object.assign({},STAND,poseIn), B=bodyXf(pose);
+  const M={faces:[],tris:0,decalTris:0,J:{}};
+  /* torso: spine, flank, belly, belly, flank at each section; the lower flank is left open at the rump
+     and at the chest (the legs start there), and so is the front (the neck) */
+  const torso=TORSO.map(r=>{ const sx=r[6]===undefined?r[0]:r[6];
+    return {c:B.pt(r[0],(r[1]+r[4])/2,0), k:r[0],
+      pts:[B.pt(sx,r[1],0),B.pt(r[0],r[2],r[3]),B.pt(r[0],r[4],r[5]),B.pt(r[0],r[4],-r[5]),B.pt(r[0],r[2],-r[3])]}; });
+  loft(M,torso,{part:'torso',shape:TORSO_FACES,cap0:true,skip:(i,j)=>(i===0||i===3)&&(j===1||j===3)});
+  /* tail: a four-sided wedge */
+  const T0=B.pt(-1.50,3.30,0), ta=pose.tail*D2R, td=[Math.sin(ta),-Math.cos(ta)];
+  loft(M,[diamond({c:T0,d:td,rp:0.07,rl:0.11,k:0}),
+          diamond({c:[T0[0]+td[0]*TAIL_LEN,T0[1]+td[1]*TAIL_LEN,0],d:td,rp:0,rl:0,k:1})],{part:'tail',shape:DIAMOND});
+  /* neck: skin from the five corners of the chest's front section to a diamond a little way up, then a wedge to the head */
+  const N0=B.pt(NECK0[0],NECK0[1],0), a1=pose.n1*D2R, a2=pose.n2*D2R;
+  const d1=[Math.cos(a1),Math.sin(a1)], d2=[Math.cos(a2),Math.sin(a2)];
+  const Nm=[N0[0]+d1[0]*NECK_SEG, N0[1]+d1[1]*NECK_SEG, 0], N1=[Nm[0]+d2[0]*NECK_SEG, Nm[1]+d2[1]*NECK_SEG, 0];
+  const nsec=[diamond({c:[N0[0]+d1[0]*NECK_R[0][0],N0[1]+d1[1]*NECK_R[0][0],0],d:d1,rp:NECK_R[0][1],rl:NECK_R[0][2],k:0}),
+              diamond({c:N1,d:d2,rp:NECK_R[1][0],rl:NECK_R[1][1],k:1})];
+  loft(M,nsec,{part:'neck',shape:DIAMOND});
+  { const t4=torso[4].pts, spine=t4[0], fR=t4[1], bR=t4[2], bL=t4[3], fL=t4[4];
+    const q=nsec[0].pts, right=q[0], back=q[1], left=q[2], throat=q[3], inside=mix(torso[4].c,nsec[0].c,.5);
+    for(const tri of [[spine,fR,right],[spine,right,back],[fL,spine,back],[fL,back,left]]) addFace(M,tri,inside,{part:'neck',sn:1,u:0,k:0});
+    for(const tri of [[fR,bR,throat],[fR,throat,right],[bL,fL,left],[bL,left,throat],[bR,bL,throat]]) addFace(M,tri,inside,{part:'neck',sn:-1,u:0,k:0}); }
+  /* head: flat forehead, cheek planes, boxy muzzle, quad eyes */
+  const hp=pose.head*D2R, ch=Math.cos(hp), sh=Math.sin(hp), yw=pose.headYaw*D2R, cyw=Math.cos(yw), syw=Math.sin(yw);
+  const H={ dir:(x,y,z)=>{ const X=(x*ch-y*sh)*HS, Y=(x*sh+y*ch)*HS, Z=z*HS; return [X*cyw-Z*syw, Y, X*syw+Z*cyw]; } };
+  H.pt=(x,y,z)=>add(N1,H.dir(x,y,z));
+  const skull=HEAD.map(r=>({c:H.pt(r[0],r[1],0), k:r[0],
+    pts:[H.pt(r[0],r[1]+r[2],r[3]),H.pt(r[0],r[1]-r[2],r[3]*r[4]),H.pt(r[0],r[1]-r[2],-r[3]*r[4]),H.pt(r[0],r[1]+r[2],-r[3])]}));
+  loft(M,skull,{part:'head',shape:HEAD_FACES,cap0:true,cap1:true});
+  const hax=nrm(H.dir(1,0,0));
+  for(const tl of [[0,1],[3,2]])
+    patch(M,skull[1].pts[tl[0]],skull[2].pts[tl[1]],skull[2].pts[tl[0]],0.5,0.25,EYE_LEN*(HEAD[3][0]-HEAD[0][0])*HS/2*EYE.length/EYE[0].length,EYE[0].length/EYE.length,hax,mix(skull[1].c,skull[2].c,.5),{part:'eye'});
+  /* ears: a kite, the same four corners seen from the front and from behind */
+  const earTips=[];
+  for(const s of [1,-1]){
+    const base=[0.0,0.30,s*0.28], eb=pose.ear;
+    const d=nrm(mix([-0.10,0.56,s*0.82],[-0.93,0.22,s*0.28],eb));
+    let o=mix([0.95,0.05,s*0.25],[0.05,-0.35,s*0.93],eb); o=nrm(sub(o,mul(d,dot(o,d))));
+    const w=cross(d,o), at=(t,hw,off)=>{ const q=add(add(add(base,mul(d,EAR_LEN*t)),mul(w,hw)),mul(o,off)); return H.pt(q[0],q[1],q[2]); };
+    const root=at(0.05,0,0), tip=at(1,0,0);
+    for(const edge of [at(0.42,0.21,0.05),at(0.42,-0.21,0.05)]){
+      addFace(M,[root,edge,tip],at(0.45,0,-0.4),{part:'ear',inner:true,sn:0,u:0,k:0});
+      addFace(M,[root,edge,tip],at(0.45,0,0.4),{part:'ear',sn:0,u:0,k:0}); }
+    earTips.push(tip);
+  }
+  /* legs: shoulder or haunch is skin from four corners of the torso to the leg's first section */
+  const legs={};
+  for(const nm of ['FR','FL','HR','HL']){
+    const front=nm[0]==='F', side=nm[1]==='R'?1:-1, spec=front?LEG_F:LEG_H, rootL=front?SHO:HIP;
+    const root=B.pt(rootL[0],rootL[1],0); let a=pose[nm], plant=pose.plant;
+    if(!Array.isArray(a)){ plant=a.plant; a=a.a; }
+    const P=solveLeg(root,spec.L,a,plant); legs[nm]=P;
+    const cum=[0]; for(let k=0;k<4;k++) cum.push(cum[k]+spec.L[k]);
+    const rings=spec.r.map(r=>{ const k=r[0], i=Math.min(Math.floor(k),3), t=k-i, al=[P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]];
+      let d=al;
+      if(k===4){ const tilt=Math.atan2(al[0],-al[1])-30*D2R; d=[Math.sin(tilt),-Math.cos(tilt)]; } // the sole is flat when the hoof stands
+      else if(t===0){ d=[P[k+1][0]-P[k-1][0],P[k+1][1]-P[k-1][1]]; if(Math.hypot(d[0],d[1])<0.5) d=[P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]]; }
+      return diamond({c:[P[i][0]+al[0]*t,P[i][1]+al[1]*t,side*(spec.z[0]+(spec.z[1]-spec.z[0])*(cum[i]+spec.L[i]*t)/cum[4])],
+        d:d, rp:r[1], rl:r[2], key:k>=3?'hoof':'leg', k:k},side); });
+    loft(M,rings,{part:'leg',shape:DIAMOND});
+    const fl=side>0?1:4, be=side>0?2:3; let start;
+    if(front){ const low=[mix(torso[3].pts[fl],torso[3].pts[be],.55),mix(torso[4].pts[fl],torso[4].pts[be],.55)];
+      start=[torso[3].pts[fl],torso[4].pts[fl],low[1],low[0]];
+      const strip={part:'torso',sn:-0.3,k:0.94,u:0};
+      addFace(M,[low[0],low[1],torso[4].pts[be]],torso[3].c,strip); addFace(M,[low[0],torso[4].pts[be],torso[3].pts[be]],torso[3].c,strip);
+    } else start=[torso[1].pts[fl],torso[1].pts[be],torso[0].pts[be],torso[0].pts[fl]];
+    const end=rings[0].pts, inside=mix(mul(start.reduce((p,q)=>add(p,q)),.25),rings[0].c,.5), hm={part:'haunch',sn:0,u:0,k:0};
+    for(let i=0;i<4;i++){ const i2=(i+1)%4; addFace(M,[start[i],start[i2],end[i2]],inside,hm); addFace(M,[start[i],end[i2],end[i]],inside,hm); }
+  }
+  /* spots: pale flat diamonds lying on the torso's facets */
+  const bax=nrm(B.dir(1,0,0));
+  SPOTS.forEach((sp,i)=>{ for(const j of [1,4]){ const g=sp[0], w=sp[1];
+    const p0=torso[g].pts[w===2?j:0], p1=w===0?torso[g].pts[j]:torso[g+1].pts[j], p2=w===0?torso[g+1].pts[j]:torso[g+1].pts[w===2?(j===1?2:3):0];
+    patch(M,p0,p1,p2,sp[2],sp[3],0.034+0.006*(i%3),3,bax,mix(torso[g].c,torso[g+1].c,.5),{part:'spot'}); } });
+  /* hard facets: every polygon keeps its own normal and its own colour */
+  for(const f of M.faces){ f.base=baseColour(f); f.vn=f.p.map(()=>f.n); f.vc=f.p.map(()=>f.base); f.flat=true; }
+  M.J={N0:N0,Nm:Nm,N1:N1,legs:legs,H:H,earTips:earTips,T0:T0,
+       tailTip:[T0[0]+td[0]*TAIL_LEN,T0[1]+td[1]*TAIL_LEN,0],B:B};
+  return M;
+}
+
+/* ---------- projection and drawing ---------- */
+const LIGHT=nrm([-0.4,0.8,0.45]);
+function rotator(v){ const cy=Math.cos((v.yaw||0)*D2R), sy=Math.sin((v.yaw||0)*D2R), cp=Math.cos((v.pitch||0)*D2R), sp=Math.sin((v.pitch||0)*D2R);
+  return p=>{ const x=p[0]*cy+p[2]*sy, z=-p[0]*sy+p[2]*cy; return [x, p[1]*cp-z*sp, p[1]*sp+z*cp]; }; }
+function bbox(M,v){ const rot=rotator(v); let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+  for(const f of M.faces) for(const p of f.p){ const q=rot(p); x0=Math.min(x0,q[0]); x1=Math.max(x1,q[0]); y0=Math.min(y0,q[1]); y1=Math.max(y1,q[1]); }
+  return {x0:x0,x1:x1,y0:y0,y1:y1}; }
+// light at one corner: one sun, plus a cool blue-grey ambient on undersides
+function lit(c,nw,rot,v,bright){
+  const n=rot(nw), nl=Math.max(0,dot(n,LIGHT)), up=nw[1];
+  let sh=0.80+0.27*nl+0.05*Math.max(0,up); if(bright) sh=Math.max(sh,0.97);
+  let o=[Math.min(255,c[0]*sh),Math.min(255,c[1]*sh),Math.min(255,c[2]*sh)];
+  if(up<0 && !bright) o=lerpRgb(o,[84,96,102],Math.min(1,-up)*0.35);
+  if(v.fog) o=lerpRgb(o,v.fogRgb||FOGRGB,v.fog);
+  return o;
+}
+// triangle filled with a blend of its three corner colours (n*n small flat triangles)
+function gtri(ctx,a,b,c,ca,cb,cc,n){
+  const P=(u,w)=>[a[0]+(b[0]-a[0])*u/n+(c[0]-a[0])*w/n, a[1]+(b[1]-a[1])*u/n+(c[1]-a[1])*w/n];
+  const K=(u,w)=>rgb2hex([ca[0]+(cb[0]-ca[0])*u/n+(cc[0]-ca[0])*w/n, ca[1]+(cb[1]-ca[1])*u/n+(cc[1]-ca[1])*w/n, ca[2]+(cb[2]-ca[2])*u/n+(cc[2]-ca[2])*w/n]);
+  const T=(p0,p1,p2,col)=>{ ctx.beginPath(); ctx.moveTo(p0[0],p0[1]); ctx.lineTo(p1[0],p1[1]); ctx.lineTo(p2[0],p2[1]); ctx.closePath();
+    ctx.fillStyle=col; ctx.fill(); ctx.strokeStyle=col; ctx.stroke(); };
+  for(let i=0;i<n;i++) for(let j=0;j<n-i;j++){
+    T(P(i,j),P(i+1,j),P(i,j+1),K(i+1/3,j+1/3));
+    if(i+j<n-1) T(P(i+1,j),P(i+1,j+1),P(i,j+1),K(i+2/3,j+2/3)); }
+}
+function draw(ctx,M,v){
+  const rot=rotator(v), S=v.S, items=[];
+  for(const f of M.faces){ const n=rot(f.n); if(n[2]<=0.015 || (f.part==='spot' && n[2]<0.22)) continue; const c=rot(f.c); items.push({f:f,z:c[2]+(f.decal?0.04:0)}); }
+  items.sort((a,b)=>a.z-b.z);
+  ctx.lineJoin='miter'; ctx.miterLimit=2; ctx.lineWidth=0.7;
+  for(const it of items){ const f=it.f, m=f.p.length, bright=(f.part==='spot'||f.part==='eye');
+    const pts=[], cols=[]; let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9, cx=0, cy=0, cc=[0,0,0];
+    for(let i=0;i<m;i++){ const q=rot(f.p[i]), x=v.ox+q[0]*S, y=v.oy-q[1]*S; pts.push([x,y]);
+      const col=lit(f.vc[i],f.vn[i],rot,v,bright); cols.push(col);
+      x0=Math.min(x0,x); x1=Math.max(x1,x); y0=Math.min(y0,y); y1=Math.max(y1,y); cx+=x/m; cy+=y/m; cc[0]+=col[0]/m; cc[1]+=col[1]/m; cc[2]+=col[2]/m; }
+    if(f.quad){ /* the painted eye, one small square per pixel */
+      const q=f.quad.map(p=>{ const r=rot(p); return [v.ox+r[0]*S, v.oy-r[1]*S]; }), W=EYE[0].length, Hh=EYE.length;
+      const at=(a,b)=>{ const lo=[q[0][0]+(q[1][0]-q[0][0])*a, q[0][1]+(q[1][1]-q[0][1])*a], hi=[q[3][0]+(q[2][0]-q[3][0])*a, q[3][1]+(q[2][1]-q[3][1])*a]; return [lo[0]+(hi[0]-lo[0])*b, lo[1]+(hi[1]-lo[1])*b]; };
+      EYE.forEach((row,py)=>[...row].forEach((mark,px)=>{ if(mark==='.') return;
+        const col=rgb2hex(lit(hex2rgb(EYE_PAINT[mark]),f.n,rot,v,false)), b1=1-py/Hh, b0=1-(py+1)/Hh;
+        ctx.beginPath(); [at(px/W,b0),at((px+1)/W,b0),at((px+1)/W,b1),at(px/W,b1)].forEach((p,i)=>{ if(i) ctx.lineTo(p[0],p[1]); else ctx.moveTo(p[0],p[1]); });
+        ctx.closePath(); ctx.fillStyle=col; ctx.fill(); ctx.strokeStyle=col; ctx.lineWidth=0.4; ctx.stroke(); ctx.lineWidth=0.7; }));
+      continue; }
+    if(f.flat){ const col=rgb2hex(cc); ctx.beginPath(); pts.forEach((q,i)=>{ if(i) ctx.lineTo(q[0],q[1]); else ctx.moveTo(q[0],q[1]); });
+      ctx.closePath(); ctx.fillStyle=col; ctx.fill(); ctx.strokeStyle=col; ctx.stroke(); continue; }
+    const n=Math.max(1,Math.min(6,Math.round(Math.max(x1-x0,y1-y0)/9)));
+    if(m===3) gtri(ctx,pts[0],pts[1],pts[2],cols[0],cols[1],cols[2],n);
+    else for(let i=0;i<m;i++){ const j=(i+1)%m; gtri(ctx,[cx,cy],pts[i],pts[j],cc,cols[i],cols[j],n); }
+  }
+}
+function mk(el,w,h,scale){ const c=(typeof el==='string')?document.getElementById(el):el, s=scale||2;
+  c.width=Math.round(w*s); c.height=Math.round(h*s); c.style.width=w+'px'; c.style.height=h+'px';
+  const ctx=c.getContext('2d'); ctx.scale(s,s); return ctx; }
+const INK='#3a3832';
+function label(ctx,txt,x,y,o){ o=o||{};
+  ctx.font=(o.bold?'600 ':'')+(o.size||11.5)+'px "Segoe UI",system-ui,sans-serif';
+  ctx.textAlign=o.align||'left'; ctx.textBaseline='middle';
+  const w=ctx.measureText(txt).width, x0=o.align==='right'?x-w:(o.align==='center'?x-w/2:x);
+  if(o.bg!==false){ ctx.fillStyle=o.bg||PAPER; ctx.fillRect(x0-3,y-7.5,w+6,15); }
+  ctx.fillStyle=o.color||INK; ctx.fillText(txt,x,y); }
+function seg(ctx,x0,y0,x1,y1,o){ o=o||{}; ctx.save(); ctx.strokeStyle=o.color||INK; ctx.lineWidth=o.w||0.9;
+  if(o.dash) ctx.setLineDash(o.dash); ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke(); ctx.restore(); }
+function dot2(ctx,x,y,r,fill){ ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fillStyle=fill||PAPER; ctx.fill(); ctx.strokeStyle=INK; ctx.lineWidth=1; ctx.stroke(); }
+
+/* ---------- 2. turnaround ---------- */
+(function(){
+  const W=1360, Hh=562, S=74, U=S*HS, gy=472, ctx=mk('turn',W,Hh);
+  const M=buildFawn(STAND,'hi'), J=M.J;
+  const oxS=250, oxF=752, oxB=946;
+  const px=x=>oxS+x*S, py=y=>gy-y*S;
+  // grid
+  for(let gx=40; gx<=W-20; gx+=U) seg(ctx,gx,gy-4.75*U,gx,gy,{color:'rgba(58,56,50,0.09)',w:1});
+  for(let h=0;h<=4;h++){ seg(ctx,40,gy-h*U,W-20,gy-h*U,{color:h?'rgba(58,56,50,0.13)':'rgba(58,56,50,0.55)',w:1});
+    label(ctx,h+(h===4?' HU':''),34,gy-h*U,{align:'right',size:10.5,color:'#6f6b62',bg:false}); }
+  // extension lines behind the figure
+  const chestTop=TORSO[3][1]+LIFT, chestBot=TORSO[3][4]+LIFT, rumpTop=TORSO[1][1]+LIFT, xB=2.92;
+  seg(ctx,px(0.8),py(chestBot),px(xB)+6,py(chestBot),{color:'rgba(58,56,50,0.45)',w:0.8,dash:[3,3]});
+  seg(ctx,px(0.9),py(chestTop),px(xB)+6,py(chestTop),{color:'rgba(58,56,50,0.45)',w:0.8,dash:[3,3]});
+  // figures
+  const V={S:S,oy:gy};
+  draw(ctx,M,Object.assign({},V,{yaw:0,ox:oxS}));
+  draw(ctx,M,Object.assign({},V,{yaw:-90,ox:oxF}));
+  draw(ctx,M,Object.assign({},V,{yaw:90,ox:oxB}));
+  const v34={yaw:-38,pitch:0}, bb=bbox(M,v34), ox34=1196-(bb.x0+bb.x1)/2*S;
+  draw(ctx,M,Object.assign({},V,v34,{ox:ox34}));
+  // --- side callouts ---
+  const f2=n=>(n/HS).toFixed(2), f1=n=>n.toFixed(1);
+  // leg vs chest brackets
+  const bx=px(xB);
+  seg(ctx,bx,py(0),bx,py(chestTop)); for(const yy of [0,chestBot,chestTop]) seg(ctx,bx-4,py(yy),bx+4,py(yy));
+  label(ctx,'chest depth '+f2(chestTop-chestBot)+' HU',bx+9,py((chestTop+chestBot)/2));
+  label(ctx,'ground to chest '+f2(chestBot)+' HU',bx+9,py(1.25));
+  label(ctx,'legs = '+f1(chestBot/(chestTop-chestBot))+' x chest depth',bx+9,py(1.25)+15,{color:'#6f6b62'});
+  // head length
+  const h0=J.H.pt(-0.12,-0.26,0), h1=J.H.pt(0.88,-0.26,0), hu=J.H.dir(0,1,0);
+  seg(ctx,px(h0[0]),py(h0[1]),px(h1[0]),py(h1[1]));
+  for(const h of [h0,h1]) seg(ctx,px(h[0]-hu[0]*0.06),py(h[1]-hu[1]*0.06),px(h[0]+hu[0]*0.06),py(h[1]+hu[1]*0.06));
+  label(ctx,'head = 1 HU',px(h1[0])+10,py(h1[1])+2,{bold:true});
+  label(ctx,'small, short muzzle',px(h1[0])+10,py(h1[1])+17,{color:'#6f6b62'});
+  // ear
+  const et=J.earTips[0], eb=J.H.pt(0,0.30,0.28), em=mix(eb,et,.5);
+  seg(ctx,px(0.72),py(5.3),px(em[0])-3,py(em[1]),{w:0.8});
+  label(ctx,'ear '+EAR_LEN.toFixed(2)+' HU',px(0.7),py(5.3),{align:'right'});
+  label(ctx,'about a head long, held out sideways',px(0.7),py(5.3)+15,{align:'right',color:'#6f6b62'});
+  // neck angle
+  const nang=Math.atan2(J.N1[1]-J.N0[1],J.N1[0]-J.N0[0]);
+  seg(ctx,px(J.N0[0]),py(J.N0[1]),px(J.N1[0]),py(J.N1[1]),{dash:[4,3],color:'#1f1e1a'});
+  seg(ctx,px(J.N0[0]),py(J.N0[1]),px(J.N0[0]+1.0),py(J.N0[1]),{dash:[4,3],color:'#1f1e1a'});
+  ctx.beginPath(); ctx.arc(px(J.N0[0]),py(J.N0[1]),0.5*S,-nang,0); ctx.strokeStyle='#1f1e1a'; ctx.lineWidth=1; ctx.stroke();
+  label(ctx,'neck '+Math.round(nang/D2R)+'°',px(J.N0[0]+0.74),py(J.N0[1]+0.2),{bg:false,bold:true});
+  // withers / rump
+  seg(ctx,px(0.7),py(chestTop)-2,px(0.3),py(3.86)+8,{w:0.8});
+  label(ctx,'withers '+f2(chestTop)+' HU',px(0.3),py(3.88),{align:'center'});
+  seg(ctx,px(-1.1),py(rumpTop)-2,px(-1.1),py(3.86)+8,{w:0.8});
+  label(ctx,'rump '+f2(rumpTop)+' HU (higher)',px(-1.1),py(3.88),{align:'center'});
+  // tail
+  seg(ctx,px(-1.86),py(2.5)-6,px(J.tailTip[0])-2,py(J.tailTip[1])+2,{w:0.8});
+  label(ctx,'tail '+f2(TAIL_LEN)+' HU',px(-1.84),py(2.42),{align:'right'});
+  label(ctx,'small, paler beneath',px(-1.84),py(2.42)+15,{align:'right',color:'#6f6b62'});
+  // joints
+  const FR=J.legs.FR, HR=J.legs.HR;
+  for(const P of [FR,HR]) for(let k=0;k<4;k++) dot2(ctx,px(P[k][0]),py(P[k][1]),3);
+  dot2(ctx,px(J.N0[0]),py(J.N0[1]),3); dot2(ctx,px(J.Nm[0]),py(J.Nm[1]),3); dot2(ctx,px(J.N1[0]),py(J.N1[1]),3);
+  seg(ctx,px(0.64),py(FR[2][1]),px(FR[2][0])-5,py(FR[2][1]),{w:0.8});
+  label(ctx,'knee '+f2(FR[2][1])+' HU',px(0.62),py(FR[2][1]),{align:'right'});
+  seg(ctx,px(-0.92),py(1.9),px(HR[2][0])+6,py(HR[2][1])+1,{w:0.8});
+  label(ctx,'hock '+f2(HR[2][1])+' HU',px(-0.9),py(1.94));
+  label(ctx,'bends backward',px(-0.9),py(1.94)+15,{color:'#6f6b62'});
+  // body length
+  seg(ctx,px(-1.6),gy+18,px(1.36),gy+18); seg(ctx,px(-1.6),gy+13,px(-1.6),gy+23); seg(ctx,px(1.36),gy+13,px(1.36),gy+23);
+  label(ctx,'body '+f2(1.36+1.6)+' HU',px(-0.12),gy+18,{align:'center'});
+  // front width, ear span
+  seg(ctx,oxF-0.58*S,gy+18,oxF+0.58*S,gy+18); seg(ctx,oxF-0.58*S,gy+13,oxF-0.58*S,gy+23); seg(ctx,oxF+0.58*S,gy+13,oxF+0.58*S,gy+23);
+  label(ctx,f2(1.16)+' HU wide',oxF,gy+33,{align:'center'});
+  const span=Math.abs(J.earTips[0][2]-J.earTips[1][2]);
+  // titles
+  const title=(x,t,n)=>{ label(ctx,t,x,gy+54,{align:'center',bold:true,size:12}); label(ctx,n,x,gy+72,{align:'center',color:'#6f6b62'}); };
+  title(px(-0.12),'SIDE','open circles = bone joints (shoulder, elbow, knee, fetlock / hip, stifle, hock, fetlock)');
+  title(oxF,'FRONT','ear tips '+f1(span/HS)+' HU apart');
+  title(oxB,'BACK','no bright rump flash');
+  title(1196,'THREE-QUARTER','sparse angular flecks, upper back and flank only');
+})();
+
+/* ---------- shared poses ---------- */
+const P=(o)=>Object.assign({},STAND,o);
+const LOOK=P({n1:66,n2:82,head:-2,headYaw:36,ear:0,FR:{a:[2,40,-34,-8],plant:false},FL:[-22,5,2,30],HR:[24,-42,-2,30],HL:[34,-30,10,30]});
+
+/* ---------- 1. hero ---------- */
+function flatPoly(ctx,cx,cy,rx,ry,n){ ctx.beginPath();
+  for(let i=0;i<n;i++){ const a=Math.PI*2*(i+0.5)/n, x=cx+Math.cos(a)*rx, y=cy+Math.sin(a)*ry; if(i) ctx.lineTo(x,y); else ctx.moveTo(x,y); }
+  ctx.closePath(); ctx.fill(); }
+function hazeGround(ctx,W,H,hz,seed){
+  ctx.fillStyle=HAZE; ctx.fillRect(0,0,W,H);
+  const bands=['#788b8b','#82988f','#8ea596','#98ae9a',GROUND];
+  bands.forEach((b,i)=>{ ctx.fillStyle=b; ctx.fillRect(0,hz-30+i*26,W,H); });
+  const r=mulberry32(seed);
+  for(let i=0;i<70;i++){ const y=hz-10+Math.pow(r(),0.8)*(H-hz+10), t=(y-hz)/(H-hz), x=r()*W, w=60+r()*220*(0.4+t), h=2+r()*7*(0.3+t);
+    const lightBand=r()<0.55; ctx.fillStyle=lightBand?'rgba(214,226,204,'+(0.05+0.16*t*r())+')':'rgba(96,128,108,'+(0.05+0.12*r())+')';
+    flatPoly(ctx,x,y,w,h,8); }
+}
+(function(){
+  const W=540, Hh=760, ctx=mk('hero',W,Hh); hazeGround(ctx,W,Hh,390,91);
+  const M=buildFawn(LOOK,'hi'), v={yaw:-52,pitch:4}, bb=bbox(M,v), S=112, gy=712;
+  ctx.fillStyle='rgba(70,95,84,0.16)'; flatPoly(ctx,W/2+6,gy+2,150,12,8);
+  draw(ctx,M,Object.assign({S:S,ox:W/2-(bb.x0+bb.x1)/2*S,oy:gy,fog:0.05,fogRgb:hex2rgb(HAZE),seam:0.9},v));
+})();
+
+/* ---------- 5. three distances in fog ---------- */
+(function(){
+  const W=800, Hh=300, ctx=mk('dist',W,Hh);
+  ctx.fillStyle=FOG; ctx.fillRect(0,0,W,Hh); ctx.fillStyle='#9dab96'; ctx.fillRect(0,196,W,Hh);
+  const M=buildFawn(P({headYaw:20}),'md'), v={yaw:-24,pitch:3}, bb=bbox(M,v);
+  const set=[[150,270,50,0.10,'near: fog 10%'],[470,226,27,0.50,'middle: fog 50%'],[690,204,15,0.78,'far: fog 78%']];
+  for(const [cx,gy,S,fg,lab] of set){
+    ctx.fillStyle='rgba(80,98,78,'+(0.14*(1-fg))+')'; flatPoly(ctx,cx,gy+1,S*1.5,S*0.11,8);
+    draw(ctx,M,Object.assign({S:S,ox:cx-(bb.x0+bb.x1)/2*S,oy:gy,fog:fg,seam:0.6},v));
+    label(ctx,lab,cx,gy+16,{align:'center',bg:false,size:11,color:'#4c5848'}); }
+})();
+
+/* ---------- 3. poses ---------- */
+(function(){
+  const list=[
+    {name:'Stand alert', state:'notice', note:'Head high, ears lifted, weight square.', pose:P({ear:-0.35,n1:64,n2:80})},
+    {name:'Graze', state:'graze', note:'Head down; a fawn has to spread its forelegs to reach the ground.',
+     pose:P({pitch:-9,drop:-0.04,n1:-46,n2:-70,head:-76,ear:0.3,FR:[-10,28,28,45],FL:[-35,-24,-24,8]}), grass:true},
+    {name:'Walk, frame 1', state:'wander', note:'Contact: one diagonal pair forward, the other back. Head carried lower.',
+     pose:P({drop:-0.08,n1:44,n2:56,head:-12,ear:0.15,FR:[-14,20,20,42],FL:[-33,-16,-16,8],HR:[14,-46,-16,12],HL:[44,-16,20,40]})},
+    {name:'Walk, frame 2', state:'wander', note:'Passing: one fore and one hind lifted and folded, the others upright.',
+     pose:P({n1:46,n2:58,head:-10,ear:0.15,FR:[-25,4,0,30],FL:{a:[-10,40,-42,-15],plant:false},HL:[30,-35,5,30],HR:{a:[46,-56,-14,-28],plant:false}})},
+    {name:'Look at viewer', state:'notice', note:'The hero pose: body three-quarter, head square to the viewer, one foreleg lifted, hoof hanging.',
+     pose:LOOK, yaw:-52},
+    {name:'Startle', state:'startle', note:'Crouch on bent legs, neck pulled up and back, ears flat, tail lifting.',
+     pose:P({drop:-0.45,pitch:3,n1:74,n2:86,head:-3,ear:1,tail:-70,FR:[-40,26,-24,35],FL:[-36,32,-20,35],HR:[50,-52,24,40],HL:[46,-58,20,40]})},
+    {name:'Bolt', state:'bolt', note:'Full stride, all four off the ground, neck stretched, ears back, tail up.',
+     pose:P({plant:false,drop:-1.0,pitch:2,arch:-0.04,n1:30,n2:38,head:-4,ear:0.85,tail:-165,FR:[42,70,78,70],FL:[28,56,64,52],HR:[-34,-72,-62,-88],HL:[-20,-56,-68,-80]})},
+    {name:'Lie down', state:'rest', note:'Belly on the ground, forelegs folded under the chest, hocks up beside the haunch, head still up.',
+     pose:P({plant:false,drop:-2.14,n1:56,n2:72,head:-8,ear:0.2,tail:-40,FR:[-35,80,-108,-100],FL:[-32,76,-112,-100],HR:[55,-100,70,85],HL:[52,-102,68,85]})}];
+  const host=document.getElementById('poses'), W=330, Hh=262, S=40, gy=238, rg=mulberry32(4242);
+  for(const it of list){
+    const d=document.createElement('div'); d.className='pose'; const c=document.createElement('canvas'); d.appendChild(c);
+    d.insertAdjacentHTML('beforeend','<h3>'+it.name+'<span class="state">state: '+it.state+'</span></h3><p>'+it.note+'</p>');
+    host.appendChild(d);
+    const ctx=mk(c,W,Hh), M=buildFawn(it.pose,'md'), v={yaw:it.yaw||0}, bb=bbox(M,v), ox=W/2-(bb.x0+bb.x1)/2*S;
+    seg(ctx,6,gy,W-6,gy,{color:'rgba(58,56,50,0.5)',w:1});
+    ctx.fillStyle='rgba(58,64,60,0.12)'; flatPoly(ctx,W/2,gy+3,(bb.x1-bb.x0)*S*0.36,5,8);
+    draw(ctx,M,Object.assign({S:S,ox:ox,oy:gy,seam:0.6},v));
+    if(it.grass){ const nose=M.J.H.pt(0.9,-0.05,0), gx=ox+nose[0]*S;
+      for(let i=0;i<9;i++){ const x=gx-10+i*3+rg()*2, h=6+rg()*9; seg(ctx,x,gy,x+(rg()-.5)*5,gy-h,{color:'#7f9478',w:1.2}); } }
+  }
+})();
+
+/* ---------- 4. palette ---------- */
+(function(){
+  const host=document.getElementById('pal');
+  for(const [k,nm,hx,use] of PAL_INFO){ const fog=rgb2hex(lerpRgb(hex2rgb(hx),FOGRGB,0.5));
+    host.insertAdjacentHTML('beforeend','<div class="sw"><div class="chip" style="background:'+hx+'"></div>'+
+      '<div class="chip fog" style="background:'+fog+'"></div><div class="nm">'+nm+'</div>'+
+      '<div class="hx">'+hx+'<br>&rarr; '+fog+'</div><div class="use">'+use+'</div></div>'); }
+  const cnt=buildFawn(STAND,'hi');
+  document.getElementById('budget').innerHTML=
+    '<li>Target 300 to 380 triangles for the whole fawn. The mesh drawn on this sheet is '+(cnt.tris+cnt.decalTris)+', the two eye quads included; the spots are paint and cost none.</li>'+
+    '<li>Rough split: legs 49%, shoulders, haunches and neck base 16%, torso 13%, head and ears 15%, the rest neck and tail.</li>'+
+    '<li>Torso: five sections of five corners (spine, two flanks, two belly corners), never a regular ring. Head: four sections of four corners.</li>'+
+    '<li>Legs: four-sided. Sections at the elbow or stifle, the knee or hock (with a second one just below, to make the joint a block), the fetlock and the sole.</li>'+
+    '<li>Shoulder, haunch and neck base are skin from the torso\'s own corners to the first section of the limb, so nothing opens when a joint turns.</li>';
+})();
+</script>
+</body>
+</html>

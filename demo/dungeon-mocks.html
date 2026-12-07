@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>dungeon screen · mocks</title>
+    <style>
+      :root { --glow: #9fe6d2; --stone: none; }
+      html { background: #1b1f1b; color: #cfd4c6; }
+      body { margin: 0; padding: 36px 28px 80px; font: 15px/1.5 Georgia, 'Times New Roman', serif; }
+      h1 { margin: 0 0 6px; font-size: 22px; font-weight: normal; letter-spacing: 0.3em; text-transform: uppercase; color: #e6ecdc; }
+      .intro { margin: 0 0 34px; max-width: 70ch; color: #9a9f90; }
+      .mocks { display: grid; grid-template-columns: repeat(auto-fit, minmax(640px, 1fr)); gap: 40px 32px; }
+      figure { margin: 0; }
+      figcaption { margin-top: 12px; }
+      figcaption b { display: block; font-weight: normal; font-size: 18px; color: #e6ecdc; }
+      figcaption span { color: #9a9f90; }
+      /* Every mock is drawn at 720 x 450 and scaled to fit its column. */
+      .frame { position: relative; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; background: #000; outline: 1px solid #333a33; container-type: inline-size; }
+      .screen { position: absolute; left: 0; top: 0; width: 720px; height: 450px; transform-origin: 0 0; transform: scale(calc(100cqw / 720px)); overflow: hidden; }
+      .wall { background-color: #0b0c0a; background-image: linear-gradient(rgba(7, 8, 7, var(--dim, 0.74)), rgba(5, 6, 5, 0.9)), var(--stone); background-size: auto, 256px 256px; image-rendering: pixelated; }
+      .sign { image-rendering: pixelated; filter: drop-shadow(0 0 6px rgba(159, 230, 210, 0.5)); }
+      .caps { letter-spacing: 0.42em; text-indent: 0.42em; text-transform: uppercase; color: #e6ecdc; }
+      .mono { font-family: ui-monospace, Consolas, monospace; letter-spacing: 0.08em; }
+      .back { position: absolute; left: 14px; top: 12px; font: 10px/1 ui-monospace, Consolas, monospace; letter-spacing: 0.08em; color: var(--glow); }
+
+      /* 1. ARCHED DOORWAY */
+      .arch .torch { position: absolute; top: 60px; width: 330px; height: 330px; background: radial-gradient(closest-side, rgba(214, 150, 84, 0.24), rgba(214, 150, 84, 0.06) 55%, transparent); }
+      .arch .slab { position: absolute; left: 190px; top: 34px; width: 340px; height: 440px; box-sizing: border-box; padding: 40px 30px; text-align: center;
+        background: rgba(13, 14, 12, 0.88); border: 2px solid #3a3d33; border-radius: 170px 170px 0 0 / 100px 100px 0 0;
+        box-shadow: inset 0 0 0 5px #121310, inset 0 0 0 6px #2b2d25, 0 20px 60px #000; image-rendering: auto; }
+      .arch h2 { margin: 6px 0 4px; font-size: 16px; font-weight: normal; }
+      .arch .lede { margin: 0 0 14px; font-style: italic; font-size: 12px; color: #9a9d8c; }
+      .arch li { list-style: none; padding: 10px 0; border-top: 1px solid #2b2d25; text-align: left; font-size: 12px; color: #a9ac9b; }
+      .arch li b { display: block; font-weight: normal; font-size: 13px; color: #dfe3d0; }
+      .arch ul { margin: 0; padding: 0; }
+
+      /* 2. CARVED WALL */
+      .carved { --dim: 0.5; }
+      .carved .light { position: absolute; inset: 0; background: radial-gradient(ellipse 60% 70% at 50% 30%, rgba(159, 230, 210, 0.13), transparent 70%), linear-gradient(transparent 60%, rgba(0, 0, 0, 0.7)); }
+      .carved h2 { position: absolute; left: 0; right: 0; top: 48px; margin: 0; text-align: center; font-size: 26px; font-weight: normal; color: #c8cdbb; text-shadow: -1px -1px 0 rgba(0, 0, 0, 0.9), 1px 1px 0 rgba(255, 255, 255, 0.12); }
+      .carved .rule { position: absolute; left: 200px; right: 200px; top: 96px; height: 2px; background: #0a0b09; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.1); }
+      .carved .niches { position: absolute; left: 50px; right: 50px; top: 136px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+      .carved .niche { height: 230px; box-sizing: border-box; padding: 22px 16px; text-align: center; background: rgba(6, 7, 6, 0.6);
+        border-radius: 90px 90px 0 0 / 60px 60px 0 0; box-shadow: inset 3px 4px 10px #000, inset -1px -1px 0 rgba(255, 255, 255, 0.1); image-rendering: auto; }
+      .carved .niche b { display: block; margin: 12px 0 8px; font-weight: normal; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: #dfe3d0; }
+      .carved .niche span { font-size: 12px; color: #9a9d8c; }
+      .carved .mark { width: 44px; height: 44px; margin: 0 auto; border: 2px solid var(--glow); opacity: 0.75; transform: rotate(45deg) scale(0.6); box-shadow: 0 0 10px rgba(159, 230, 210, 0.5); }
+
+      /* 3. TORCHLIT CORRIDOR */
+      .corridor { background: #050605; }
+      .corridor .ring { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); border: 2px solid #23261f; background-image: linear-gradient(rgba(5, 6, 5, var(--d)), rgba(5, 6, 5, var(--d))), var(--stone); background-size: auto, 128px 128px; image-rendering: pixelated; }
+      .corridor .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 150px; background: linear-gradient(transparent, rgba(159, 230, 210, 0.07)); clip-path: polygon(0 100%, 100% 100%, 62% 0, 38% 0); }
+      .corridor .stone { position: absolute; left: 250px; top: 60px; width: 220px; height: 330px; box-sizing: border-box; padding: 26px 20px; text-align: center;
+        background: linear-gradient(rgba(20, 22, 19, 0.92), rgba(12, 13, 11, 0.96)); border: 1px solid #3a3d33; clip-path: polygon(8% 0, 92% 3%, 100% 100%, 0 100%);
+        box-shadow: 0 0 60px rgba(159, 230, 210, 0.15); }
+      .corridor h2 { margin: 8px 0 12px; font-size: 14px; font-weight: normal; }
+      .corridor li { list-style: none; padding: 9px 0; border-top: 1px solid #2b2d25; font-size: 12px; color: #dfe3d0; }
+      .corridor ul { margin: 0; padding: 0; }
+      .corridor .flame { position: absolute; top: 150px; width: 10px; height: 16px; background: #e8b06a; border-radius: 50% 50% 40% 40%; box-shadow: 0 0 40px 26px rgba(214, 150, 84, 0.28); }
+      .corridor .deeper { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; font-size: 10px; color: #6f7366; }
+
+      /* 4. OLD CONSOLE MENU */
+      .menu { background: radial-gradient(ellipse at 50% 40%, #121512, #030403 75%); font-family: ui-monospace, Consolas, monospace; filter: blur(0.35px); }
+      .menu .scan { position: absolute; inset: 0; background: repeating-linear-gradient(transparent 0 2px, rgba(0, 0, 0, 0.22) 2px 3px); pointer-events: none; }
+      .menu .title { position: absolute; left: 44px; top: 34px; font: 20px/1 Georgia, serif; }
+      .menu .panel { position: absolute; top: 84px; bottom: 62px; border: 1px solid #55766c; box-shadow: 0 0 0 3px #060706, 0 0 0 4px #24302b, 0 0 24px rgba(159, 230, 210, 0.12); background: rgba(8, 10, 9, 0.8); }
+      .menu .list { left: 44px; width: 250px; padding: 14px 0; }
+      .menu .list div { padding: 11px 18px 11px 40px; font-size: 13px; color: #8d9488; position: relative; }
+      .menu .list div.on { color: #eaf6f0; background: linear-gradient(90deg, rgba(159, 230, 210, 0.2), transparent); }
+      .menu .list div.on::before { content: ''; position: absolute; left: 16px; top: 13px; border: 6px solid transparent; border-left-color: var(--glow); }
+      .menu .detail { left: 318px; right: 44px; padding: 22px 24px; font-size: 12px; line-height: 1.7; color: #a9b0a3; }
+      .menu .detail b { display: block; margin-bottom: 10px; font: 16px/1.3 Georgia, serif; font-weight: normal; color: #e6ecdc; }
+      .menu .detail .sign { float: right; margin: 0 0 10px 14px; }
+      .menu .keys { position: absolute; left: 44px; right: 44px; bottom: 26px; display: flex; gap: 26px; font-size: 11px; color: #6f7a72; }
+      .menu .keys i { font-style: normal; color: var(--glow); }
+    </style>
+  </head>
+  <body>
+    <h1>Dungeon screen</h1>
+    <p class="intro">Four takes on the flat screen that opens once the ruin's door has opened. Each shows the Work section with placeholder entries. They are meant to differ; tell me which parts you like by name and I will combine them.</p>
+
+    <div class="mocks">
+      <figure>
+        <div class="frame"><div class="screen wall arch">
+          <div class="torch" style="left: -110px"></div><div class="torch" style="right: -110px"></div>
+          <span class="back">&larr; back to the forest</span>
+          <div class="slab">
+            <canvas class="sign" data-sign="work" width="128" height="128" style="width: 64px; height: 64px"></canvas>
+            <h2 class="caps">Work</h2>
+            <p class="lede">Things built and left standing.</p>
+            <ul><li><b>Placeholder project one</b>One line on what it is.</li><li><b>Placeholder project two</b>One line on what it is.</li><li><b>Placeholder project three</b>One line on what it is.</li></ul>
+          </div>
+        </div></div>
+        <figcaption><b>Arched doorway</b><span>A torchlit stone wall with one arched slab in the middle. The page scrolls inside the arch; reads like a normal article.</span></figcaption>
+      </figure>
+
+      <figure>
+        <div class="frame"><div class="screen wall carved">
+          <div class="light"></div>
+          <span class="back">&larr; back to the forest</span>
+          <h2 class="caps">Work</h2><div class="rule"></div>
+          <div class="niches">
+            <div class="niche"><div class="mark"></div><b>Project one</b><span>One line on what it is and what it does.</span></div>
+            <div class="niche"><div class="mark"></div><b>Project two</b><span>One line on what it is and what it does.</span></div>
+            <div class="niche"><div class="mark"></div><b>Project three</b><span>One line on what it is and what it does.</span></div>
+          </div>
+        </div></div>
+        <figcaption><b>Carved wall</b><span>No panel at all: the title is cut into the wall and each entry sits in its own niche, like relics on display. Best for a few items with pictures.</span></figcaption>
+      </figure>
+
+      <figure>
+        <div class="frame"><div class="screen corridor">
+          <div class="ring" style="width: 720px; height: 450px; --d: 0.55"></div>
+          <div class="ring" style="width: 560px; height: 350px; --d: 0.68"></div>
+          <div class="ring" style="width: 420px; height: 262px; --d: 0.8"></div>
+          <div class="ring" style="width: 300px; height: 188px; --d: 0.9"></div>
+          <div class="ring" style="width: 200px; height: 125px; --d: 0.97"></div>
+          <div class="floor"></div>
+          <div class="flame" style="left: 96px"></div><div class="flame" style="right: 96px"></div>
+          <span class="back">&larr; back to the forest</span>
+          <div class="stone">
+            <canvas class="sign" data-sign="work" width="128" height="128" style="width: 56px; height: 56px"></canvas>
+            <h2 class="caps">Work</h2>
+            <ul><li>Placeholder project one</li><li>Placeholder project two</li><li>Placeholder project three</li><li>Placeholder project four</li></ul>
+          </div>
+          <div class="deeper mono">choose one to go deeper</div>
+        </div></div>
+        <figcaption><b>Torchlit corridor</b><span>You are looking down a passage. A standing stone lists the entries; choosing one walks you further in to its own room. Most like a place, least like a page.</span></figcaption>
+      </figure>
+
+      <figure>
+        <div class="frame"><div class="screen menu">
+          <div class="title caps">Work</div>
+          <div class="panel list"><div class="on">Placeholder project one</div><div>Placeholder project two</div><div>Placeholder project three</div><div>Placeholder project four</div></div>
+          <div class="panel detail">
+            <canvas class="sign" data-sign="work" width="128" height="128" style="width: 60px; height: 60px"></canvas>
+            <b>Placeholder project one</b>
+            A short description of the project sits here: what it is, what it does, and why it was made. A link or two follows underneath.
+          </div>
+          <div class="keys"><span><i>&uarr;&darr;</i> choose</span><span><i>enter</i> open</span><span><i>esc</i> back to the forest</span></div>
+          <div class="scan"></div>
+        </div></div>
+        <figcaption><b>Old console menu</b><span>An early-2000s game menu: list on the left with a cursor, details on the right, key hints along the bottom, soft scanlined picture. Works with keyboard and mouse.</span></figcaption>
+      </figure>
+    </div>
+
+    <script type="module">
+      import { engravedTexture, stoneTexture } from '/src/textures.js';
+      document.documentElement.style.setProperty('--stone', `url(${stoneTexture().image.toDataURL()})`);
+      for (const canvas of document.querySelectorAll('canvas[data-sign]')) {
+        canvas.getContext('2d').drawImage(engravedTexture(canvas.dataset.sign).image, 0, 0);
+      }
+    </script>
+  </body>
+</html>

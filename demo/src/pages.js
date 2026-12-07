@@ -1,0 +1,127 @@
+/*
+ * pages.js — the section pages behind the gate.
+ *
+ * WHAT IT IS
+ * Work, Writing, About and Contact as an ordinary web page: real text that
+ * scrolls, a bar of links along the top. It is laid over the dungeon
+ * (dungeon.js), which main.js draws behind it.
+ *
+ * HOW IT WORKS
+ * - The bar is the ruin's own stone texture, and each link carries the
+ *   sign cut into that section's standing stone.
+ * - The links only change the part of the address after the #. main.js
+ *   watches the address and calls show() and hide() here.
+ * - As the camera nears the open door, main.js turns up a sheet of the
+ *   gate's pale light (light()). Once it covers the screen the page is
+ *   shown and the light fades, so the camera can step back unseen.
+ *
+ * The words themselves live in content.js, so they can be changed without
+ * touching anything here.
+ */
+
+import './pages.css';
+import { engravedTexture, stoneTexture } from './textures.js';
+import { NAME, SECTIONS } from './content.js';
+
+// A small helper: make an element, give it a class and some text.
+function make(tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text) element.textContent = text;
+  return element;
+}
+
+export function createPages(onLeave) {
+  const root = make('section');
+  root.id = 'pages';
+  root.setAttribute('aria-label', 'Pages');
+
+  const bar = make('nav');
+  // The bar's stone is shrunk to 48 pixels and stretched back up, so it is
+  // as soft as the textures in the scene behind it.
+  const soft = make('canvas');
+  soft.width = soft.height = 48;
+  soft.getContext('2d').drawImage(stoneTexture().image, 0, 0, 48, 48);
+  bar.style.backgroundImage = `url(${soft.toDataURL()})`;
+  bar.append(make('span', 'name', NAME));
+  const links = {};
+  for (const section of SECTIONS) {
+    const link = make('a');
+    link.href = `#${section.key}`;
+    const sign = make('canvas'); // the stone's sign, a little soft like the scene
+    sign.width = sign.height = 40;
+    sign.getContext('2d').drawImage(engravedTexture(section.name).image, 0, 0, 128, 128, 0, 0, 40, 40);
+    link.append(sign, section.name);
+    links[section.key] = link;
+    bar.append(link);
+  }
+  const out = make('a', 'out', '← escape');
+  out.href = '#';
+  out.addEventListener('click', (event) => {
+    event.preventDefault();
+    onLeave();
+  });
+  bar.append(out);
+
+  const main = make('main');
+  root.append(bar, main);
+  const flash = make('div'); // the gate's light, over everything
+  flash.id = 'gate-light';
+  document.body.append(root, flash);
+
+  function fill(section) {
+    const heading = make('h1', '', section.name);
+    heading.tabIndex = -1;
+    main.replaceChildren(heading, make('p', 'lede', section.lede));
+    for (const [name, words, small] of section.rows) {
+      const entry = make('article');
+      entry.append(make('h2', '', name), make('p', '', words));
+      if (small) entry.append(make('div', 'tags', small));
+      main.append(entry);
+    }
+    for (const key in links) links[key].classList.toggle('here', key === section.key);
+    root.scrollTop = 0;
+    heading.focus({ preventScroll: true });
+  }
+
+  const isOpen = () => root.classList.contains('open');
+  window.addEventListener('keydown', (event) => {
+    if (isOpen() && event.key === 'Escape') onLeave();
+  });
+
+  // key: 'work', 'writing', 'about' or 'contact'. instantly: no light, no fade.
+  function show(key, instantly = false) {
+    const section = SECTIONS.find((each) => each.key === key);
+    if (!section) return;
+    if (!isOpen()) root.classList.toggle('instant', instantly);
+    if (!isOpen() && !instantly) {
+      flash.offsetWidth; // make the browser notice the light is on before it fades
+      flash.style.transition = 'opacity 1.2s';
+    }
+    flash.style.opacity = 0;
+    root.classList.add('open');
+    document.body.classList.add('reading'); // hides the forest's own labels
+    fill(section);
+  }
+  function hide(instantly = false) {
+    root.classList.toggle('instant', instantly);
+    root.classList.remove('open');
+    document.body.classList.remove('reading');
+  }
+
+  // amount: 0 = no light, 1 = the screen is all light.
+  function light(amount) {
+    flash.style.transition = 'none';
+    flash.style.opacity = amount;
+  }
+
+  // Fill the screen with light at once, then let it fade.
+  function blink() {
+    light(1);
+    flash.offsetWidth;
+    flash.style.transition = 'opacity 1s';
+    flash.style.opacity = 0;
+  }
+
+  return { show, hide, light, blink, has: (key) => SECTIONS.some((each) => each.key === key), isOpen };
+}

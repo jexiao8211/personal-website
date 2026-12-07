@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Crow - model sheet</title>
+<style>
+:root{--paper:#e8e5de;--card:#efece6;--ink:#2a2926;--mute:#6d695f;--line:rgba(50,46,38,.11);--rule:rgba(50,46,38,.35);--fog:#c5cfbd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 "Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif}
+.sheet{width:1320px;margin:0 auto;padding:44px 0 90px}
+header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--ink);padding-bottom:14px}
+h1{font:400 40px/1.1 Georgia,"Times New Roman",serif;margin:0;letter-spacing:.01em}
+header .sub{color:var(--mute);max-width:560px;text-align:right;font-size:13px}
+h2{font:400 24px/1.2 Georgia,"Times New Roman",serif;margin:56px 0 4px;padding-top:12px;border-top:1px solid var(--rule)}
+h2 .num{color:var(--mute);margin-right:10px}
+h3{font:600 12px/1.3 "Segoe UI",system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;margin:18px 0 6px;color:var(--ink)}
+p.lede{color:var(--mute);margin:0 0 16px;max-width:900px}
+.row{display:flex;gap:20px;align-items:flex-start;margin-bottom:20px}
+figure{margin:0}
+figcaption{font-size:12px;color:var(--mute);margin-top:6px}
+figcaption b{color:var(--ink);font-weight:600}
+.fig{position:relative;background:var(--card);overflow:hidden}
+.fig.grid{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:40px 40px;background-color:var(--card)}
+.fig canvas,.fig svg{position:absolute;left:0;top:0}
+svg text{font:11px "Segoe UI",system-ui,sans-serif;fill:#2a2926}
+svg text.m{fill:#6d695f}
+svg .dim{stroke:#8a3d22;stroke-width:1;fill:none}
+svg .ext{stroke:#8a3d22;stroke-width:.6;fill:none;opacity:.6}
+svg text.d{fill:#8a3d22;font-weight:600}
+svg .lead{stroke:#2a2926;stroke-width:.7;fill:none;opacity:.7}
+svg .gnd{stroke:#2a2926;stroke-width:1;opacity:.45}
+.props{width:360px;font-size:13px}
+.props table,.notes table{border-collapse:collapse;width:100%}
+.props td,.notes td,.notes th{padding:5px 0;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+.props td:last-child,.notes td.r,.notes th.r{text-align:right;white-space:nowrap;padding-left:10px}
+.notes th{font-weight:600;font-size:12px;color:var(--mute)}
+.notes table.b td:first-child{white-space:nowrap;padding-right:12px}
+.bar{height:10px;background:#2a2926;display:inline-block;vertical-align:middle}
+.bar.t{background:#8a3d22}
+.small{font-size:12px;color:var(--mute)}
+.takes{display:flex;gap:30px}
+.take{width:420px}
+.take h3{min-height:48px;margin-top:8px;font-size:12.5px;letter-spacing:.05em}
+.take .cap{font-size:12px;color:var(--mute);margin:4px 0 12px}
+.take h3+.cap{min-height:58px}
+.pix{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+.poses{display:grid;grid-template-columns:repeat(5,1fr);gap:16px 15px}
+.poses figcaption{color:var(--ink)}
+.poses figcaption span{display:block;color:var(--mute)}
+.pal{display:flex;gap:0}
+.sw{flex:1;min-width:0}
+.sw .c{height:64px}
+.sw .f{height:40px}
+.sw .t{padding:6px 8px 0 0;font-size:11.5px;line-height:1.35}
+.sw .t b{display:block;font-weight:600}
+.sw code{font:11px Consolas,"Courier New",monospace}
+.sw .use{color:var(--mute)}
+.two{display:flex;gap:40px;align-items:flex-start}
+.two .left{width:880px}
+.two .notes{width:400px}
+.notes ul{margin:4px 0 0;padding-left:18px}
+.notes li{margin-bottom:4px}
+.smallrow{display:flex;flex-wrap:wrap;gap:14px 18px;align-items:flex-end;margin-bottom:14px}
+.smallrow figure{text-align:left}
+.fogbox{background:var(--fog);display:inline-block;line-height:0}
+code{font:12px Consolas,"Courier New",monospace}
+</style>
+</head>
+<body>
+<div class="sheet">
+<header>
+  <div><h1>Crow</h1><div class="small" style="margin-top:6px">Model sheet for the fog forest &middot; low-poly, flat shaded, drawn for a 480-pixel-wide frame</div></div>
+  <div class="sub">Every figure on this sheet is the same small 3D model, built and drawn by the script in this file, so the views agree with each other. Units are model units, close to centimetres. Ratios are approximate and are the thing to keep; absolute size is yours to set.</div>
+</header>
+
+<section>
+  <h2><span class="num">1</span>Turnaround</h2>
+  <p class="lede">Side, front, back and top at one scale (one grid square = 5 units). Standing views use the folded wing; the top view is the flight shape with wings and tail spread. Red lines are measurements taken from the model.</p>
+  <div class="row" id="turnA"></div>
+  <div class="row" id="turnB"></div>
+</section>
+
+<section>
+  <h2><span class="num">2</span>Three rendering takes</h2>
+  <p class="lede">Same bird, same two poses, three ways to render it. They are alternatives to choose between or mix by distance, shown in no particular order. The strip under each shows it at frame resolution, half lost in fog, magnified three times.</p>
+  <div class="takes" id="takes"></div>
+</section>
+
+<section>
+  <h2><span class="num">3</span>Key poses</h2>
+  <p class="lede">One figure per behaviour state. Ground and perch poses are drawn slightly larger than the flight poses.</p>
+  <div class="poses" id="poses"></div>
+</section>
+
+<section>
+  <div class="two">
+    <div class="left">
+      <h2><span class="num">4</span>Palette</h2>
+      <p class="lede">Top band: the colour as painted. Lower band: the same colour halfway to the fog colour <code>#c5cfbd</code>, which is roughly what a bird at middle distance shows.</p>
+      <div class="pal" id="pal"></div>
+
+      <h2><span class="num">5</span>How it reads small</h2>
+      <p class="lede">Silhouettes rasterised at 12, 24 and 48 pixels tall and magnified without smoothing. The gliding bird is the same bird at the same distance as the perched one beside it.</p>
+      <div id="small"></div>
+    </div>
+    <div class="notes">
+      <h2><span class="num">6</span>Notes for the modeller</h2>
+      <div id="notes"></div>
+    </div>
+  </div>
+</section>
+</div>
+
+<script>
+'use strict';
+/* ---------- seeded random ---------- */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+/* ---------- vectors, matrices, frames ---------- */
+const rad=Math.PI/180;
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const nrm=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l];};
+const lerp3=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
+const I3=[1,0,0,0,1,0,0,0,1];
+function mm(A,B){const C=new Array(9);for(let i=0;i<3;i++)for(let j=0;j<3;j++)C[i*3+j]=A[i*3]*B[j]+A[i*3+1]*B[3+j]+A[i*3+2]*B[6+j];return C;}
+const mv=(A,v)=>[A[0]*v[0]+A[1]*v[1]+A[2]*v[2],A[3]*v[0]+A[4]*v[1]+A[5]*v[2],A[6]*v[0]+A[7]*v[1]+A[8]*v[2]];
+function rx(d){const c=Math.cos(d*rad),s=Math.sin(d*rad);return [1,0,0,0,c,-s,0,s,c];}
+function ry(d){const c=Math.cos(d*rad),s=Math.sin(d*rad);return [c,0,s,0,1,0,-s,0,c];}
+function rz(d){const c=Math.cos(d*rad),s=Math.sin(d*rad);return [c,-s,0,s,c,0,0,0,1];}
+const T=t=>({R:I3,t:t});
+const Rf=R=>({R:R,t:[0,0,0]});
+function comp(){let F=arguments[0];for(let i=1;i<arguments.length;i++){const G=arguments[i];F={R:mm(F.R,G.R),t:add(mv(F.R,G.t),F.t)};}return F;}
+const ap=(F,p)=>add(mv(F.R,p),F.t);
+const apn=(F,n)=>mv(F.R,n);
+
+/* ---------- colour ---------- */
+const h2r=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const r2h=c=>'#'+c.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
+const FOG='#c5cfbd';
+const PAL=[
+ {id:'shadow',hex:'#0e1112',name:'Feather shadow',use:'undersides, belly, between feathers'},
+ {id:'body',hex:'#1c2325',name:'Body base',use:'all feathered areas; cool near-black'},
+ {id:'sky',hex:'#3b4749',name:'Sky-lit facet',use:'crown, back, tops of wings under milky light'},
+ {id:'teal',hex:'#2c5a5b',name:'Sheen, blue-green',use:'wing coverts, nape, mantle; sparingly'},
+ {id:'blue',hex:'#2f4763',name:'Sheen, blue',use:'only where the teal turns away from light'},
+ {id:'brown',hex:'#2b231c',name:'Worn brown',use:'primaries, tail, lower belly'},
+ {id:'brownL',hex:'#4a4138',name:'Brown, lit',use:'flight feathers facing the sky'},
+ {id:'bill',hex:'#1a1c1e',name:'Bill',use:'whole bill; matte horn, no shine'},
+ {id:'billL',hex:'#474c4e',name:'Bill ridge',use:'top ridge of the bill only'},
+ {id:'leg',hex:'#24201d',name:'Legs and feet',use:'tarsus and toes; warm near-black'},
+ {id:'eye',hex:'#2a1c12',name:'Eye',use:'one dark brown facet or texel, no white'}
+];
+const C={};PAL.forEach(p=>C[p.id]=h2r(p.hex));
+const MATS={
+ feather:{ramp:[C.shadow,C.body,C.sky],sheen:.55,jit:.16},
+ covert:{ramp:[C.shadow,C.body,lerp3(C.sky,C.teal,.55)],sheen:1,jit:.12},
+ primary:{ramp:[C.shadow,lerp3(C.body,C.brown,.6),lerp3(C.brown,C.brownL,.6)],sheen:.25,jit:.10},
+ tail:{ramp:[C.shadow,lerp3(C.body,C.brown,.6),lerp3(C.brown,C.brownL,.6)],sheen:.2,jit:.08},
+ bill:{ramp:[C.shadow,C.bill,C.billL],sheen:0,jit:0},
+ leg:{ramp:[C.shadow,C.leg,lerp3(C.leg,C.billL,.6)],sheen:0,jit:0},
+ eye:{ramp:[C.eye,C.eye,C.eye],sheen:0,jit:0},
+ bark:{ramp:[h2r('#14170f'),h2r('#1f2319'),h2r('#3a4030')],sheen:0,jit:.1}
+};
+function ramp(r,t){t=Math.max(0,Math.min(1,t));return t<.5?lerp3(r[0],r[1],t*2):lerp3(r[1],r[2],(t-.5)*2);}
+
+/* ---------- tiny painted texture: two 32x32 tiles (body, wing) ---------- */
+const TEX=(function(){
+ const rnd=mulberry32(4107);const N=32;
+ const mk=()=>({k:new Float32Array(N*N),s:new Float32Array(N*N)});
+ const body=mk(),wing=mk();
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+  const i=y*N+x;const n=(rnd()-.5)*.14;
+  // body: rows of broad feather scallops, 8 wide, 6 tall, alternate rows offset
+  let row=Math.floor(y/6),cy=y%6,cx=((x+(row%2)*4)%8)-3.5;
+  let edge=(cy===5)||(Math.abs(cx)>3&&cy>1);
+  body.k[i]=(edge?.74:.9+.05*cy)+n;
+  body.s[i]=(!edge&&cy>=2&&Math.abs(cx)<2.6)?.55:.08;
+  // wing: top 10 rows coverts (scallops), below: long flight feathers as lanes
+  if(y<10){row=Math.floor(y/5);cy=y%5;cx=((x+(row%2)*2)%4)-1.5;edge=(cy===4);
+   wing.k[i]=(edge?.6:.9+.08*cy)+n;wing.s[i]=(!edge&&cy>=1)?.7:.1;}
+  else{const lane=x%4;wing.k[i]=(lane===0?.6:.92+.07*lane)+n;wing.s[i]=(lane===3&&y<22)?.3:.05;}
+ }
+ return {N:N,body:body,wing:wing};
+})();
+
+/* ---------- mesh ---------- */
+function newMesh(){return {tris:[],part:'',rnd:mulberry32(977),lm:{}};}
+function tri(m,a,b,c,mat,o){
+ const fn=cross(sub(b,a),sub(c,a));const l=Math.hypot(fn[0],fn[1],fn[2]);
+ const j=m.rnd()*2-1;
+ if(l<1e-7)return;
+ o=o||{};
+ m.tris.push({p:[a,b,c],fn:[fn[0]/l,fn[1]/l,fn[2]/l],n:o.n||null,uv:o.uv||null,tile:o.tile||null,mat:mat,part:m.part,j:j});
+}
+function ringPts(F,st,n,zc,ph){
+ zc=zc||0;ph=ph||0;const pts=[],nr=[],hk=ph?1/Math.cos(Math.PI/n):1;
+ for(let i=0;i<n;i++){const a=Math.PI/2-(i+ph)*2*Math.PI/n;const c=Math.cos(a),s=Math.sin(a);const h=(s>=0?st[2]:st[3])*hk;
+  pts.push(ap(F,[st[0],st[1]+h*s,zc+st[4]*c]));nr.push(apn(F,nrm([0,s/h,c/st[4]])));}
+ return {pts:pts,nr:nr,u:st[0]/16};
+}
+function bridge(m,A,B,mat,tile){
+ const n=A.pts.length;
+ for(let i=0;i<n;i++){const j=(i+1)%n;const v0=i/n,v1=(i+1)/n;
+  tri(m,A.pts[i],A.pts[j],B.pts[j],mat,{n:[A.nr[i],A.nr[j],B.nr[j]],uv:[[A.u,v0],[A.u,v1],[B.u,v1]],tile:tile});
+  tri(m,A.pts[i],B.pts[j],B.pts[i],mat,{n:[A.nr[i],B.nr[j],B.nr[i]],uv:[[A.u,v0],[B.u,v1],[B.u,v0]],tile:tile});}
+}
+function cap(m,A,mat){for(let i=1;i<A.pts.length-1;i++)tri(m,A.pts[0],A.pts[i],A.pts[i+1],mat);}
+function tubeRing(p,e1,e2,r,n){const pts=[],nr=[];for(let i=0;i<n;i++){const a=i*2*Math.PI/n;const d=add(mul(e1,Math.cos(a)),mul(e2,Math.sin(a)));pts.push(add(p,mul(d,r)));nr.push(d);}return {pts:pts,nr:nr,u:0};}
+function tube(m,p0,p1,r0,r1,n,mat,point){
+ const ax=nrm(sub(p1,p0));const up=Math.abs(ax[1])<.9?[0,1,0]:[1,0,0];
+ const e1=nrm(cross(ax,up)),e2=cross(ax,e1);
+ const A=tubeRing(p0,e1,e2,r0,n);
+ if(point){for(let i=0;i<n;i++)tri(m,A.pts[i],A.pts[(i+1)%n],p1,mat,{n:[A.nr[i],A.nr[(i+1)%n],ax]});return;}
+ bridge(m,A,tubeRing(p1,e1,e2,r1,n),mat,null);
+}
+
+/* ---------- crow definition (x forward, y up, z = bird's right) ---------- */
+// station: [x, centre y, half-height above, half-height below, half-width, keep in low mesh]
+const TORSO=[[-10,1.0,1.3,1.2,1.8,1],[-6,.4,2.9,3.2,3.3,0],[-2,0,3.9,4.5,4.2,1],[3,.1,4.3,4.8,4.5,1],[7,.7,3.9,4.1,3.9,0],[10,1.4,3.3,3.3,3.2,1]];
+const HEAD=[[-2,0,2.9,2.9,2.7,1],[.8,.2,3.0,2.8,2.8,0],[3.2,.15,2.7,2.4,2.4,1],[5,-.2,1.7,1.45,1.3,1]];
+const BILL=[[7.6,-.4,1.15,.95,.85,0],[10.4,-.9,.32,.28,.22,1]];
+const FOLD=[[9.6,1.0,.3,.4,3.2,.2,0],[8,1.2,1.6,2.2,3.5,.8,1],[3,.9,3.0,3.6,4.3,.9,1],[-4,.6,3.0,3.1,3.9,.8,0],[-11,.7,1.9,1.7,2.6,.6,1],[-19,.9,.35,.35,1.1,.25,1]];
+const NECK=[10,1.4,0], TAILROOT=[-9,1.0,0], TAILLEN=17, HIP=[.5,-2.8,2.1], THIGH=4.0, TARSUS=5.8;
+const SHOULDER=[6.5,2.9,3.4];
+
+function buildWing(m,Fb,sd,w,hi){
+ const S=[SHOULDER[0],SHOULDER[1],sd*SHOULDER[2]];
+ const E=[-1,0,sd*7.5],Wr=[2.4,0,sd*17];
+ const F0=comp(Fb,T(S),Rf(rx(-(w.a||0)*sd)),Rf(ry(-(w.s0||0)*sd)),Rf(rz(w.aoa||0)));
+ const F1=comp(F0,T(E),Rf(rx(-(w.b||0)*sd)),Rf(ry(-(w.s1||0)*sd)),T(mul(E,-1)));
+ const F2=comp(F1,T(Wr),Rf(rx(-(w.c||0)*sd)),Rf(ry(-(w.s2||0)*sd)),T(mul(Wr,-1)));
+ const P=(F,q)=>({p:ap(F,[q[1],0,sd*q[0]]),uv:[q[0]/25,(4-q[1])/20]});
+ const T3=(a,b,c,mat)=>tri(m,a.p,b.p,c.p,mat,{uv:[a.uv,b.uv,c.uv],tile:'wing'});
+ const Q=(a,b,c,d,mat)=>{T3(a,b,c,mat);T3(a,c,d,mat);};
+ const L2=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+ // planform in (u = out along the wing, v = forward)
+ const rf=[0,2.6],rr=[0,-12.5],ef=[7.5,2.4],er=[7.5,-14.2],wf=[17,3.8],wr=[17,-15],pr=[31.5,-16.2],Hd=[24,1.2];
+ const fl=hi?{th:[1,-10,-21,-32,-43,-54],L:[20,24.5,26,25.5,23.5,21]}:{th:[0,-13,-26,-39,-52],L:[21,25.5,26,24.5,21.5]};
+ const nf=fl.th.length,step=fl.th[0]-fl.th[1];
+ const notch=[];
+ for(let k=0;k<=nf;k++){const ang=(fl.th[0]+step/2-k*step)*rad;const r=(.5+.12*k/nf)*fl.L[Math.min(k,nf-1)];notch.push([Hd[0]+r*Math.cos(ang),Hd[1]+r*Math.sin(ang)]);}
+ m.lm['wingTip'+sd]=ap(F2,[Hd[1]+fl.L[2]*Math.sin(fl.th[2]*rad),0,sd*(Hd[0]+fl.L[2]*Math.cos(fl.th[2]*rad))]);
+ if(hi){
+  const rm=L2(rf,rr,.38),em=L2(ef,er,.38),wm=L2(wf,wr,.38);
+  Q(P(F0,rf),P(F0,ef),P(F0,em),P(F0,rm),'covert');Q(P(F0,rm),P(F0,em),P(F0,er),P(F0,rr),'primary');
+  Q(P(F1,ef),P(F1,wf),P(F1,wm),P(F1,em),'covert');Q(P(F1,em),P(F1,wm),P(F1,wr),P(F1,er),'primary');
+  const bd=[wf].concat(notch,[pr,wr]);
+  for(let i=0;i<bd.length-1;i++)T3(P(F2,wm),P(F2,bd[i]),P(F2,bd[i+1]),i===0?'covert':'primary');
+ }else{
+  Q(P(F0,rf),P(F0,ef),P(F0,er),P(F0,rr),'covert');
+  Q(P(F1,ef),P(F1,wf),P(F1,wr),P(F1,er),'primary');
+  const bd=notch.concat([pr,wr]);
+  for(let i=0;i<bd.length-1;i++)T3(P(F2,wf),P(F2,bd[i]),P(F2,bd[i+1]),i===0?'covert':'primary');
+ }
+ for(let k=0;k<nf;k++){
+  const th=fl.th[k]*rad,d=[Math.cos(th),Math.sin(th)],pp=[-d[1],d[0]],L=fl.L[k],tw=1.25;
+  const tip=[Hd[0]+L*d[0],Hd[1]+L*d[1]];
+  const back=hi?1.3:0;
+  const tA=[tip[0]-d[0]*back+pp[0]*tw,tip[1]-d[1]*back+pp[1]*tw],tB=[tip[0]-d[0]*back-pp[0]*tw,tip[1]-d[1]*back-pp[1]*tw];
+  const n0=P(F2,notch[k]),n1=P(F2,notch[k+1]);
+  if(hi){T3(n0,P(F2,tA),P(F2,tip),'primary');T3(n0,P(F2,tip),P(F2,tB),'primary');T3(n0,P(F2,tB),n1,'primary');}
+  else{T3(n0,P(F2,tA),P(F2,tB),'primary');T3(n0,P(F2,tB),n1,'primary');}
+ }
+}
+function buildFolded(m,Fb,sd,hi){
+ const n=hi?6:4;const st=FOLD.filter(s=>hi||s[6]);
+ const rings=st.map(s=>{const r=ringPts(Fb,[s[0],s[1],s[2],s[3],s[5]],n,sd*s[4]);return r;});
+ if(!hi)cap(m,rings[0],'covert');
+ for(let i=0;i<rings.length-1;i++)bridge(m,rings[i],rings[i+1],st[i][0]>0?'covert':'primary','body');
+ m.lm['foldTip'+sd]=ap(Fb,[-19,.9,sd*1.1]);
+}
+function buildLeg(m,Fb,sd,lg,hi){
+ const hip=ap(Fb,[HIP[0],HIP[1],sd*HIP[2]]);
+ const ta=lg.ta*rad,tr=lg.tr*rad;
+ const ank=add(hip,[-THIGH*Math.sin(ta),-THIGH*Math.cos(ta),sd*.5]);
+ const foot=add(ank,[TARSUS*Math.sin(tr),-TARSUS*Math.cos(tr),sd*.2]);
+ const n=hi?4:3;
+ tube(m,hip,ank,2.0,.8,n,'feather');
+ tube(m,ank,foot,.58,.5,n,'leg');
+ const curl=(lg.curl||0)*rad,ts=lg.ts==null?1:lg.ts,R=rz(lg.fp||0);
+ const yaws=[-30,0,30],lens=[3.6,4.3,3.6];
+ for(let i=0;i<3;i++){const y=yaws[i]*ts*rad;const d=mv(R,[Math.cos(y)*Math.cos(curl),-Math.sin(curl),Math.sin(y)*Math.cos(curl)]);
+  tube(m,foot,add(foot,mul(d,lens[i])),.46,.15,3,'leg',!hi);}
+ const dh=mv(R,[-Math.cos(curl),-Math.sin(curl),0]);
+ tube(m,foot,add(foot,mul(dh,3.0)),.46,.15,3,'leg',!hi);
+ m.lm['hip'+sd]=hip;m.lm['ank'+sd]=ank;m.lm['foot'+sd]=foot;
+}
+function buildCrow(pose,hi){
+ const m=newMesh();const n=hi?8:6;
+ const Fb=comp(T([0,0,0]),Rf(rz(pose.pitch||0)));
+ // torso
+ m.part='body';
+ const ts=TORSO.filter(s=>hi||s[5]);
+ const tr=ts.map(s=>ringPts(Fb,s,n));
+ cap(m,tr[0],'feather');
+ for(let i=0;i<tr.length-1;i++)bridge(m,tr[i],tr[i+1],'feather','body');
+ // head on a neck vector held in world angles so the head stays level
+ const nb=ap(Fb,NECK);const na=(pose.neckAng||0)*rad;
+ const hp=add(nb,[pose.neckLen*Math.cos(na),pose.neckLen*Math.sin(na),0]);
+ const Fh=comp(T(hp),Rf(ry(pose.headYaw||0)),Rf(rz(pose.headPitch||0)));
+ const hs=HEAD.filter(s=>hi||s[5]);
+ // head rings are turned half a step so a flat facet, not a ridge, sits on the crown
+ const hr=hs.map((s,i)=>{const r=ringPts(Fh,s,n,0,i<hs.length-1?.5:0);r.u=(s[0]+14)/16;return r;});
+ bridge(m,tr[tr.length-1],hr[0],'feather','body');
+ m.part='head';
+ for(let i=0;i<hr.length-1;i++)bridge(m,hr[i],hr[i+1],'feather','body');
+ const bs=BILL.filter(s=>hi||s[5]);
+ let prev=hr[hr.length-1];
+ for(const s of bs){const r=ringPts(Fh,s,n);bridge(m,prev,r,'bill',null);prev=r;}
+ // eyes: one small dark facet each side
+ m.part='eyes';
+ for(const sd of [1,-1]){const ez=sd*(2.5*(hi?.955:.875)+.07),ex=2.7,ey=.75,r=.46;
+  const a=ap(Fh,[ex-r,ey,ez]),b=ap(Fh,[ex,ey+r,ez]),c=ap(Fh,[ex+r,ey,ez]),d=ap(Fh,[ex,ey-r,ez]);
+  tri(m,a,b,c,'eye');tri(m,a,c,d,'eye');}
+ // tail: flat lens-section fan
+ m.part='tail';
+ const Ft=comp(Fb,T(TAILROOT),Rf(rz(-(pose.tailUp||0))));
+ const sp=Math.tan((pose.tailSpread||8)*rad);
+ const tw=d=>1.6+d*sp;
+ const tst=hi?[[0,1],[.5,1],[.86,1],[1,.72]]:[[0,1],[.88,1],[1,.72]];
+ const tn=hi?8:4;
+ const tl=tst.map(q=>{const d=q[0]*TAILLEN;const r=ringPts(Ft,[-d,0,1.3-.65*q[0],.9-.45*q[0],tw(d)*q[1]],tn);r.u=d/16;return r;});
+ for(let i=0;i<tl.length-1;i++)bridge(m,tl[i],tl[i+1],'tail','wing');
+ cap(m,tl[tl.length-1],'tail');
+ // wings
+ if(pose.wing){m.part='wings';buildWing(m,Fb,1,pose.wing,hi);buildWing(m,Fb,-1,pose.wing,hi);}
+ else{m.part='folded wings';buildFolded(m,Fb,1,hi);buildFolded(m,Fb,-1,hi);}
+ // legs
+ m.part='legs';
+ const lg=pose.leg;
+ buildLeg(m,Fb,1,lg,hi);buildLeg(m,Fb,-1,pose.legL||lg,hi);
+ Object.assign(m.lm,{billTip:ap(Fh,[10.4,-.9,0]),billBase:ap(Fh,[5,1.5,0]),gape:ap(Fh,[5,-.2,0]),nape:ap(Fh,[-2,2.9,0]),crown:ap(Fh,[1,3.2,0]),
+  throat:ap(Fh,[-1,-2.6,0]),neckBack:lerp3(ap(Fh,[-2,2.9,0]),ap(Fb,[10,4.7,0]),.5),tailTip:ap(Ft,[-TAILLEN,0,0]),tailRoot:ap(Ft,[0,0,0]),
+  tailCornerR:ap(Ft,[-TAILLEN*.86,0,tw(TAILLEN*.86)]),tailCornerL:ap(Ft,[-TAILLEN*.86,0,-tw(TAILLEN*.86)]),back:ap(Fb,[0,4.2,0]),breast:ap(Fb,[8,-3,0])});
+ // put the feet on the ground, or add a perch
+ let sh=[0,0,0];
+ if(pose.perch){
+  m.part='perch';const f=lerp3(m.lm.foot1,m.lm['foot-1'],.5);
+  tube(m,[f[0]-.3,f[1]-1.9,-15],[f[0]-.3,f[1]-1.9,15],1.8,1.6,6,'bark');
+  cap(m,tubeRing([f[0]-.3,f[1]-1.9,15],[1,0,0],[0,1,0],1.6,6),'bark');
+ }else if(!pose.air){
+  let mn=1e9;for(const t of m.tris)if(t.part==='legs'&&t.mat==='leg')for(const p of t.p)mn=Math.min(mn,p[1]);
+  sh=[0,-mn+(pose.lift||0),0];
+ }
+ if(sh[1]){for(const t of m.tris)t.p=t.p.map(p=>add(p,sh));for(const k in m.lm)m.lm[k]=add(m.lm[k],sh);}
+ return m;
+}
+
+/* ---------- poses ---------- */
+const TUCK={ta:80,tr:-95,fp:180,curl:25,ts:.3};
+const FL={pitch:6,neckAng:6,neckLen:4,headPitch:-2,tailUp:0,tailSpread:22,leg:TUCK,air:true};
+const POSES={
+ stand:{pitch:20,neckAng:58,neckLen:4,headPitch:0,tailUp:5,tailSpread:8,leg:{ta:30,tr:12}},
+ flat:Object.assign({},FL,{pitch:0,neckAng:0,headPitch:0,tailSpread:24,wing:{a:0}}),
+ perch:{pitch:33,neckAng:66,neckLen:1.8,headPitch:-8,tailUp:-8,tailSpread:6,leg:{ta:50,tr:22,curl:42,ts:.9},perch:true},
+ alert:{pitch:27,neckAng:80,neckLen:5.4,headPitch:5,headYaw:-62,tailUp:4,tailSpread:6,leg:{ta:26,tr:8,curl:42,ts:.9},perch:true},
+ hop:{pitch:14,neckAng:42,neckLen:4,headPitch:-4,tailUp:14,tailSpread:8,leg:{ta:55,tr:-28,fp:-35,curl:15,ts:.8},lift:4.5},
+ peck:{pitch:-22,neckAng:-42,neckLen:4.6,headPitch:-48,tailUp:6,tailSpread:7,leg:{ta:5,tr:20},billDown:true},
+ crouch:{pitch:8,neckAng:22,neckLen:4.2,headPitch:2,tailUp:12,tailSpread:14,wing:{a:42,b:10,c:8,s0:35,s1:-72,s2:95},leg:{ta:62,tr:42}},
+ up:Object.assign({},FL,{wing:{a:58,b:8,c:14,s0:6,s1:-8,s2:14}}),
+ level:Object.assign({},FL,{wing:{a:6,b:0,c:4}}),
+ down:Object.assign({},FL,{wing:{a:-38,b:-10,c:-16,s0:-6}}),
+ glide:Object.assign({},FL,{pitch:3,tailSpread:26,wing:{a:9,b:-5,c:7,s0:4,s2:6}}),
+ land:{pitch:42,neckAng:10,neckLen:4.2,headPitch:-8,tailUp:-10,tailSpread:32,wing:{a:38,b:6,c:10,aoa:8,s0:-8},leg:{ta:-58,tr:28,fp:-25,curl:5,ts:1.25},air:true}
+};
+function build(name,hi){
+ let p=POSES[name];
+ if(p.billDown){let best=null,bd=1e9;for(let a=-20;a>=-88;a-=2){const q=Object.assign({},p,{headPitch:a});const y=buildCrow(q,false).lm.billTip[1];if(Math.abs(y-.2)<bd){bd=Math.abs(y-.2);best=q;}}p=best;}
+ return buildCrow(p,hi);
+}
+
+/* ---------- camera and rasteriser (orthographic, z-buffer) ---------- */
+function view(yaw,elev){const y=yaw*rad,e=elev*rad;const x=[Math.cos(y),0,-Math.sin(y)],z=[Math.sin(y)*Math.cos(e),Math.sin(e),Math.cos(y)*Math.cos(e)];return {x:x,z:z,y:cross(z,x)};}
+function render(tris,V,o){
+ const W=o.W,H=o.H,s=o.s;
+ const buf=o.buf||{c:new Uint8ClampedArray(W*H*3),z:new Float32Array(W*H).fill(-1e9)};
+ const L=nrm(add(add(mul(V.x,-.4),mul(V.y,.8)),mul(V.z,.45)));
+ const Hh=nrm(add(L,V.z));
+ const mode=o.mode,N=TEX.N;
+ for(const t of tris){
+  const P=t.p;
+  const x0=o.ox+dot(P[0],V.x)*s,y0=o.oy-dot(P[0],V.y)*s,z0=dot(P[0],V.z);
+  const x1=o.ox+dot(P[1],V.x)*s,y1=o.oy-dot(P[1],V.y)*s,z1=dot(P[1],V.z);
+  const x2=o.ox+dot(P[2],V.x)*s,y2=o.oy-dot(P[2],V.y)*s,z2=dot(P[2],V.z);
+  const area=(x1-x0)*(y2-y0)-(x2-x0)*(y1-y0);if(Math.abs(area)<1e-9)continue;
+  let fn=t.fn;if(dot(fn,V.z)<0)fn=mul(fn,-1);
+  const M=MATS[t.mat];let col;
+  if(mode==='sil')col=o.sil;
+  else if(mode==='flat'){const lam=dot(fn,L)*.5+.5;col=ramp(M.ramp,Math.pow(lam,1.4));if(M.jit)col=lerp3(col,t.j>0?C.teal:C.brown,Math.abs(t.j)*M.jit);}
+  const xa=Math.max(0,Math.floor(Math.min(x0,x1,x2))),xb=Math.min(W-1,Math.ceil(Math.max(x0,x1,x2)));
+  const ya=Math.max(0,Math.floor(Math.min(y0,y1,y2))),yb=Math.min(H-1,Math.ceil(Math.max(y0,y1,y2)));
+  for(let y=ya;y<=yb;y++){const py=y+.5;for(let x=xa;x<=xb;x++){const px=x+.5;
+   const w0=((x1-px)*(y2-py)-(x2-px)*(y1-py))/area;if(w0<-1e-6)continue;
+   const w1=((x2-px)*(y0-py)-(x0-px)*(y2-py))/area;if(w1<-1e-6)continue;
+   const w2=1-w0-w1;if(w2<-1e-6)continue;
+   const z=w0*z0+w1*z1+w2*z2;const i=y*W+x;if(z<=buf.z[i])continue;buf.z[i]=z;
+   if(mode==='smooth'){
+    let nn=fn;
+    if(t.n){nn=nrm([w0*t.n[0][0]+w1*t.n[1][0]+w2*t.n[2][0],w0*t.n[0][1]+w1*t.n[1][1]+w2*t.n[2][1],w0*t.n[0][2]+w1*t.n[1][2]+w2*t.n[2][2]]);}
+    const lam=dot(nn,L)*.5+.5;col=ramp(M.ramp,Math.pow(lam,1.4));
+    let k=1,sh=0;
+    if(t.uv&&t.tile){const u=w0*t.uv[0][0]+w1*t.uv[1][0]+w2*t.uv[2][0],v=w0*t.uv[0][1]+w1*t.uv[1][1]+w2*t.uv[2][1];
+     const tx=((Math.floor(u*N)%N)+N)%N,ty=((Math.floor(v*N)%N)+N)%N;const tile=TEX[t.tile];k=tile.k[ty*N+tx];sh=tile.s[ty*N+tx];}
+    const sp=Math.pow(Math.max(0,dot(nn,Hh)),5);
+    col=mul(col,k*1.05);
+    const amt=Math.min(.75,(sh*.45+sp*.6)*M.sheen);
+    if(amt>0)col=lerp3(col,lerp3(C.blue,C.teal,Math.min(1,sp*1.4+.25)),amt);
+    if(t.mat==='bill')col=lerp3(col,C.billL,sp*.5);
+   }
+   buf.c[i*3]=col[0];buf.c[i*3+1]=col[1];buf.c[i*3+2]=col[2];
+  }}
+ }
+ return buf;
+}
+function bbox(tris,V,skip){let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const t of tris){if(skip&&t.mat===skip)continue;for(const p of t.p){const x=dot(p,V.x),y=dot(p,V.y);if(x<a)a=x;if(x>b)b=x;if(y<c)c=y;if(y>d)d=y;}}return [a,b,c,d];}
+// smooth figure: 2x backing store, 2x supersample, box filter with coverage alpha
+function draw(f,tris,V,o){
+ const dpr=2,ss=2,k=dpr*ss,w=f.w,h=f.h,bb=bbox(tris,V);
+ const ox=o.ox!=null?o.ox:w/2-(bb[0]+bb[1])/2*o.scale+(o.dx||0);
+ const oy=o.groundY!=null?o.groundY:(o.bottom!=null?o.bottom+bb[2]*o.scale:h/2+(bb[2]+bb[3])/2*o.scale+(o.dy||0));
+ const W=w*k,H=h*k;
+ const buf=render(tris,V,{W:W,H:H,s:o.scale*k,ox:ox*k,oy:oy*k,mode:o.mode,sil:o.sil});
+ const cw=w*dpr,ch=h*dpr;f.cv.width=cw;f.cv.height=ch;
+ const ctx=f.cv.getContext('2d'),img=ctx.createImageData(cw,ch),D=img.data;
+ for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){let r=0,g=0,b=0,n=0;
+  for(let j=0;j<ss;j++)for(let i=0;i<ss;i++){const q=(y*ss+j)*W+x*ss+i;if(buf.z[q]>-1e8){r+=buf.c[q*3];g+=buf.c[q*3+1];b+=buf.c[q*3+2];n++;}}
+  if(n){const q=(y*cw+x)*4;D[q]=r/n;D[q+1]=g/n;D[q+2]=b/n;D[q+3]=255*n/(ss*ss);}}
+ ctx.putImageData(img,0,0);
+ return {P:p=>[ox+dot(p,V.x)*o.scale,oy-dot(p,V.y)*o.scale],bb:bb,ox:ox,oy:oy,s:o.scale};
+}
+// hard-pixel figure: one sample per pixel at low resolution, shown magnified with nearest neighbour
+function drawPix(cv,W,H,mult,items,bg,pre){
+ cv.width=W;cv.height=H;cv.style.width=(W*mult)+'px';cv.style.height=(H*mult)+'px';cv.className='pix';
+ const ctx=cv.getContext('2d'),img=ctx.createImageData(W,H),D=img.data,B=h2r(bg),Fg=h2r(FOG);
+ for(let i=0;i<W*H;i++){D[i*4]=B[0];D[i*4+1]=B[1];D[i*4+2]=B[2];D[i*4+3]=255;}
+ if(pre)pre(D,W,H);
+ for(const it of items){
+  const buf=render(it.tris,it.V,{W:W,H:H,s:it.scale,ox:it.ox,oy:it.oy,mode:it.mode,sil:it.sil});
+  const f=it.fog||0;
+  for(let i=0;i<W*H;i++)if(buf.z[i]>-1e8){D[i*4]=buf.c[i*3]+(Fg[0]-buf.c[i*3])*f;D[i*4+1]=buf.c[i*3+1]+(Fg[1]-buf.c[i*3+1])*f;D[i*4+2]=buf.c[i*3+2]+(Fg[2]-buf.c[i*3+2])*f;}
+ }
+ ctx.putImageData(img,0,0);
+}
+
+/* ---------- DOM helpers ---------- */
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent,text){const e=document.createElement(tag);for(const k in attrs||{})e.setAttribute(k,attrs[k]);if(text!=null)e.innerHTML=text;if(parent)parent.appendChild(e);return e;}
+function sv(svg,tag,attrs,text){const e=document.createElementNS(NS,tag);for(const k in attrs||{})e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;svg.appendChild(e);return e;}
+function fig(parent,w,h,caption,grid){
+ const fg=el('figure',{},parent);const box=el('div',{class:'fig'+(grid?' grid':''),style:'width:'+w+'px;height:'+h+'px'},fg);
+ const mk=()=>{const s=document.createElementNS(NS,'svg');s.setAttribute('width',w);s.setAttribute('height',h);s.setAttribute('viewBox','0 0 '+w+' '+h);box.appendChild(s);return s;};
+ const under=mk();const cv=el('canvas',{style:'width:'+w+'px;height:'+h+'px'},box);const over=mk();
+ if(caption)el('figcaption',{},fg,caption);
+ return {w:w,h:h,cv:cv,under:under,over:over,box:box,fg:fg};
+}
+const line=(svg,a,b,cls)=>sv(svg,'line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],class:cls});
+function dim(svg,a,b,off,label,o){
+ o=o||{};const a2=[a[0]+off[0],a[1]+off[1]],b2=[b[0]+off[0],b[1]+off[1]];
+ line(svg,a,a2,'ext');line(svg,b,b2,'ext');line(svg,a2,b2,'dim');
+ const d=nrm([b2[0]-a2[0],b2[1]-a2[1],0]),p=[-d[1]*4,d[0]*4];
+ line(svg,[a2[0]-p[0],a2[1]-p[1]],[a2[0]+p[0],a2[1]+p[1]],'dim');line(svg,[b2[0]-p[0],b2[1]-p[1]],[b2[0]+p[0],b2[1]+p[1]],'dim');
+ const t=o.t||[0,-6];
+ sv(svg,'text',{x:(a2[0]+b2[0])/2+t[0],y:(a2[1]+b2[1])/2+t[1],'text-anchor':o.anchor||'middle',class:'d'},label);
+}
+function lead(svg,from,to,label,anchor){
+ line(svg,from,to,'lead');sv(svg,'circle',{cx:from[0],cy:from[1],r:1.8,fill:'#2a2926'});
+ const lines=label.split('|');const ax=anchor||'start';
+ lines.forEach((s,i)=>sv(svg,'text',{x:to[0]+(ax==='start'?4:ax==='end'?-4:0),y:to[1]+4+i*13-(lines.length-1)*6.5,'text-anchor':ax},s));
+}
+const f1=v=>(Math.round(v*10)/10).toFixed(1);
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+
+/* ---------- measurements, straight from the model ---------- */
+const mFlatHi=build('flat',true),mFlatLo=build('flat',false),mStandHi=build('stand',true),mStandLo=build('stand',false);
+const MS=(function(){
+ const lm=mFlatHi.lm;let zmax=0;for(const t of mFlatHi.tris)for(const p of t.p)zmax=Math.max(zmax,Math.abs(p[2]));
+ const L=lm.billTip[0]-lm.tailTip[0];
+ let top=0;for(const t of mStandHi.tris)for(const p of t.p)top=Math.max(top,p[1]);
+ return {L:L,bill:BILL[1][0]-HEAD[3][0],head:HEAD[3][0]-HEAD[0][0],tail:TAILLEN,span:zmax*2,tarsus:TARSUS,thigh:THIGH,stand:top,
+  gap:dist(mStandHi.lm.foldTip1,[mStandHi.lm.tailTip[0],mStandHi.lm.tailTip[1],mStandHi.lm.foldTip1[2]])};
+})();
+function counts(m){const c={};let n=0;for(const t of m.tris){c[t.part]=(c[t.part]||0)+1;n++;}c.total=n;return c;}
+const CN={lo:counts(mFlatLo),hi:counts(mFlatHi),loF:counts(mStandLo),hiF:counts(mStandHi)};
+const about=n=>Math.round(n/10)*10;
+
+/* ---------- 1. turnaround ---------- */
+(function(){
+ const S=8,A=document.getElementById('turnA'),B=document.getElementById('turnB');
+ // side
+ let f=fig(A,560,400,'<b>Side</b> &middot; standing, wings folded',true);
+ line(f.under,[0,360],[560,360],'gnd');
+ let r=draw(f,mStandHi.tris,view(0,0),{scale:S,mode:'flat',groundY:360,dx:-6}),lm=mStandHi.lm,P=r.P;
+ const cy=P(lm.crown)[1];
+ dim(f.over,[P(lm.nape)[0],cy],[P(lm.billBase)[0],cy],[0,-34],'head '+f1(MS.head));
+ dim(f.over,[P(lm.billBase)[0],cy],[P(lm.billTip)[0],cy],[0,-34],'bill '+f1(MS.bill));
+ dim(f.over,P(lm.ank1),P(lm.foot1),[52,0],'tarsus '+f1(MS.tarsus),{t:[6,4],anchor:'start'});
+ dim(f.over,P(lm.foldTip1),P(lm.tailTip),[-10,-34],'wingtip stops '+f1(MS.gap)+' short',{t:[-6,-8]});
+ dim(f.over,[P(lm.tailTip)[0]-48,360],[P(lm.tailTip)[0]-48,360-MS.stand*S],[0,0],'stands '+f1(MS.stand),{t:[0,-MS.stand*S/2-8],anchor:'middle'});
+ lead(f.over,P(lm.crown),[P(lm.crown)[0]-70,cy-78],'flat-ish crown','end');
+ lead(f.over,P(lm.neckBack),[P(lm.neckBack)[0]-90,P(lm.neckBack)[1]-58],'thick neck, no step|between head and back','end');
+ lead(f.over,P(lm.gape),[P(lm.gape)[0]+34,P(lm.gape)[1]+52],'stout bill, deep at the base,|top edge straight until the tip','middle');
+ lead(f.over,lerp3(P(lm.hip1),P(lm.ank1),.55),[P(lm.foot1)[0]+62,P(lm.hip1)[1]+26],'feathered thigh','start');
+ // front
+ f=fig(A,360,400,'<b>Front</b>',true);line(f.under,[0,360],[360,360],'gnd');
+ r=draw(f,mStandHi.tris,view(90,0),{scale:S,mode:'flat',groundY:360});P=r.P;
+ let zb=0;for(const t of mStandHi.tris)for(const p of t.p)zb=Math.max(zb,Math.abs(p[2]));
+ const by=P(lm.crown)[1]-26;
+ dim(f.over,[P([0,0,zb])[0],by+40],[P([0,0,-zb])[0],by+40],[0,-40],'widest '+f1(zb*2));
+ dim(f.over,[P(lm.foot1)[0],360],[P(lm['foot-1'])[0],360],[0,22],'stance '+f1(Math.abs(lm.foot1[2])*2),{t:[0,14]});
+ lead(f.over,P(lm.billTip),[P(lm.billTip)[0]+76,P(lm.billTip)[1]-30],'bill narrow from|the front','start');
+ lead(f.over,P([lm.ank1[0],lm.ank1[1]-3,lm.ank1[2]]),[P(lm.ank1)[0]-64,P(lm.ank1)[1]-8],'strong legs,|set apart','end');
+ // back
+ f=fig(A,360,400,'<b>Back</b>',true);line(f.under,[0,360],[360,360],'gnd');
+ r=draw(f,mStandHi.tris,view(-90,0),{scale:S,mode:'flat',groundY:360});P=r.P;
+ const tc=P(lm.tailCornerR),tc2=P(lm.tailCornerL);
+ dim(f.over,tc,tc2,[0,382-tc[1]],'folded tail '+f1(Math.abs(lm.tailCornerR[2])*2)+' wide',{t:[0,14]});
+ lead(f.over,P(lm.foldTip1),[P(lm.foldTip1)[0]+70,P(lm.foldTip1)[1]-70],'folded wingtips lie|on the tail, not past it','start');
+ // top
+ f=fig(B,940,560,'<b>Top</b> &middot; flight shape, wings and tail spread',true);
+ const lf=mFlatHi.lm;
+ r=draw(f,mFlatHi.tris,view(-90,90),{scale:S,mode:'flat',dy:14});P=r.P;
+ const wl=P(lf['wingTip-1']),wr=P(lf.wingTip1),ty=P(lf.billTip)[1]-22;
+ const xl=r.ox-MS.span/2*S,xr=r.ox+MS.span/2*S;
+ dim(f.over,[xl,wl[1]],[xr,wr[1]],[0,ty-wl[1]],'wingspan '+f1(MS.span));
+ const bx=r.ox+150,my=(P(lf.billTip)[1]+P(lf.tailTip)[1])/2;
+ dim(f.over,[bx,P(lf.billTip)[1]],[bx,P(lf.tailTip)[1]],[0,0],'length '+f1(MS.L),{t:[8,P(lf.billTip)[1]+40-my],anchor:'start'});
+ line(f.over,P(lf.billTip),[bx,P(lf.billTip)[1]],'ext');line(f.over,P(lf.tailTip),[bx,P(lf.tailTip)[1]],'ext');
+ const tx=r.ox-200;
+ dim(f.over,[tx,P(lf.tailRoot)[1]],[tx,P(lf.tailTip)[1]],[0,0],'tail '+f1(MS.tail),{t:[-8,4],anchor:'end'});
+ line(f.over,P(lf.tailRoot),[tx,P(lf.tailRoot)[1]],'ext');line(f.over,P(lf.tailTip),[tx,P(lf.tailTip)[1]],'ext');
+ const fp=P([SHOULDER[0]-12.3,0,SHOULDER[2]+45.6]),le=P([SHOULDER[0]+3,0,-(SHOULDER[2]+12)]);
+ lead(f.over,fp,[fp[0]+20,fp[1]+96],'six separate "fingers":|the outer primaries, blunt-tipped','end');
+ lead(f.over,le,[le[0]-50,le[1]-66],'broad wing, straight|leading edge','middle');
+ lead(f.over,P(lf.tailCornerL),[P(lf.tailCornerL)[0]-60,P(lf.tailCornerL)[1]+34],'tail a rounded fan,|not a wedge','end');
+ // proportions list
+ const pr=el('div',{class:'props'},B);
+ const bw=v=>Math.round(v/MS.span*330);
+ pr.innerHTML='<h3 style="margin-top:0">Proportions (approximate)</h3>'+
+ '<table>'+
+ '<tr><td>Bill against the rest of the head</td><td>'+f1(MS.bill)+' : '+f1(MS.head)+'<br>about '+(MS.bill/MS.head).toFixed(2)+'&times;</td></tr>'+
+ '<tr><td>Tail against total length (bill tip to tail tip)</td><td>'+f1(MS.tail)+' : '+f1(MS.L)+'<br>about '+Math.round(MS.tail/MS.L*100)+'%</td></tr>'+
+ '<tr><td>Wingspan against total length</td><td>'+f1(MS.span)+' : '+f1(MS.L)+'<br>about '+(MS.span/MS.L).toFixed(1)+'&times;</td></tr>'+
+ '<tr><td>Leg: bare tarsus, plus feathered thigh showing above it</td><td>'+f1(MS.tarsus)+' + '+f1(MS.thigh)+'<br>tarsus about '+(MS.tarsus/MS.bill).toFixed(2)+'&times; bill</td></tr>'+
+ '<tr><td>Standing height against total length</td><td>'+f1(MS.stand)+' : '+f1(MS.L)+'<br>about '+(MS.stand/MS.L).toFixed(2)+'&times;</td></tr>'+
+ '</table>'+
+ '<h3>Same lengths as bars</h3>'+
+ '<div class="small">wingspan</div><span class="bar" style="width:'+bw(MS.span)+'px"></span>'+
+ '<div class="small">total length, tail in red</div><span class="bar" style="width:'+bw(MS.L-MS.tail)+'px"></span><span class="bar t" style="width:'+bw(MS.tail)+'px"></span>'+
+ '<div class="small">head, bill in red</div><span class="bar" style="width:'+bw(MS.head)+'px"></span><span class="bar t" style="width:'+bw(MS.bill)+'px"></span>'+
+ '<div class="small">tarsus</div><span class="bar" style="width:'+bw(MS.tarsus)+'px"></span>'+
+ '<h3>What makes it a crow</h3>'+
+ '<div class="small" style="color:#2a2926">Heavy straight bill about three quarters of the head. Flat crown running into the bill with no forehead bump. Neck as thick as the head. Deep chest, body held near horizontal. Tail squared-off and rounded at the corners. Broad wings with fingered tips. Long sturdy legs it walks on.</div>';
+})();
+
+/* ---------- 2. three takes ---------- */
+(function(){
+ const host=document.getElementById('takes');
+ const silCol=C.body;
+ const defs=[
+  {title:'Faceted, flat colour per face<br>about '+about(CN.lo.total)+' triangles',mode:'flat',hi:false,
+   cap:'Every triangle is one colour, blended between palette colours by which way it faces. No texture, no smoothing. Count is the flight mesh; standing with the folded-wing shells it is '+CN.loF.total+'.'},
+  {title:'Smoother form, tiny painted texture, blue-green sheen<br>about '+about(CN.hi.total)+' triangles',mode:'smooth',hi:true,
+   cap:'Rounder body with blended shading. Feather rows are painted, not modelled. The sheen is a soft teal highlight that moves with the light. Count is the flight mesh; standing with the folded-wing shells it is '+CN.hiF.total+'.'},
+  {title:'Pure silhouette, one unlit colour<br>reads through fog',mode:'sil',hi:false,
+   cap:'One flat colour, no lighting at all. Only the outline carries the bird, so bill, tail and wing fingers do all the work.'}
+ ];
+ const Vs=view(32,8),Vg=view(32,38);
+ for(const d of defs){
+  const box=el('div',{class:'take'},host);
+  const ms=d.hi?mStandHi:mStandLo,mg=build('glide',d.hi);
+  let f=fig(box,420,280,null,false);
+  draw(f,ms.tris,Vs,{scale:8,mode:d.mode,sil:silCol,dy:0});
+  f=fig(box,420,200,null,false);f.fg.style.marginTop='2px';
+  draw(f,mg.tris,Vg,{scale:3.3,mode:d.mode,sil:silCol});
+  el('h3',{},box,d.title);
+  el('div',{class:'cap'},box,d.cap);
+  // at frame resolution, 50% fog
+  const cv=el('canvas',{},box);
+  const W=140,H=56;
+  const bbS=bbox(ms.tris,Vs),sc=40/(bbS[3]-bbS[2]),s2=sc/2;
+  drawPix(cv,W,H,3,[
+   {tris:ms.tris,V:Vs,scale:s2,ox:112-(bbS[0]+bbS[1])/2*s2,oy:36+bbS[2]*s2,mode:d.mode,sil:silCol,fog:.75},
+   {tris:ms.tris,V:Vs,scale:sc,ox:46-(bbS[0]+bbS[1])/2*sc,oy:50+bbS[2]*sc,mode:d.mode,sil:silCol,fog:.5}
+  ],FOG);
+  el('div',{class:'cap'},box,'In the frame, shown &times;3: 40 pixels tall in 50% fog, and 20 pixels tall in 75% fog.');
+  if(d.mode==='smooth'){
+   const tc=el('canvas',{},box);const N=TEX.N;tc.width=N*2;tc.height=N;tc.className='pix';tc.style.width=(N*2*4)+'px';tc.style.height=(N*4)+'px';
+   const ctx=tc.getContext('2d'),img=ctx.createImageData(N*2,N);
+   for(let y=0;y<N;y++)for(let x=0;x<N*2;x++){const tl=x<N?TEX.body:TEX.wing,i=y*N+(x%N);
+    let col=mul(x<N?C.body:lerp3(C.body,C.brown,y<10?0:.8),tl.k[i]*1.5);col=lerp3(col,C.teal,tl.s[i]*.55);
+    const q=(y*N*2+x)*4;img.data[q]=col[0];img.data[q+1]=col[1];img.data[q+2]=col[2];img.data[q+3]=255;}
+   ctx.putImageData(img,0,0);
+   el('div',{class:'cap'},box,'The whole texture, 64 &times; 32 pixels, shown &times;4 and brightened: body feathers left, wing right.');
+  }else if(d.mode==='flat'){
+   el('div',{class:'cap',style:'color:#2a2926'},box,'Needs: vertex colours only.');
+  }else{
+   el('div',{class:'cap',style:'color:#2a2926'},box,'Needs: one colour (<code>'+r2h(silCol)+'</code> here). Drawn with the '+about(CN.lo.total)+'-triangle mesh; it could go lower.');
+  }
+ }
+})();
+
+/* ---------- 3. key poses ---------- */
+(function(){
+ const host=document.getElementById('poses');
+ const Vg=view(24,5),Vf=view(38,28);
+ const list=[
+  ['perch','Perched, hunched','head sunk into the shoulders, tail hanging',Vg,5.2],
+  ['alert','Perched, alert','stands tall, neck stretched, head turned to the visitor',Vg,5.2],
+  ['hop','Hop','both feet off the ground together, legs trailing',Vg,5.2],
+  ['peck','Peck','body tips forward from the hips, tail rises as a counterweight',Vg,5.2],
+  ['crouch','Crouch before take-off','legs folded, body low, wings lifted half open',Vg,4.0],
+  ['up','Flap: wings up','top of the stroke, hand folded back a little',Vf,3.1],
+  ['level','Flap: wings level','mid stroke, the widest silhouette',Vf,3.1],
+  ['down','Flap: wings down','bottom of the stroke, tips below the belly',Vf,3.1],
+  ['glide','Glide','wings a shallow V, fingers spread, feet tucked under the tail',Vf,3.1],
+  ['land','Landing','body upright, wings flared, tail fanned as a brake, legs reaching forward',Vf,3.0]
+ ];
+ for(const it of list){
+  const m=build(it[0],true);
+  const f=fig(host,252,230,'<b>'+it[1]+'</b><span>'+it[2]+'</span>',false);
+  const ground=(it[3]===Vg&&!POSES[it[0]].perch);
+  const o={scale:it[4],mode:'flat'};
+  if(ground){
+   // feet on a common ground line
+   let mn=1e9;const V=it[3];for(const t of m.tris)if(t.mat==='leg')for(const p of t.p)mn=Math.min(mn,dot(p,V.y));
+   const bb=bbox(m.tris,V);o.bottom=196-((POSES[it[0]].lift||0)*it[4]);o.dy=0;
+   const r=draw(f,m.tris,V,o);
+   line(f.under,[16,198],[236,198],'gnd');
+   const fx=r.P(lerp3(m.lm.foot1,m.lm['foot-1'],.5))[0];
+   sv(f.under,'ellipse',{cx:fx,cy:201,rx:POSES[it[0]].lift?34:48,ry:3.2,fill:'#2a2926',opacity:POSES[it[0]].lift?.16:.22});
+  }else draw(f,m.tris,it[3],o);
+ }
+})();
+
+/* ---------- 4. palette ---------- */
+(function(){
+ const host=document.getElementById('pal'),fg=h2r(FOG);
+ for(const p of PAL){
+  const fogged=r2h(lerp3(h2r(p.hex),fg,.5));
+  const s=el('div',{class:'sw'},host);
+  el('div',{class:'c',style:'background:'+p.hex},s);
+  el('div',{class:'f',style:'background:'+fogged},s);
+  el('div',{class:'t'},s,'<b>'+p.name+'</b><code>'+p.hex+'</code><br><span class="use">in fog </span><code>'+fogged+'</code><br><span class="use">'+p.use+'</span>');
+ }
+})();
+
+/* ---------- 5. how it reads small ---------- */
+(function(){
+ const host=document.getElementById('small');
+ const col=lerp3(C.body,h2r(FOG),.3);
+ const mp=build('perch',false),mg=build('glide',false);
+ const Vp=view(0,0),Vg=view(72,-48);
+ const bp=bbox(mp.tris,Vp,'bark'),bpa=bbox(mp.tris,Vp),bg=bbox(mg.tris,Vg);
+ const row=el('div',{class:'smallrow'},host);
+ for(const cfg of [[12,6],[24,4],[48,3]]){
+  const N=cfg[0],mult=cfg[1],sc=N/(bp[3]-bp[2]);
+  const pw=Math.ceil((bpa[1]-bpa[0])*sc)+4,gw=Math.ceil((bg[1]-bg[0])*sc)+4,H=Math.ceil(Math.max(N,(bg[3]-bg[2])*sc))+6,W=pw+gw+2;
+  const fg=el('figure',{},row);const b=el('div',{class:'fogbox'},fg);const cv=el('canvas',{},b);
+  drawPix(cv,W,H,mult,[
+   {tris:mp.tris.filter(t=>t.mat!=='bark'),V:Vp,scale:sc,ox:Math.round(pw/2-(bpa[0]+bpa[1])/2*sc),oy:Math.round((H-N)/2+bp[3]*sc),mode:'sil',sil:col},
+   {tris:mg.tris,V:Vg,scale:sc,ox:Math.round(pw+1+gw/2-(bg[0]+bg[1])/2*sc),oy:Math.round(H/2+(bg[2]+bg[3])/2*sc),mode:'sil',sil:col}
+  ],FOG);
+  el('figcaption',{},fg,'<b>'+N+' px tall</b> &middot; shown &times;'+mult+' &middot; glide '+Math.round((bg[1]-bg[0])*sc)+' px across');
+ }
+ // loose flock of seven, at frame resolution, shown x3
+ const rnd=mulberry32(20261206);
+ const W=290,H=120;
+ const fgc=h2r(FOG),trunk=h2r('#1f2319');
+ const trunks=[];for(let i=0;i<6;i++)trunks.push({x:Math.floor(rnd()*W),w:3+Math.floor(rnd()*9),f:.55+rnd()*.38});
+ const items=[];
+ for(let i=0;i<7;i++){
+  const depth=rnd();                       // 0 near, 1 far
+  const x=30+i*(W-60)/6+(rnd()-.5)*26,y=44+(rnd()-.5)*44+Math.sin(i*1.3)*14+depth*8;
+  const p=Object.assign({},POSES.glide,{wing:{a:2+rnd()*20,b:-5,c:4+rnd()*8,s0:4,s2:6},pitch:rnd()*8});
+  const m=buildCrow(p,false);
+  const V=view(55+rnd()*60,-38-rnd()*20);
+  const sc=.42-.24*depth;
+  const bb=bbox(m.tris,V);
+  items.push({d:depth,tris:m.tris,V:V,scale:sc,ox:Math.round(x)-(bb[0]+bb[1])/2*sc,oy:Math.round(y)+(bb[2]+bb[3])/2*sc,mode:'sil',sil:lerp3(C.body,fgc,.22+.55*depth)});
+ }
+ items.sort((a,b)=>b.d-a.d);
+ const fg=el('figure',{},host);const b=el('div',{class:'fogbox'},fg);const cv=el('canvas',{},b);
+ drawPix(cv,W,H,3,items,FOG,function(D,W,H){
+  for(const t of trunks.sort((a,b)=>b.f-a.f)){const c=lerp3(trunk,fgc,t.f);for(let y=0;y<H;y++)for(let x=t.x;x<Math.min(W,t.x+t.w);x++){const q=(y*W+x)*4;D[q]=c[0];D[q+1]=c[1];D[q+2]=c[2];}}
+ });
+ el('figcaption',{},fg,'<b>Loose flock of seven, gliding</b> &middot; a '+W+' &times; '+H+' pixel piece of the frame shown &times;3, nearer birds darker, far birds fading into the fog. Trunks are only there for scale.');
+})();
+
+/* ---------- 6. notes ---------- */
+(function(){
+ const host=document.getElementById('notes');
+ const parts=[['body','Body and neck'],['head','Head and bill'],['eyes','Eyes'],['tail','Tail'],['wings','Wings, spread (both)'],['legs','Legs and feet (both)']];
+ let rows='';for(const p of parts)rows+='<tr><td>'+p[1]+'</td><td class="r">'+(CN.lo[p[0]]||0)+'</td><td class="r">'+(CN.hi[p[0]]||0)+'</td></tr>';
+ rows+='<tr><td><b>Total, flight mesh</b></td><td class="r"><b>'+CN.lo.total+'</b></td><td class="r"><b>'+CN.hi.total+'</b></td></tr>';
+ rows+='<tr><td>Folded-wing shells (both), if swapped in when perched</td><td class="r">'+CN.loF['folded wings']+'</td><td class="r">'+CN.hiF['folded wings']+'</td></tr>';
+ host.innerHTML=
+ '<h3>Triangle budget</h3>'+
+ '<table><tr><th>Part</th><th class="r">faceted</th><th class="r">smoother</th></tr>'+rows+'</table>'+
+ '<p class="small">Counts are from the two meshes drawn on this sheet. In a 480-pixel frame a crow is seldom taller than 50 pixels, so spend triangles on the outline (bill, wing fingers, tail corners, legs) before the surface.</p>'+
+ '<h3>Bones</h3>'+
+ '<table class="b"><tr><th>Joint</th><th>Needed for</th></tr>'+
+ '<tr><td>Root (hips)</td><td>everything; body pitch for peck, crouch, landing</td></tr>'+
+ '<tr><td>Neck</td><td>hunched (short) against alert (long), peck</td></tr>'+
+ '<tr><td>Head</td><td>turning to the visitor, keeping the head level</td></tr>'+
+ '<tr><td>Tail</td><td>pitch for peck and landing; fan by scaling width, or two side bones</td></tr>'+
+ '<tr><td>Wing shoulder &times;2</td><td>the flap itself</td></tr>'+
+ '<tr><td>Wing elbow &times;2</td><td>up-stroke fold, crouch, folding away</td></tr>'+
+ '<tr><td>Wing wrist &times;2</td><td>tips trailing the stroke, glide V, folding away</td></tr>'+
+ '<tr><td>Thigh &times;2</td><td>crouch, hop, legs forward for landing, tuck in flight</td></tr>'+
+ '<tr><td>Tarsus (ankle) &times;2</td><td>same; this is the backward-bending joint you see</td></tr>'+
+ '<tr><td>Toes &times;2</td><td>one bone per foot: flat on ground, curled on a perch</td></tr></table>'+
+ '<p class="small">That is 16 bones. A leaner rig drops the elbows and toes for 12: the flap still reads, the fold does not.</p>'+
+ '<h3>Choices left open</h3>'+
+ '<ul><li>Which rendering take, or a mix by distance.</li>'+
+ '<li>Wing fingers: five (faceted mesh here) or six (smoother mesh here).</li>'+
+ '<li>Perched wing: fold the flight wing with its bones, or swap in a separate folded-wing shell on landing. This sheet draws the shell.</li>'+
+ '<li>Eye: a visible dark-brown facet, or left out so the head is one mass.</li>'+
+ '<li>How much sheen: none, a painted tint, or a moving highlight.</li>'+
+ '<li>Leg thickness: drawn a little heavier than life so the legs survive at 24 pixels.</li></ul>'+
+ '<h3>Avoid</h3>'+
+ '<ul><li>Cartoon eyes: no white, no pupil highlight, no eyelids.</li>'+
+ '<li>Gloss: no sharp specular dot; the sheen stays soft and dark.</li>'+
+ '<li>Pure <code>#000</code> anywhere. The darkest palette colour is <code>'+PAL[0].hex+'</code>.</li>'+
+ '<li>Yellow or orange bill and legs.</li>'+
+ '<li>A long, hooked or curved bill; a shaggy throat; a wedge or diamond tail. Those read as a raven.</li>'+
+ '<li>A small round head on a thin neck, or a puffed breast. Those read as a pigeon.</li>'+
+ '<li>Pointed, swept-back wings. The tips are blunt and open.</li></ul>';
+})();
+</script>
+</body>
+</html>

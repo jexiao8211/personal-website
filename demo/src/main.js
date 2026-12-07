@@ -1,0 +1,243 @@
+/*
+ * main.js — the starting point that wires every layer together.
+ *
+ * THE THREE THINGS EVERY three.js PAGE NEEDS
+ * - A "renderer": the part that talks to the graphics card (through WebGL,
+ *   the browser's 3D drawing system) and paints pixels into a <canvas>.
+ * - A "scene": the container that holds everything that exists in the 3D
+ *   world: meshes (drawable 3D objects, explained in ground.js), lights,
+ *   and fog (distance haze, explained in fog.js).
+ * - A "camera": the point of view the scene is drawn from.
+ *
+ * THE ANIMATION LOOP
+ * A 3D page is redrawn many times a second, like a flip-book. Each redraw
+ * is a "frame". The loop below runs once per frame: it asks how much time
+ * has passed, moves the camera a little, and draws the picture again.
+ *
+ * LINKS
+ * The standing stones are the site's menu. To know which stone the pointer
+ * is over, a "raycaster" fires an invisible line from the camera through
+ * the pointer's position and reports the nearest stone it hits. That stone
+ * glows, a caption names it, and a click follows its link.
+ *
+ * Each layer lives in its own file. After this one, read them in this order:
+ *   ground.js -> ferns.js -> trees.js -> textures.js ->
+ *   ruins.js -> light.js -> shafts.js -> fog.js -> camera.js -> post.js
+ */
+
+import { Raycaster, Scene, Timer, Vector2, WebGLRenderer } from 'three';
+import { createGround } from './ground.js';
+import { createFerns } from './ferns.js';
+import { createTrees } from './trees.js';
+import { createRuins } from './ruins.js';
+import { createShafts } from './shafts.js';
+import { addLights } from './light.js';
+import { addFog } from './fog.js';
+import { createCamera } from './camera.js';
+import { createPost } from './post.js';
+import { createCrow } from './crow.js';
+import { createFawn } from './fawn.js';
+import { createPages } from './pages.js';
+import { createDungeon } from './dungeon.js';
+
+const canvas = document.getElementById('view');
+const caption = document.getElementById('caption');
+
+// antialias smooths jagged edges; we want them rough, so it stays off.
+const renderer = new WebGLRenderer({ canvas, antialias: false });
+// Phones and laptops often pack 2 or 3 real pixels into one CSS pixel.
+// Capping at 1.5 keeps the work down on very dense screens.
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+// Count triangles and draw calls over the whole frame (both steps in
+// post.js), not just the last step. See forestInfo at the bottom.
+renderer.info.autoReset = false;
+
+const scene = new Scene();
+addFog(scene);
+addLights(scene);
+scene.add(createGround());
+scene.add(createFerns());
+const trees = createTrees();
+scene.add(trees.group);
+const ruins = createRuins();
+scene.add(ruins.group);
+const shafts = createShafts();
+scene.add(shafts.group);
+const crow = createCrow(ruins.links);
+scene.add(crow.group);
+// The fawn must walk round the link stones and the tree trunks.
+const fawn = createFawn([
+  ...ruins.links.map((stone) => [stone.position.x, stone.position.z, 1.5]),
+  ...trees.spots.map(([x, z, girth]) => [x, z, girth + 0.5]),
+]);
+scene.add(fawn.group);
+
+const rig = createCamera();
+const post = createPost(renderer);
+const dungeon = createDungeon(); // the rooms behind the gate: a second scene
+
+function resize() {
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+  renderer.setSize(width, height, false); // false: CSS already sizes the canvas
+  rig.resize(width, height);
+  dungeon.resize(width, height);
+  post.resize();
+}
+window.addEventListener('resize', resize);
+resize();
+
+// If the visitor asked for reduced motion, the grain and shafts are frozen too.
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+// LINKS: which stone is under the pointer?
+const raycaster = new Raycaster();
+const pointer = new Vector2(2, 2); // starts off screen
+let hovered = null;
+
+function setHovered(stone) {
+  if (stone === hovered) return;
+  if (hovered) {
+    hovered.userData.link.material.emissive.setHex(0x000000);
+    hovered.userData.link.label.emissive.setHex(0x000000);
+  }
+  hovered = stone;
+  if (hovered) {
+    // "emissive" is light a surface gives off by itself, on top of what
+    // the lamps give it.
+    hovered.userData.link.material.emissive.setHex(0x1c2218);
+    hovered.userData.link.label.emissive.setHex(0x9aa088); // the cut signs catch the light
+    caption.textContent = hovered.userData.link.word;
+    crow.flyTo(hovered, reducedMotion.matches); // the crow follows your pointer from stone to stone
+  }
+  caption.classList.toggle('on', Boolean(hovered));
+  canvas.style.cursor = hovered ? 'pointer' : 'default';
+}
+
+function stoneAt(event) {
+  // The raycaster wants -1..1 with +y up; the browser gives pixels, +y down.
+  pointer.set((event.clientX / window.innerWidth) * 2 - 1, -(event.clientY / window.innerHeight) * 2 + 1);
+  raycaster.setFromCamera(pointer, rig.camera);
+  const hit = raycaster.intersectObjects(ruins.links, false)[0];
+  return hit ? hit.object : null;
+}
+window.addEventListener('pointermove', (event) => setHovered(inside ? null : stoneAt(event)));
+// A tap on a phone has no hover before it, so look again at the moment of
+// the click instead of trusting the last hover.
+canvas.addEventListener('click', (event) => {
+  if (inside) return;
+  const stone = stoneAt(event);
+  setHovered(stone);
+  if (stone) window.location.hash = stone.userData.link.href;
+});
+
+
+// THE GATE: choosing a stone lights the signs on the ruin's doorway, sinks
+// its door into the floor, and then opens the section pages (pages.js), laid over the dungeon (dungeon.js).
+// The address bar is the one place that says where you are: a click only
+// changes the part after the #, and everything else follows from that. So
+// the browser's Back button, Escape and a link straight to "#about" all work.
+const pages = createPages(() => {
+  window.location.hash = '';
+});
+const ENTER_SECONDS = 2.8; // from the click to standing in the doorway
+const LEAVE_SECONDS = 1.2;
+let inside = null; // the section chosen: 'work', 'writing', 'about', 'contact', or null in the forest
+let travel = 0; // 0 = in the forest, 1 = through the door
+// Leaving the dungeon, the forest is picked up this far into the journey:
+// the gate's signs alight, the camera back at its usual place.
+const AT_REST = 0.3;
+
+function route(instantly) {
+  const key = window.location.hash.slice(1).toLowerCase();
+  inside = pages.has(key) ? key : null;
+  if (inside) setHovered(null);
+  const jump = instantly || reducedMotion.matches;
+  if (jump) travel = inside ? 1 : 0;
+  // Already below: walk to the new page's room. Still outside: be standing in it on arrival.
+  if (inside) dungeon.goTo(inside, jump || travel < 1);
+  if (inside && travel === 1) pages.show(inside, jump);
+  if (!inside) {
+    if (travel === 1) {
+      travel = AT_REST; // come out standing before the gate, its signs still alight
+      pages.blink(); // a sheet of light hides the step from dungeon to forest
+    }
+    pages.hide(jump);
+  }
+}
+window.addEventListener('hashchange', () => route(false));
+route(true);
+
+// How far along a stretch of the journey we are, eased at both ends.
+function stretch(from, to) {
+  const shown = inside && travel === 1 ? AT_REST : travel;
+  const t = Math.min(Math.max((shown - from) / (to - from), 0), 1);
+  return t * t * (3 - 2 * t);
+}
+
+// Timer measures the time between frames. connect() makes it pause while
+// the browser tab is hidden, so nothing jumps when you return.
+const timer = new Timer();
+timer.connect(document);
+
+renderer.setAnimationLoop((timestamp) => {
+  timer.update(timestamp);
+  const delta = Math.min(timer.getDelta(), 0.1); // never step more than 0.1 s
+  renderer.info.reset();
+  const elapsed = reducedMotion.matches ? 0 : timer.getElapsed();
+  // Walk the journey towards the gate, or back out of it.
+  if (inside && travel < 1) {
+    travel = Math.min(1, travel + delta / ENTER_SECONDS);
+    pages.light(travel === 1 ? 1 : stretch(0.72, 0.97)); // the door's light fills the screen
+    if (travel === 1) pages.show(inside);
+  } else if (!inside && travel > 0) {
+    travel = Math.max(0, travel - delta / LEAVE_SECONDS);
+    if (!pages.isOpen()) pages.light(stretch(0.72, 0.97)); // turned back before the door
+  }
+  ruins.gate.set(stretch(0, 0.3), stretch(0.2, 0.7)); // signs light first, then the door sinks
+  rig.setPush(stretch(0.3, 1));
+
+  rig.update(delta);
+  shafts.update(elapsed);
+  crow.update(elapsed, delta);
+  if (!reducedMotion.matches) fawn.update(delta);
+
+  if (inside && travel === 1) {
+    // Below ground: draw the dungeon instead of the forest.
+    dungeon.update(reducedMotion.matches ? 0 : delta, elapsed);
+    post.render(dungeon.scene, dungeon.camera, elapsed);
+    return;
+  }
+  post.render(scene, rig.camera, elapsed);
+});
+
+// F switches the soft 448-line picture on and off.
+const hint = document.getElementById('hint');
+function showSoft() {
+  hint.textContent = `tech demo · F: 480-line picture ${post.isSoft() ? 'on' : 'off'}`;
+}
+window.addEventListener('keydown', (event) => {
+  if (event.key.toLowerCase() !== 'f') return;
+  post.setSoft(!post.isSoft());
+  showSoft();
+});
+showSoft();
+
+// For checking the cost in the browser console: window.forestInfo() gives
+// the triangles and draw calls of the last frame.
+window.forestInfo = () => ({ ...renderer.info.render });
+// Triangles in each named part of the scene (one copy of each repeated shape).
+window.forestParts = () => {
+  const count = (object) => {
+    let triangles = 0;
+    object.traverse((child) => {
+      if (!child.isMesh) return;
+      const g = child.geometry;
+      triangles += (g.index ? g.index.count : g.attributes.position.count) / 3;
+    });
+    return triangles;
+  };
+  return { ruinAndStones: count(ruins.group), crow: count(crow.group), fawn: count(fawn.group) };
+};
+// For checking the gate: how far through the journey we are (0 forest, 1 inside).
+window.forestTravel = () => ({ inside, travel });
