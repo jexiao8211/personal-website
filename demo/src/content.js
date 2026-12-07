@@ -15,24 +15,28 @@
 export const NAME = 'Jerry Xiao'; // shown at the left of the bar
 
 export const SECTIONS = [
-  { key: 'work', name: 'Work', lede: 'Placeholder: one or two sentences that say what kind of work this is and who it is for.', rows: [
-    ['Placeholder project one', 'What it is and what it does, in a line or two.', 'year · tag · tag'],
-    ['Placeholder project two', 'What it is and what it does, in a line or two.', 'year · tag · tag'],
-    ['Placeholder project three', 'What it is and what it does, in a line or two.', 'year · tag · tag'],
-    ['Placeholder project four', 'What it is and what it does, in a line or two.', 'year · tag · tag'],
+  { key: 'work', name: 'Work', lede: "Founding engineer at a healthcare scheduling startup: I built the scheduling engine and the forecast behind it, ran pilots with clients in person, and led product for the scheduling team.", rows: [
+    ['Scheduling engine', "Built the scheduling engine from scratch: fairness-weighted constraint optimization in Python and Rust on AWS, driven by a patient-demand forecast. It cut a month's schedule from up to 8 hours in clients' previous software to under 10 minutes, then scaled to 1M-variable models.", 'Describe · 2026 · optimization · Python · Rust · AWS'],
+    ['Pilots with physician groups', "Ran in-person pilots with 6 physician groups end to end: scheduling time down 70–85%, provider complaints from 4–5 a quarter to zero. Clients rated it 8–10/10, and fairness 10/10 vs. 5/10 for their previous software.", 'Describe · 2026 · client deployments'],
+    ['Patient-demand forecast', 'Developed the patient-demand forecast that drives the engine, cut its error by 33%, and shipped staffing and cost-forecast features on it.', 'Describe · 2026 · machine learning · forecasting'],
+    ['Product and design', "Designed many of the platform's core flows from mockups to shipped, and shipped web and iOS/Android features to 500+ clinicians. Owned product for the 6-person scheduling team: roadmap, specs, sprint planning.", 'Describe · 2026 · product · UX · React · React Native'],
+    ['Platform migration', 'Ported scheduling onto a new service-based platform where each service deploys and scales on its own, to replace codebases that needed every fix made 2–3 times.', 'Describe · 2026 · architecture · TypeScript · PostgreSQL'],
+    ['AI-native development', "Led the team's move to AI-native development: Claude Code plugins covering the whole development lifecycle, adopted as the team standard. Merged 1,100+ PRs, mostly by directing coding agents gated by written specs and automated checks.", 'Describe · 2026 · Claude Code · agents'],
+    ['Quant analytics, KeyBank', 'Designed automated validation tests for entity-resolution ML pipelines, built client-attrition models and Airflow ETL pipelines, and validated credit-risk models.', '2024–2026 · Python · Scala/Spark · BigQuery · Airflow'],
   ] },
-  { key: 'projects', name: 'Projects', lede: 'Placeholder: what you build, in a sentence.', rows: [
-    ['Placeholder side project one', 'What it is and why you made it, in a line or two.', 'year · tag'],
-    ['Placeholder side project two', 'What it is and why you made it, in a line or two.', 'year · tag'],
-    ['Placeholder side project three', 'What it is and why you made it, in a line or two.', 'year · tag'],
+  { key: 'projects', name: 'Projects', lede: 'Things I build on my own time.', rows: [
+    ['Room Planner', 'Web app where Claude turns 1–3 photos of a room into an editable 3D model, then finds real products in chat and previews them at true scale.', '2026 · React · Three.js · Claude Agent SDK · github.com/jexiao8211/room-planner'],
+    ['CareLoop', 'AI voice agent that calls patients after discharge in English or Spanish, teaches the care plan and flags problems to the care team. Led the spec and pitch, built the demo integration.', 'Oracle HackTN 2026 · FastAPI · OCI Generative AI · github.com/jexiao8211/careloop'],
+    ['Seraphany Archive', 'Vintage-clothing storefront built for friends in place of Shopify.', 'React · TypeScript · FastAPI · github.com/jexiao8211/seraphany_archive'],
+    ['datafawn', 'This site: a small foggy forest drawn in 3D in the browser, early-2000s console style, with every shape and texture made in code.', '2026 · three.js · Vite · github.com/jexiao8211/personal-website'],
   ] },
-  { key: 'about', name: 'About', lede: 'Placeholder: who you are, in a sentence.', rows: [
-    ['Who', 'Placeholder: who you are and what you do.', ''],
-    ['Now', 'Placeholder: what you are working on.', ''],
-    ['Before', 'Placeholder: where you have been.', ''],
+  { key: 'about', name: 'About', lede: 'Product engineer in Nashville, TN. I like building the whole thing: the model, the product around it, and the rollout with the people who use it.', rows: [
+    ['Now', 'Looking for my next product engineering role.', ''],
+    ['Before', 'Founding engineer at Describe, a healthcare scheduling startup (2026). Quant analytics at KeyBank (2024–2026).', ''],
+    ['School', 'B.S. in Data Science and Analytics, Case Western Reserve University, summa cum laude (2024).', ''],
   ] },
-  { key: 'contact', name: 'Contact', lede: 'Placeholder: the best way to reach you.', rows: [
-    ['Email', 'Placeholder: address goes here.', ''],
-    ['Elsewhere', 'Placeholder: links to other places.', ''],
+  { key: 'contact', name: 'Contact', lede: 'Email is the best way to reach me.', rows: [
+    ['Email', 'jexiao8211@gmail.com', ''],
+    ['Elsewhere', 'linkedin.com/in/jerry-xiao-9bb910205 · github.com/jexiao8211', ''],
   ] },
 ];
