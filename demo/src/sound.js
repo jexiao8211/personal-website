@@ -35,8 +35,8 @@ const KEY = 'sound'; // where the choice is remembered
 // Knobs to turn by ear.
 const RETRO_RATE = 11025; // values kept per second (a CD keeps 44,100)
 const RETRO_STEPS = 256; // how many loudness steps each value may take
-const FOREST_LOUD = 0.15; // the forest recording
-const FOREST_SOFT = 2500; // pitches above this are turned down in it: lower = calmer, duller
+const FOREST_LOUD = 0.22; // the forest recording
+const FOREST_SOFT = 1400; // pitches above this are turned down in it. Birdsong is mostly above 2000: lower = fewer birds, duller
 const WIND_LOUD = 0.1; // the made-up wind under it: one tenth of what it was
 const CAW_LOUD = 0.4;
 const FLAP_LOUD = 0.05;
@@ -154,7 +154,8 @@ export function createSound() {
         loop.loop = true;
         [loop.loopStart, loop.loopEnd] = sounding(buffer);
         forest.loop = [loop.loopStart, loop.loopEnd, buffer.duration];
-        loop.connect(filter('lowpass', FOREST_SOFT, gain(FOREST_LOUD, forest)));
+        // Two filters one after the other cut the high pitches twice as hard.
+        loop.connect(filter('lowpass', FOREST_SOFT, filter('lowpass', FOREST_SOFT, gain(FOREST_LOUD, forest))));
         loop.start(0, loop.loopStart);
       })
       .catch(() => {}); // no recording: the wind alone
