@@ -60,7 +60,7 @@ const TILE = 4; // one copy of the stone texture covers this many units
 const EYE = new Vector3(0, 2.6, 5.2); // where the camera stands in a room
 const GLOW = 0x9fe6d2; // the gate's pale green light
 const DARK = 0x070a08;
-const FUR = 0.6; // a giant's body is this much darker than the stone it wears
+const FUR = 0.45; // a giant's body is this much darker than the stone it wears
 const DARK_SHADE = 0.12; // a tint that makes stone read as a hole
 const GIANT = 0.8; // the giants' size: 1 would put the tallest through the roof
 
@@ -122,36 +122,39 @@ function limb(a, b, from, to, sides, shade) {
 // s is how dark its stone is. Its body (f) is darker than the masonry,
 // plates and joints on it, as hide is darker than armour.
 
-// ONE: THE BEARER. Bent double under a tower that has grown out of its
-// back, its long arms hanging until the fists rest on the floor.
+// ONE: THE BEARER. Down on its knuckles like an ape, its back a level
+// floor for the tower that has grown there, its head hung low in front.
 function bearer(s) {
   const f = s * FUR;
   const parts = [
-    column(1.0, 0.9, 0.7, 8, 0, 3.55, -0.2, s), // hips
-    limb([0, 3.6, -0.2], [0, 5.6, 0.7], 1.0, 1.4, 8, f), // the back, leaning far forward
-    limb([-1.6, 5.7, 0.6], [1.6, 5.7, 0.6], 0.78, 0.78, 7, f * 1.05), // a yoke of shoulders
-    column(0.32, 0.46, 0.8, 7, 0, 5.45, 1.6, s * 1.06), // the head, hung low in front
-    box(0.7, 0.2, 0.34, 0, 5.78, 1.76, s * 0.84, 0, 0.3), // brow
-    box(0.5, 0.5, 0.1, 0, 5.3, 2.02, s * 0.9), // a flat mask of a face
-    box(2.4, 0.22, 2.0, 0, 6.3, -0.3, s * 0.82), // the ledge the tower stands on
-    box(1.7, 2.0, 1.5, 0, 7.4, -0.4, s * 0.92, 0.06), // the tower
-    box(1.9, 0.16, 1.7, 0, 8.45, -0.4, s * 0.8, 0.06), // its top course
-    box(0.3, 0.9, 0.2, 0.3, 7.5, 0.37, DARK_SHADE, 0.06), // a window slit, long dark
+    column(0.95, 0.85, 0.7, 8, 0, 3.4, -1.0, s), // hips
+    limb([0, 3.5, -1.0], [0, 4.8, 1.3], 1.05, 1.4, 8, f), // the back, almost level
+    limb([-1.7, 4.9, 1.4], [1.7, 4.9, 1.4], 0.85, 0.85, 7, f * 1.05), // a yoke of shoulders
+    limb([0, 4.8, 1.6], [0, 4.1, 2.5], 0.7, 0.48, 7, f), // neck, reaching down
+    column(0.4, 0.52, 0.85, 7, 0, 3.75, 2.7, s * 1.06), // head
+    box(0.86, 0.22, 0.4, 0, 4.1, 2.9, s * 0.84, 0, 0.3), // brow
+    box(0.3, 0.7, 0.3, 0, 3.2, 2.95, s * 0.95, 0, -0.2), // a beard of stone
+    box(2.3, 0.24, 2.7, 0, 5.75, 0.1, s * 0.82, 0, -0.1), // the ledge the tower stands on
+    box(1.6, 2.3, 1.5, 0, 6.95, -0.1, s * 0.94), // the tower
+    box(1.8, 0.16, 1.7, 0, 8.15, -0.1, s * 0.8), // its top course
+    box(0.3, 0.9, 0.2, 0.35, 7.1, 0.6, DARK_SHADE), // a window slit, long dark
+    box(0.5, 1.4, 0.5, -0.8, 6.3, -1.1, s * 0.88, 0.3, 0.12), // a broken buttress behind
   ];
-  for (const [x, z] of [[-0.7, -1.0], [0.7, -1.0], [-0.7, 0.2], [0.7, 0.2]]) parts.push(box(0.36, 0.34, 0.36, x, 8.7, z, s * 0.9, 0.06)); // battlements
+  for (const [x, z] of [[-0.62, -0.68], [0.62, -0.68], [-0.62, 0.48], [0.62, 0.48]]) parts.push(box(0.36, 0.36, 0.36, x, 8.4, z, s * 0.9)); // battlements
   for (const side of [-1, 1]) {
     parts.push(
-      column(0.6, 0.86, 0.5, 7, side * 1.0, 0.25, 0.1, s * 0.9), // foot
-      limb([side * 1.0, 0.4, 0], [side * 0.9, 2.0, 0.3], 0.56, 0.44, 7, f), // shin
-      column(0.52, 0.46, 0.36, 6, side * 0.9, 2.05, 0.34, s * 1.08), // knee, bent
-      limb([side * 0.9, 2.0, 0.3], [side * 0.7, 3.5, -0.2], 0.46, 0.62, 7, f * 0.96), // thigh
-      limb([side * 1.8, 5.6, 0.6], [side * 2.1, 3.5, 1.0], 0.52, 0.42, 6, f), // upper arm
-      limb([side * 2.1, 3.5, 1.0], [side * 2.0, 1.0, 1.5], 0.4, 0.62, 6, f * 0.95), // forearm, thick at the wrist
-      column(0.56, 0.68, 0.8, 6, side * 2.0, 0.42, 1.56, s * 1.04), // fist, on the floor
-      box(1.0, 0.2, 1.1, side * 1.75, 6.2, 0.55, s * 0.84), // a plate on the shoulder
+      column(0.58, 0.84, 0.5, 7, side * 1.0, 0.25, -0.9, s * 0.9), // foot
+      limb([side * 1.0, 0.4, -1.0], [side * 1.05, 1.9, -0.4], 0.54, 0.44, 7, f), // shin
+      column(0.52, 0.46, 0.36, 6, side * 1.05, 1.95, -0.36, s * 1.08), // knee, bent
+      limb([side * 1.05, 1.9, -0.4], [side * 0.7, 3.3, -1.0], 0.46, 0.64, 7, f * 0.96), // thigh
+      limb([side * 1.9, 4.8, 1.4], [side * 2.2, 2.8, 1.7], 0.56, 0.44, 6, f), // upper arm
+      column(0.46, 0.46, 0.36, 6, side * 2.2, 2.8, 1.7, s * 1.08), // elbow
+      limb([side * 2.2, 2.8, 1.7], [side * 2.0, 0.9, 2.3], 0.42, 0.66, 6, f * 0.95), // forearm, thick at the wrist
+      column(0.6, 0.72, 0.8, 6, side * 2.0, 0.42, 2.36, s * 1.04), // fist, on the floor
+      box(1.1, 0.22, 1.2, side * 1.85, 5.5, 1.4, s * 0.84, 0, -0.1), // a plate on the shoulder
     );
   }
-  return { parts, eyes: [[-0.13, 5.36, 2.09], [0.13, 5.36, 2.09]], mark: [-0.3, 7.3, 0.39, 0.8], lamp: [0, 4.0, 4.4] };
+  return { parts, eyes: [[-0.16, 3.82, 3.16], [0.16, 3.82, 3.16]], mark: [-0.3, 6.9, 0.67, 0.8], lamp: [0, 3.2, 5.2] };
 }
 
 // TWO: THE WATCHER. Tall and narrow on legs like pillars, leaning on a
@@ -387,7 +390,7 @@ export function createDungeon() {
       // THE SLEEPING GIANTS: four of them, each a different creature. The
       // marks on them are the only light. Each line: which giant, where it
       // stands (x, z), and how far it is turned.
-      for (const [build, x, z, turn] of [[bearer, -4.8, -3.0, 0.55], [sleeper, 4.5, -2.8, -0.7], [watcher, -3.4, -7.3, 0.2], [beast, 2.4, -6.4, -1.1]]) {
+      for (const [build, x, z, turn] of [[bearer, -4.6, -3.6, 0.6], [beast, 2.6, -4.6, -1.15], [watcher, -2.6, -7.4, 0.15], [sleeper, 4.2, -7.1, -0.4]]) {
         const made = build(0.74 + random() * 0.14);
         for (const geometry of made.parts) {
           geometry.scale(GIANT, GIANT, GIANT);
