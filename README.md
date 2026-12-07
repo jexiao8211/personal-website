@@ -41,6 +41,21 @@ Then open http://localhost:5183.
 - The animals follow simple rules (wander, graze, perch, fly), not a language model.
 - The picture is drawn 448 lines tall and stretched, which gives the soft look and keeps it light: about 22,000 triangles in the forest and 4,000 in the dungeon.
 
+## Sound
+
+Sound is off until you press the button in the corner (or M). The dungeon,
+the crow's wingbeats and a faint wind are made in code. Two recordings are
+used, both released by their makers under [CC0](https://creativecommons.org/publicdomain/zero/1.0/)
+and made coarser when they load, to sound like an old console:
+
+| File | Recording | By |
+| --- | --- | --- |
+| `demo/public/sounds/forest.mp3` | [Forest Ambience](https://opengameart.org/content/forest-ambience) | TinyWorlds |
+| `demo/public/sounds/caw.wav` | [Crow caw](https://opengameart.org/content/crow-caw) | zeroisnotnull |
+
+The loudness of each sound, and how coarse the recordings are made, are the
+numbers at the top of [`demo/src/sound.js`](demo/src/sound.js).
+
 ## Where things are
 
 | Path | What it holds |
@@ -52,6 +67,7 @@ Then open http://localhost:5183.
 | `demo/src/dungeon.js` | the four rooms behind the gate |
 | `demo/src/ruins.js`, `trees.js`, `ferns.js`, `ground.js` | the forest's pieces |
 | `demo/src/crow.js`, `fawn.js` | the animals |
+| `demo/src/sound.js`, `demo/public/sounds/` | the sounds |
 | `demo/src/textures.js` | every texture, painted in code |
 | `demo/src/post.js` | the low-resolution picture |
 | `demo/elements.html` | every piece of the scene shown on its own |
