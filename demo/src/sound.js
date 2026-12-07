@@ -146,7 +146,7 @@ export function createSound() {
 
     // THE FOREST: a recording of one, played round and round, and under it,
     // very quietly, a made-up wind that rises and falls.
-    forest = gain(1, master);
+    forest = gain(1 - below, master); // you may already be in the dungeon when the sound is switched on
     recording('forest.mp3')
       .then((buffer) => {
         const loop = context.createBufferSource();
@@ -173,7 +173,7 @@ export function createSound() {
     sway(leaves.gain, 0.11, 0.035);
 
     // THE DUNGEON: a deep drone, air moving in stone, and water dripping.
-    dungeon = gain(0, master);
+    dungeon = gain(below, master);
     const drone = gain(0.5, dungeon);
     hum(55, 0.5, drone);
     hum(55.6, 0.5, drone); // a hair apart: the two beat slowly
