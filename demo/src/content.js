@@ -22,9 +22,9 @@ export const SECTIONS = [
     ['Placeholder project four', 'What it is and what it does, in a line or two.', 'year · tag · tag'],
   ] },
   { key: 'projects', name: 'Projects', lede: 'Placeholder: what you build, in a sentence.', rows: [
-    ['Placeholder essay one', 'A sentence that says what the piece is about.', 'date'],
-    ['Placeholder essay two', 'A sentence that says what the piece is about.', 'date'],
-    ['Placeholder essay three', 'A sentence that says what the piece is about.', 'date'],
+    ['Placeholder side project one', 'What it is and why you made it, in a line or two.', 'year · tag'],
+    ['Placeholder side project two', 'What it is and why you made it, in a line or two.', 'year · tag'],
+    ['Placeholder side project three', 'What it is and why you made it, in a line or two.', 'year · tag'],
   ] },
   { key: 'about', name: 'About', lede: 'Placeholder: who you are, in a sentence.', rows: [
     ['Who', 'Placeholder: who you are and what you do.', ''],
