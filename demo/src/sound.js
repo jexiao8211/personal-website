@@ -35,9 +35,9 @@ const KEY = 'sound'; // where the choice is remembered
 // Knobs to turn by ear.
 const RETRO_RATE = 11025; // values kept per second (a CD keeps 44,100)
 const RETRO_STEPS = 256; // how many loudness steps each value may take
-const FOREST_LOUD = 0.7; // the forest recording
+const FOREST_LOUD = 0.3; // the forest recording
 const WIND_LOUD = 0.1; // the made-up wind under it: one tenth of what it was
-const CAW_LOUD = 0.5;
+const CAW_LOUD = 0.4;
 const FLAP_LOUD = 0.05;
 
 export function createSound() {
@@ -62,6 +62,7 @@ export function createSound() {
     const half = RETRO_STEPS / 2;
     const out = context.createBuffer(1, heard.length, heard.sampleRate);
     const data = out.getChannelData(0);
+    let loudest = 0;
     for (let from = 0; from < heard.length; from += step) {
       const to = Math.min(from + step, heard.length);
       let sum = 0; // the average of this stretch, over both ears
@@ -69,9 +70,14 @@ export function createSound() {
         const channel = heard.getChannelData(c);
         for (let i = from; i < to; i++) sum += channel[i];
       }
-      const value = Math.round((sum / ((to - from) * heard.numberOfChannels)) * half) / half;
+      const value = sum / ((to - from) * heard.numberOfChannels);
+      loudest = Math.max(loudest, Math.abs(value));
       data.fill(value, from, to); // held for the whole stretch
     }
+    // Recordings arrive at all sorts of loudness. Bring the loudest moment
+    // up to nearly full, then round every value to its step.
+    const lift = loudest > 0 ? 0.9 / loudest : 1;
+    for (let i = 0; i < data.length; i++) data[i] = Math.round(data[i] * lift * half) / half;
     return out;
   }
   // The part of a recording that is not silence, so a loop has no gap in it.
@@ -79,8 +85,8 @@ export function createSound() {
     const data = buffer.getChannelData(0);
     let first = 0;
     let last = data.length - 1;
-    while (first < last && Math.abs(data[first]) < 0.004) first++;
-    while (last > first && Math.abs(data[last]) < 0.004) last--;
+    while (first < last && data[first] === 0) first++;
+    while (last > first && data[last] === 0) last--;
     return [first / buffer.sampleRate, (last + 1) / buffer.sampleRate];
   }
 
@@ -146,6 +152,7 @@ export function createSound() {
         loop.buffer = buffer;
         loop.loop = true;
         [loop.loopStart, loop.loopEnd] = sounding(buffer);
+        forest.loop = [loop.loopStart, loop.loopEnd, buffer.duration];
         loop.connect(gain(FOREST_LOUD, forest));
         loop.start(0, loop.loopStart);
       })
@@ -278,7 +285,7 @@ export function createSound() {
         const data = new Float32Array(meter.fftSize);
         meter.getFloatTimeDomainData(data);
         master.disconnect(meter);
-        done({ state: context.state, peak: Math.max(...data.map(Math.abs)), below });
+        done({ state: context.state, peak: Math.max(...data.map(Math.abs)), below, forestLoop: forest.loop, cawReady: !!cawSound });
       }, 400);
     });
   }
