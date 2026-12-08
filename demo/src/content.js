@@ -13,6 +13,8 @@
  *         A fifth item is a link shown on its own line at the bottom:
  *         ['Project', 'What it is', 'small print', '', 'github.com/you/repo'].
  *
+ * Wrap words in **double stars** to make them bold.
+ *
  * Keep the quote marks and commas as they are. To put an apostrophe inside
  * the words, wrap that piece in "double quotes" instead: "Jerry's notes".
  */
@@ -22,15 +24,15 @@ export const NAME = 'Jerry Xiao'; // shown at the left of the bar
 export const SECTIONS = [
   { key: 'work', name: 'Work', lede: "Founding engineer at a healthcare scheduling startup, and before that quant analytics at KeyBank.", rows: [
     ["Describe", [
-      "Built scheduling engine from scratch: fairness-weighted constraint optimization in Python and Rust on AWS, driven by a patient-demand forecast; cut a month's schedule generation from up to 8 hours in clients' previous software to under 10 minutes, then scaled it to 1M-variable models (one production run from 30 min to about 1 min)",
-      "Ran in-person pilots with 6 physician groups end to end: scheduling time down 70–85%, provider complaints 4–5 a quarter to zero; clients rated its fairness 10/10, vs. 5/10 for their previous software",
+      "Built scheduling engine from scratch: fairness-weighted constraint optimization in Python and Rust on AWS, driven by a patient-demand forecast; cut a month's schedule generation from up to 8 hours in clients' previous software to **under 10 minutes**, then scaled it to 1M-variable models (one production run from 30 min to **about 1 min**)",
+      "Ran in-person pilots with 6 physician groups end to end: scheduling time down **70–85%**, provider complaints 4–5 a quarter to **zero**; clients rated its fairness 10/10, vs. 5/10 for their previous software",
       "Built schedules live with clients' schedulers during 2 onsite rollout weeks; one group moved its own cutover date earlier",
-      "Developed patient-demand forecast, cut its error by 33%, and shipped staffing and cost-forecast features on it",
-      "Shipped web and iOS/Android features to 500+ clinicians: availability, holidays, payroll, push notifications",
+      "Developed patient-demand forecast, cut its error by **33%**, and shipped staffing and cost-forecast features on it",
+      "Shipped web and iOS/Android features to **500+ clinicians**: availability, holidays, payroll, push notifications",
       "Designed many of the platform's core flows directly with clients, from mockups to shipped: navigation, scheduling editor, forecasting, shift templates, provider rules, reports and shift marketplace",
       "Redesigned shift marketplace (trades, pickups, callouts) around configurable rules after auditing it end to end, and closed a double-booking bug",
-      "Led scheduling's migration from per-client monoliths (3 codebases, 11 AWS stacks) to multi-tenant service-oriented architecture: monorepo of independently deployed and scaled services (ECS Fargate, CDK) built to serve any number of clients",
-      "Led team's move to AI-native development: built Claude Code plugins covering entire SDLC (planning, ticketing, PR prep, AI code review, pre-merge checks, deploys, security and UX reviews), adopted as team standard; merged 1,100+ PRs, mostly by directing coding agents gated by written specs and automated checks",
+      "Led scheduling's migration from per-client monoliths (3 codebases, 11 AWS stacks) to **multi-tenant service-oriented architecture**: monorepo of independently deployed and scaled services (ECS Fargate, CDK) built to serve any number of clients",
+      "Led team's move to AI-native development: built Claude Code plugins covering entire SDLC (planning, ticketing, PR prep, AI code review, pre-merge checks, deploys, security and UX reviews), adopted as team standard; merged **1,100+ PRs**, mostly by directing coding agents gated by written specs and automated checks",
       "Owned product for 6-person scheduling team: roadmap, specs, sprint planning, weekly 1:1s",
     ], "Python · Rust · TypeScript · React Native · PostgreSQL · AWS · Claude Code", "Founding Engineer, Product & ML · healthcare scheduling startup · Jan–Dec 2026"],
     ["KeyBank", [

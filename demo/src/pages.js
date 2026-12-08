@@ -31,12 +31,20 @@ function make(tag, className, text) {
   return element;
 }
 
-// Text with its addresses made clickable: an email opens a new mail, and
+// Text with its addresses made clickable, and **words** in bold: an email opens a new mail, and
 // github.com or linkedin.com addresses open in a new tab. Built from DOM
 // nodes, never innerHTML, so the words are always shown as plain text.
 const ADDRESS = /([\w.+-]+@[\w-]+\.[\w.-]+|(?:github|linkedin)\.com\/[\w./-]*[\w/])/g;
 function linked(tag, className, text) {
   const element = make(tag, className);
+  // **words** are bold: every other piece between the stars.
+  text.split('**').forEach((piece, index) => {
+    if (index % 2) element.append(addresses(make('strong'), piece));
+    else addresses(element, piece);
+  });
+  return element;
+}
+function addresses(element, text) {
   let last = 0;
   for (const match of text.matchAll(ADDRESS)) {
     element.append(text.slice(last, match.index));
