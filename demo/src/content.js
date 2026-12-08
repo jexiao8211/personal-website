@@ -52,7 +52,7 @@ export const SECTIONS = [
     ["Credit Card Fraud Detection", "Fraud classifier for a dataset where only 0.17% of transactions are fraud; autoencoder features plus bagged models reached 0.98 precision and 0.86 recall.", "2024 · Python · scikit-learn · Keras", "", "github.com/jexiao8211/Credit-Card-Fraud-Detection"],
   ] },
   { key: 'about', name: 'About', lede: "Product engineer in Nashville, TN.", rows: [
-    ["Good design will save the world.", "I don't build anything by accident. Every decision, from the model to the last pixel, is made on purpose and for the person on the other end. That's the bar I hold for my own work, and for the teams I lead.", ""],
+    ["Good design will save the world.", "I see my work as a reflection of myself. My favorite part of engineering is design, whether that's a user experience or a system's architecture, and I want everything I make to be intentional and tasteful. I enjoy every step of the process: talking with clients to understand what they actually need, getting my teammates behind a shared vision, and then designing the architecture, the code and the UX to match.", ""],
     ["Education", "B.S. in Data Science and Analytics, Case Western Reserve University. GPA 3.97/4.00, summa cum laude; Michelson & Morley STEM Scholarship.", "2024"],
   ] },
   { key: 'contact', name: 'Contact', lede: 'Email is the best way to reach me.', rows: [
