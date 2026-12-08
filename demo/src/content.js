@@ -29,20 +29,16 @@ export const SECTIONS = [
       "Developed patient-demand forecast, cut its error by **33%**, and shipped staffing and cost-forecast features on it; optimized schedules saved one client **$42k a month** in staffing costs",
       "Shipped web and iOS/Android features to **500+ clinicians**: availability, holidays, payroll, push notifications",
       "Designed many of the platform's core flows directly with clients, from mockups to shipped: navigation, scheduling editor, forecasting, shift templates, provider rules, reports and shift marketplace",
-      "Redesigned shift marketplace (trades, pickups, callouts) around configurable rules after auditing it end to end, and closed a double-booking bug",
       "Led scheduling's migration from per-client monoliths (3 codebases, 11 AWS stacks) to **multi-tenant service-oriented architecture**: monorepo of independently deployed and scaled services (ECS Fargate, CDK) built to serve any number of clients",
       "Led team's move to AI-native development: built Claude Code plugins covering entire SDLC (planning, ticketing, PR prep, AI code review, pre-merge checks, deploys, security and UX reviews), adopted as team standard; merged **1,100+ PRs**, mostly by directing coding agents gated by written specs and automated checks",
       "Owned product for 6-person scheduling team: roadmap, specs, sprint planning, weekly 1:1s",
     ], "Python · Rust · TypeScript · React Native · PostgreSQL · AWS · Claude Code", "Founding Engineer, Product & ML · healthcare scheduling startup · Jan–Dec 2026"],
     ["KeyBank", [
       "Designed automated validation tests for entity-resolution ML pipelines (Python, Scala/Spark, BigQuery) and authored monitoring documentation adopted by the platform team",
-      "Traced data parsing and integration flaws to their root causes during platform build, leading to fixes and better-tuned platform settings",
     ], "Python · Scala · Spark · BigQuery", "Anti-Money Laundering Quant Analytics Associate · Jul 2025 – Feb 2026"],
     ["KeyBank", [
       "Built client-attrition models and Airflow ETL pipelines that sent automated alerts to client-facing teams; validated statistical and ML credit-risk models, catching critical implementation errors",
-      "Built Tableau dashboard and automated alerts so a director could confirm every new client passed its 3 compliance checks",
-      "Validated move of bank's credit-loss system to Google Cloud, finding a data-sorting bug that skewed its output",
-    ], "Python · SQL · Airflow · Tableau · Google Cloud", "Rotational Quant Analyst, Commercial Analytics & Model Risk · Aug 2024 – Jul 2025"],
+    ], "Python · SQL · Airflow", "Rotational Quant Analyst, Commercial Analytics & Model Risk · Aug 2024 – Jul 2025"],
   ] },
   { key: 'projects', name: 'Projects', lede: 'Things I build on my own time.', rows: [
     ["Room Planner", "Web app where Claude turns 1–3 photos of a room into an editable 3D model, then finds real products in chat and previews them at true scale.", "2026 · React · Three.js · TypeScript · Claude Agent SDK · Playwright", "", "github.com/jexiao8211/room-planner"],
