@@ -27,7 +27,7 @@ export const SECTIONS = [
   { key: 'projects', name: 'Projects', lede: 'Things I build on my own time.', rows: [
     ['Room Planner', 'Web app where Claude turns 1–3 photos of a room into an editable 3D model, then finds real products in chat and previews them at true scale.', '2026 · React · Three.js · Claude Agent SDK · github.com/jexiao8211/room-planner'],
     ['CareLoop', 'AI voice agent that calls patients after discharge in English or Spanish, teaches the care plan and flags problems to the care team. Led the spec and pitch, built the demo integration.', 'Oracle HackTN 2026 · FastAPI · OCI Generative AI · github.com/jexiao8211/careloop'],
-    ['Quadrophonic', 'Pipeline that turns animal videos into music by tracking each paw with pose-estimation models and playing a note on every footstep, pitched by speed.', '2025 · Python · PyTorch · DeepLabCut'],
+    ['Quadrophonic', 'Pipeline that turns animal videos into music by tracking each paw with pose-estimation models and playing a note on every footstep, pitched by speed.', '2025 · Python · PyTorch · DeepLabCut · github.com/jexiao8211/quadrophonic'],
     ['Seraphany Archive', 'Vintage-clothing storefront built for friends in place of Shopify.', 'React · TypeScript · FastAPI · github.com/jexiao8211/seraphany_archive'],
   ] },
   { key: 'about', name: 'About', lede: 'Product engineer in Nashville, TN. I like building the whole thing: the model, the product around it, and the rollout with the people who use it.', rows: [
