@@ -89,7 +89,7 @@ body.reading #hint, body.reading #caption, body.reading #to-menu { visibility: h
 #pages article:hover::before { background: var(--glow); opacity: 1; box-shadow: 0 0 14px var(--glow); }
 #pages h2 { margin: 0 0 4px; font-size: 25px; font-weight: normal; letter-spacing: 0.04em; }
 #pages article:hover h2 { color: var(--glow); }
-#pages article p { margin: 0; color: var(--ink-soft); }
+#pages article p { margin: 0; color: var(--ink-soft); overflow-wrap: anywhere; }
 #pages article strong { font-weight: bold; color: var(--ink); }
 #pages .under { margin: 0 0 12px; font-style: italic; color: var(--ink-soft); }
 #pages article ul { margin: 0; padding: 0; list-style: none; color: var(--ink-soft); font-size: 17.5px; line-height: 1.55; }
