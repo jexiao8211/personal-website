@@ -59,6 +59,8 @@ export const SECTIONS = [
   ] },
   { key: 'contact', name: 'Contact', lede: 'Email is the best way to reach me.', rows: [
     ["Email", "jexiao8211@gmail.com", ""],
-    ["Elsewhere", "linkedin.com/in/jerry-xiao-9bb910205 · github.com/jexiao8211", ""],
+    ["LinkedIn", "linkedin.com/in/jerry-xiao-9bb910205", ""],
+    ["GitHub", "github.com/jexiao8211", ""],
+    ["X", "x.com/datafawn_/all", ""],
   ] },
 ];
