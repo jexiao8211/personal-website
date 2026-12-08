@@ -98,10 +98,20 @@ export function createPages(onLeave) {
     const heading = make('h1', '', section.name);
     heading.tabIndex = -1;
     main.replaceChildren(heading, make('p', 'lede', section.lede));
-    for (const [name, words, small] of section.rows) {
+    for (const [name, words, small, under, address] of section.rows) {
       const entry = make('article');
-      entry.append(make('h2', '', name), linked('p', '', words));
+      entry.append(make('h2', '', name));
+      if (under) entry.append(make('div', 'under', under));
+      if (Array.isArray(words)) {
+        // A list of points, one bullet each: a job and what was done there.
+        const list = make('ul');
+        for (const point of words) list.append(linked('li', '', point));
+        entry.append(list);
+      } else {
+        entry.append(linked('p', '', words));
+      }
       if (small) entry.append(linked('div', 'tags', small));
+      if (address) entry.append(linked('div', 'address', address)); // its own line, last
       main.append(entry);
     }
     for (const key in links) links[key].classList.toggle('here', key === section.key);
