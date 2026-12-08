@@ -51,10 +51,9 @@ export const SECTIONS = [
     ["Seraphany Archive", "Vintage-clothing storefront built for friends in place of Shopify.", "React · TypeScript · FastAPI · JWT auth", "", "github.com/jexiao8211/seraphany_archive"],
     ["Credit Card Fraud Detection", "Fraud classifier for a dataset where only 0.17% of transactions are fraud; autoencoder features plus bagged models reached 0.98 precision and 0.86 recall.", "2024 · Python · scikit-learn · Keras", "", "github.com/jexiao8211/Credit-Card-Fraud-Detection"],
   ] },
-  { key: 'about', name: 'About', lede: "Product engineer in Nashville, TN. I like building the whole thing: the model, the product around it, and the rollout with the people who use it.", rows: [
-    ["Now", "Open to new roles where I can build a product end to end, from the model to the people using it.", ""],
-    ["Before", "Founding engineer at Describe, a healthcare scheduling startup (2026). Quant analytics at KeyBank (2024–2026).", ""],
-    ["School", "B.S. in Data Science and Analytics, Case Western Reserve University, summa cum laude (2024).", ""],
+  { key: 'about', name: 'About', lede: "Product engineer in Nashville, TN.", rows: [
+    ["Good design will save the world.", "I see my work as a reflection of myself. My favorite part of engineering is design, whether that's a user experience or a system's architecture, and I want everything I make to be intentional and tasteful. I enjoy every step of the process: talking with clients to understand what they actually need, getting my teammates behind a shared vision, and then designing the architecture, the code and the UX to match.", ""],
+    ["Education", "B.S. in Data Science and Analytics, Case Western Reserve University. GPA 3.97/4.00, summa cum laude; Michelson & Morley STEM Scholarship.", "2024"],
   ] },
   { key: 'contact', name: 'Contact', lede: 'Email is the best way to reach me.', rows: [
     ["Email", "jexiao8211@gmail.com", ""],
