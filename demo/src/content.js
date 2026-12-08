@@ -25,7 +25,7 @@ export const SECTIONS = [
   { key: 'work', name: 'Work', lede: "Founding engineer at a healthcare scheduling startup, and before that quant analytics at KeyBank.", rows: [
     ["Describe", [
       "Built scheduling engine from scratch: fairness-weighted constraint optimization in Python and Rust on AWS, driven by a patient-demand forecast; cut a month's schedule generation from up to 8 hours in clients' previous software to **under 10 minutes**, then scaled it to 1M-variable models (one production run from 30 min to **about 1 min**)",
-      "Ran in-person pilots with 6 physician groups end to end: scheduling time down **70–85%**, provider complaints 4–5 a quarter to **zero**; clients rated its fairness 10/10, vs. 5/10 for their previous software",
+      "Led in-person pilots with 6 physician groups through renewal, as the main contact for each group's C-suite executives: scheduling time down **70–85%**, provider complaints 4–5 a quarter to **zero**; clients rated its fairness 10/10, vs. 5/10 for their previous software",
       "Developed patient-demand forecast, cut its error by **33%**, and shipped staffing and cost-forecast features on it; optimized schedules saved one client **$42k a month** in staffing costs",
       "Shipped web and iOS/Android features to **500+ clinicians**: availability, holidays, payroll, push notifications",
       "Designed many of the platform's core flows directly with clients, from mockups to shipped: navigation, scheduling editor, forecasting, shift templates, provider rules, reports and shift marketplace",
