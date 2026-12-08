@@ -91,6 +91,9 @@ body.reading #hint, body.reading #caption, body.reading #to-menu { visibility: h
 #pages article:hover h2 { color: var(--glow); }
 #pages article p { margin: 0; color: var(--ink-soft); }
 #pages .tags { margin-top: 10px; font: 11px/1 ui-monospace, Consolas, monospace; letter-spacing: 0.08em; color: #8c978a; text-transform: uppercase; }
+#pages article a { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+#pages article a:hover, #pages article a:focus-visible { color: var(--glow); text-decoration-color: currentColor; }
+#pages .tags a { text-transform: none; }
 
 /* In the forest: a small link to the old-console menu, kept as its own page. */
 #to-menu {

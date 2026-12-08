@@ -31,6 +31,31 @@ function make(tag, className, text) {
   return element;
 }
 
+// Text with its addresses made clickable: an email opens a new mail, and
+// github.com or linkedin.com addresses open in a new tab. Built from DOM
+// nodes, never innerHTML, so the words are always shown as plain text.
+const ADDRESS = /([\w.+-]+@[\w-]+\.[\w.-]+|(?:github|linkedin)\.com\/[\w./-]*[\w/])/g;
+function linked(tag, className, text) {
+  const element = make(tag, className);
+  let last = 0;
+  for (const match of text.matchAll(ADDRESS)) {
+    element.append(text.slice(last, match.index));
+    const address = match[0];
+    const link = make('a', '', address);
+    if (address.includes('@')) {
+      link.href = `mailto:${address}`;
+    } else {
+      link.href = `https://${address}`;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+    }
+    element.append(link);
+    last = match.index + address.length;
+  }
+  element.append(text.slice(last));
+  return element;
+}
+
 export function createPages(onLeave) {
   const root = make('section');
   root.id = 'pages';
@@ -75,8 +100,8 @@ export function createPages(onLeave) {
     main.replaceChildren(heading, make('p', 'lede', section.lede));
     for (const [name, words, small] of section.rows) {
       const entry = make('article');
-      entry.append(make('h2', '', name), make('p', '', words));
-      if (small) entry.append(make('div', 'tags', small));
+      entry.append(make('h2', '', name), linked('p', '', words));
+      if (small) entry.append(linked('div', 'tags', small));
       main.append(entry);
     }
     for (const key in links) links[key].classList.toggle('here', key === section.key);
