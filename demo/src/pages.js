@@ -34,7 +34,7 @@ function make(tag, className, text) {
 // Text with its addresses made clickable, and **words** in bold: an email opens a new mail, and
 // github.com or linkedin.com addresses open in a new tab. Built from DOM
 // nodes, never innerHTML, so the words are always shown as plain text.
-const ADDRESS = /([\w.+-]+@[\w-]+\.[\w.-]+|(?:github|linkedin)\.com\/[\w./-]*[\w/])/g;
+const ADDRESS = /([\w.+-]+@[\w-]+\.[\w.-]+|\b(?:github|linkedin|x)\.com\/[\w./-]*[\w/])/g;
 function linked(tag, className, text) {
   const element = make(tag, className);
   // **words** are bold: every other piece between the stars.
