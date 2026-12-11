@@ -30,7 +30,7 @@ export const SECTIONS = [
       "Shipped web and iOS/Android features to **500+ clinicians**: availability, holidays, payroll, push notifications",
       "Designed many of the platform's core flows directly with clients, from mockups to shipped: navigation, scheduling editor, forecasting, shift templates, provider rules, reports and shift marketplace",
       "Led scheduling's migration from per-client monoliths (3 codebases, 11 AWS stacks) to **multi-tenant service-oriented architecture**: monorepo of independently deployed and scaled services (ECS Fargate, CDK) built to serve any number of clients",
-      "Led team's move to AI-native development: built Claude Code plugins covering entire SDLC (planning, ticketing, PR prep, AI code review, pre-merge checks, deploys, security and UX reviews), adopted as team standard; merged **1,100+ PRs**, mostly by directing coding agents gated by written specs and automated checks",
+      "Built team's AI development harness, adopted as team standard: code-review and UX-review agents, automated QA that records each change on stage data, pre-merge gates and deploy automation; used it to personally merge **1,100+ PRs** in 9 months",
       "Owned product for 6-person scheduling team: roadmap, specs, sprint planning, weekly 1:1s",
     ], "Python · Rust · TypeScript · React Native · PostgreSQL · AWS · Claude Code", "Founding Engineer, Product & ML · healthcare scheduling startup · Jan–Dec 2026"],
     ["KeyBank", [
