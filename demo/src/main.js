@@ -79,15 +79,16 @@ const dungeon = createDungeon(); // the rooms behind the gate: a second scene
 
 const TALLER = 1.8;
 function resize() {
-  const width = window.innerWidth;
-  const height = window.innerHeight;
-  rig.resize(width, height);
+  // The size of the picture on the page: the one measure used for the lens,
+  // the drawing and (in stoneAt) the pointer.
+  const width = canvas.clientWidth || window.innerWidth;
+  const height = canvas.clientHeight || window.innerHeight;
+  const upright = rig.resize(width, height); // 0 on a wide screen, 1 on a phone held upright
   dungeon.resize(width, height);
   post.resize(width, height); // this sets the canvas's own size too (see post.js)
   // A phone held upright shows far more of what is overhead. The trees are
   // stretched taller there (up to TALLER times), so their tops stay out of
   // the picture as they do on a wide screen.
-  const upright = Math.min(Math.max(1.15 / (width / height) - 1, 0), 1);
   trees.group.scale.y = 1 + upright * (TALLER - 1);
 }
 window.addEventListener('resize', resize);
@@ -133,44 +134,41 @@ window.addEventListener('pointermove', (event) => {
   arm(null); // a mouse has taken over from the finger
   setHovered(inside ? null : stoneAt(event));
 });
-canvas.addEventListener('click', (event) => {
-  // A finger's taps are dealt with below; the browser sends a click after them too.
-  if (inside || performance.now() - lastTouch < 700) return;
-  const stone = stoneAt(event);
-  setHovered(stone);
-  if (stone) window.location.hash = stone.userData.link.href;
-});
 
-// TOUCH: the first tap on a stone names it, a second tap on it goes in.
-const HOLD_MS = 450; // a press longer than this only shows the name
-let armed = null; // the stone named by the last tap
-let pressed = null; // the stone under the finger now
+// CHOOSING A STONE: press on it and let go on it. A mouse goes in at once.
+// A finger's first tap only names the stone; a second tap on it goes in.
+// Both come through these two listeners, so nothing can follow a link twice.
+const HOLD_MS = 450; // a finger held longer than this only shows the name
+let armed = null; // the stone named by the last tap of a finger
+let pressed = null; // the stone the press began on
 let pressedAt = 0;
-let lastTouch = -Infinity;
 function arm(stone) {
   armed = stone;
   caption.classList.toggle('armed', Boolean(stone)); // adds "tap again to enter" (index.html)
 }
 canvas.addEventListener('pointerdown', (event) => {
-  if (event.pointerType !== 'touch' || inside) return;
+  if (inside || event.button !== 0) return; // button 0: a finger, or the mouse's main button
   pressed = stoneAt(event);
   pressedAt = performance.now();
+  if (event.pointerType !== 'touch') return;
   if (pressed !== armed) arm(null);
   setHovered(pressed);
 });
 canvas.addEventListener('pointerup', (event) => {
-  if (event.pointerType !== 'touch') return;
-  lastTouch = performance.now();
-  if (inside || !pressed) return;
-  if (stoneAt(event) !== pressed) {
+  const stone = pressed;
+  pressed = null;
+  if (inside || !stone) return;
+  const touch = event.pointerType === 'touch';
+  if (stoneAt(event) !== stone) {
+    if (!touch) return;
     // The finger slid off the stone before lifting: put its light out.
     arm(null);
     setHovered(null);
     return;
   }
-  const held = lastTouch - pressedAt > HOLD_MS;
-  if (pressed === armed && !held) window.location.hash = pressed.userData.link.href;
-  else arm(pressed);
+  const held = performance.now() - pressedAt > HOLD_MS;
+  if (!touch || (stone === armed && !held)) window.location.hash = stone.userData.link.href;
+  else arm(stone);
 });
 // Holding a finger down must not open the browser's own menu over the scene.
 canvas.addEventListener('contextmenu', (event) => event.preventDefault());
@@ -343,7 +341,7 @@ window.forestParts = () => {
 window.forestStones = () =>
   ruins.links.map((stone) => {
     const at = stone.position.clone().project(rig.camera);
-    return { word: stone.userData.link.word, x: Math.round(((at.x + 1) / 2) * window.innerWidth), y: Math.round(((1 - at.y) / 2) * window.innerHeight) };
+    return { word: stone.userData.link.word, x: Math.round(((at.x + 1) / 2) * canvas.clientWidth), y: Math.round(((1 - at.y) / 2) * canvas.clientHeight) };
   });
 // For checking the gate: how far through the journey we are (0 forest, 1 inside).
 window.forestTravel = () => ({ inside, travel });

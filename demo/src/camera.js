@@ -37,6 +37,8 @@ export function createCamera() {
   let pitch = 0;
   let distance = CAMERA_DISTANCE;
   let push = 0; // 0 = the usual view, 1 = moved in towards the gate
+  let viewWidth = window.innerWidth; // the picture's size on the page, kept by resize()
+  let viewHeight = window.innerHeight;
 
   // Mouse position, mapped so the centre of the window is 0 and the edges
   // are -1 and +1.
@@ -44,8 +46,8 @@ export function createCamera() {
     // A finger is not a mouse: a tap would leave the view turned to one side,
     // and on a narrow screen that pushes the outer stones off the edge.
     if (event.pointerType === 'touch') return;
-    const nx = (event.clientX / window.innerWidth) * 2 - 1;
-    const ny = (event.clientY / window.innerHeight) * 2 - 1;
+    const nx = (event.clientX / viewWidth) * 2 - 1;
+    const ny = (event.clientY / viewHeight) * 2 - 1;
     targetYaw = -nx * MAX_YAW;
     targetPitch = -ny * MAX_PITCH;
   });
@@ -68,7 +70,11 @@ export function createCamera() {
     camera.rotateX(pitch * (1 - push)); // then tilt up/down
   }
 
+  // Returns how upright the screen is: 0 on a wide screen, rising to 1 on a
+  // phone held upright. main.js uses it to stretch the trees to match.
   function resize(width, height) {
+    viewWidth = width;
+    viewHeight = height;
     camera.aspect = width / height;
     // On a tall, narrow screen the picture is cropped at the sides. Stepping
     // far back would put the camera among the trees, so instead widen the
@@ -78,8 +84,10 @@ export function createCamera() {
     camera.fov = Math.min(100, (halfAngle * 2 * 180) / Math.PI);
     // On a phone held upright both happen in full, so that all four link
     // stones stay on screen.
-    distance = CAMERA_DISTANCE + Math.min(narrow - 1, 1) * 3.5;
+    const upright = Math.min(narrow - 1, 1);
+    distance = CAMERA_DISTANCE + upright * 3.5;
     camera.updateProjectionMatrix(); // must be called after changing aspect
+    return upright;
   }
 
   update(0);

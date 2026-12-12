@@ -103,11 +103,23 @@ export function createPages(onLeave) {
   // While it gives no light it is taken off the page altogether. A phone's
   // browser colours the strips above and below the page from any full-screen
   // layer it finds, even one that cannot be seen, and this one is pale.
+  // setLight is the one place that changes the light, so it is the one
+  // place that keeps this true.
   flash.hidden = true;
-  function putAway() {
-    if (getComputedStyle(flash).opacity === '0') flash.hidden = true;
+  // amount: 0 = no light, 1 = the screen is all light.
+  // fadeSeconds: how long to take getting there (0 = at once).
+  function setLight(amount, fadeSeconds = 0) {
+    if (flash.hidden) fadeSeconds = amount > 0 ? fadeSeconds : 0; // nothing lit, so nothing to fade out
+    if (amount > 0) flash.hidden = false;
+    if (fadeSeconds) flash.offsetWidth; // make the browser notice where the fade starts
+    flash.style.transition = fadeSeconds ? `opacity ${fadeSeconds}s` : 'none';
+    flash.style.opacity = amount;
+    if (!fadeSeconds && amount <= 0) flash.hidden = true;
   }
-  flash.addEventListener('transitionend', putAway);
+  // A fade down to nothing has ended.
+  flash.addEventListener('transitionend', () => {
+    if (flash.style.opacity === '0') flash.hidden = true;
+  });
   document.body.append(root, flash);
 
   function fill(section) {
@@ -145,12 +157,7 @@ export function createPages(onLeave) {
     const section = SECTIONS.find((each) => each.key === key);
     if (!section) return;
     if (!isOpen()) root.classList.toggle('instant', instantly);
-    if (!isOpen() && !instantly) {
-      flash.offsetWidth; // make the browser notice the light is on before it fades
-      flash.style.transition = 'opacity 1.2s';
-    }
-    flash.style.opacity = 0;
-    putAway(); // at once if there was no fade; otherwise when the fade ends
+    setLight(0, !isOpen() && !instantly ? 1.2 : 0); // arriving through the gate, its light fades
     root.classList.add('open');
     document.body.classList.add('reading'); // hides the forest's own labels
     fill(section);
@@ -161,20 +168,11 @@ export function createPages(onLeave) {
     document.body.classList.remove('reading');
   }
 
-  // amount: 0 = no light, 1 = the screen is all light.
-  function light(amount) {
-    flash.style.transition = 'none';
-    flash.style.opacity = amount;
-    flash.hidden = amount <= 0;
-  }
-
   // Fill the screen with light at once, then let it fade.
   function blink() {
-    light(1);
-    flash.offsetWidth;
-    flash.style.transition = 'opacity 1s';
-    flash.style.opacity = 0;
+    setLight(1);
+    setLight(0, 1);
   }
 
-  return { show, hide, light, blink, has: (key) => SECTIONS.some((each) => each.key === key), isOpen };
+  return { show, hide, light: (amount) => setLight(amount), blink, has: (key) => SECTIONS.some((each) => each.key === key), isOpen };
 }
