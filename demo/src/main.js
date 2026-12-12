@@ -43,8 +43,12 @@ import { createFawn } from './fawn.js';
 import { createPages } from './pages.js';
 import { createDungeon } from './dungeon.js';
 import { createSound } from './sound.js';
+import { keepTextures } from './keep.js';
 
 const canvas = document.getElementById('view');
+// For trying on a phone: ?bars=lvh in the address fits the scene to the
+// screen the second way (index.html). To be removed once one way is chosen.
+if (new URLSearchParams(window.location.search).get('bars') === 'lvh') document.documentElement.classList.add('bars-lvh');
 const caption = document.getElementById('caption');
 
 // antialias smooths jagged edges; we want them rough, so it stays off.
@@ -76,6 +80,8 @@ scene.add(fawn.group);
 const rig = createCamera();
 const post = createPost(renderer);
 const dungeon = createDungeon(); // the rooms behind the gate: a second scene
+// Spare copies of the painted textures, in case the graphics card loses them (keep.js).
+keepTextures(canvas, [scene, dungeon.scene]);
 
 const TALLER = 1.8;
 function resize() {
