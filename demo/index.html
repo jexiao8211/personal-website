@@ -17,10 +17,20 @@
         touch-action: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
         -webkit-user-select: none; user-select: none;
       }
-      /* A SECOND WAY TO FIT, FOR TRYING ON A PHONE (add ?bars=lvh to the address;
-         main.js): pinned to the top only, and as tall as the screen is with
-         the browser's bars tucked away (lvh). To be removed once one way is chosen. */
+      /* OTHER WAYS TO FIT, FOR TRYING ON A PHONE (add ?bars=lvh, ?bars=vh or
+         ?bars=flow to the address; main.js). To be removed once one is chosen.
+         lvh:  pinned to the top only, as tall as the screen is with the
+               browser's bars tucked away.
+         vh:   the same box (on a phone vh and lvh are equal), but the page
+               itself is made that tall too, not just the scene.
+         flow: not pinned at all. The scene is part of the page, like the text
+               of an ordinary website, and the page is as tall as the screen;
+               the page is no longer stopped from spilling past the window. */
       html.bars-lvh #view { inset: auto; top: 0; left: 0; width: 100vw; height: 100lvh; }
+      html.bars-vh, html.bars-vh body { height: 100vh; }
+      html.bars-vh #view { inset: auto; top: 0; left: 0; width: 100vw; height: 100vh; }
+      html.bars-flow, html.bars-flow body { height: 100lvh; overflow: visible; }
+      html.bars-flow #view { position: static; height: 100lvh; }
       /* env(safe-area-inset-...) is the width of a strip at an edge of the
          screen that the phone keeps for itself; the labels sit clear of them. */
       #hint {

@@ -46,9 +46,10 @@ import { createSound } from './sound.js';
 import { keepTextures } from './keep.js';
 
 const canvas = document.getElementById('view');
-// For trying on a phone: ?bars=lvh in the address fits the scene to the
-// screen the second way (index.html). To be removed once one way is chosen.
-if (new URLSearchParams(window.location.search).get('bars') === 'lvh') document.documentElement.classList.add('bars-lvh');
+// For trying on a phone: ?bars=lvh, ?bars=vh or ?bars=flow in the address fits
+// the scene to the screen another way (index.html). To be removed once one is chosen.
+const bars = new URLSearchParams(window.location.search).get('bars');
+if (['lvh', 'vh', 'flow'].includes(bars)) document.documentElement.classList.add(`bars-${bars}`);
 const caption = document.getElementById('caption');
 
 // antialias smooths jagged edges; we want them rough, so it stays off.
