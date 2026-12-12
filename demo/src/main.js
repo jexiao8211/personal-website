@@ -19,6 +19,9 @@
  * is over, a "raycaster" fires an invisible line from the camera through
  * the pointer's position and reports the nearest stone it hits. That stone
  * glows, a caption names it, and a click follows its link.
+ * A finger cannot hover, so on a touch screen the first tap on a stone does
+ * what hovering does (glow, caption, crow) and a second tap follows the link.
+ * Pressing and holding only ever shows the name.
  *
  * Each layer lives in its own file. After this one, read them in this order:
  *   ground.js -> ferns.js -> trees.js -> textures.js ->
@@ -74,12 +77,18 @@ const rig = createCamera();
 const post = createPost(renderer);
 const dungeon = createDungeon(); // the rooms behind the gate: a second scene
 
+const TALLER = 1.8;
 function resize() {
   const width = window.innerWidth;
   const height = window.innerHeight;
   rig.resize(width, height);
   dungeon.resize(width, height);
   post.resize(width, height); // this sets the canvas's own size too (see post.js)
+  // A phone held upright shows far more of what is overhead. The trees are
+  // stretched taller there (up to TALLER times), so their tops stay out of
+  // the picture as they do on a wide screen.
+  const upright = Math.min(Math.max(1.15 / (width / height) - 1, 0), 1);
+  trees.group.scale.y = 1 + upright * (TALLER - 1);
 }
 window.addEventListener('resize', resize);
 resize();
@@ -113,21 +122,58 @@ function setHovered(stone) {
 
 function stoneAt(event) {
   // The raycaster wants -1..1 with +y up; the browser gives pixels, +y down.
-  pointer.set((event.clientX / window.innerWidth) * 2 - 1, -(event.clientY / window.innerHeight) * 2 + 1);
+  const box = canvas.getBoundingClientRect();
+  pointer.set(((event.clientX - box.left) / box.width) * 2 - 1, -((event.clientY - box.top) / box.height) * 2 + 1);
   raycaster.setFromCamera(pointer, rig.camera);
   const hit = raycaster.intersectObjects(ruins.links, false)[0];
   return hit ? hit.object : null;
 }
-window.addEventListener('pointermove', (event) => setHovered(inside ? null : stoneAt(event)));
-// A tap on a phone has no hover before it, so look again at the moment of
-// the click instead of trusting the last hover.
+window.addEventListener('pointermove', (event) => {
+  if (event.pointerType === 'touch') return;
+  arm(null); // a mouse has taken over from the finger
+  setHovered(inside ? null : stoneAt(event));
+});
 canvas.addEventListener('click', (event) => {
-  if (inside) return;
+  // A finger's taps are dealt with below; the browser sends a click after them too.
+  if (inside || performance.now() - lastTouch < 700) return;
   const stone = stoneAt(event);
   setHovered(stone);
   if (stone) window.location.hash = stone.userData.link.href;
 });
 
+// TOUCH: the first tap on a stone names it, a second tap on it goes in.
+const HOLD_MS = 450; // a press longer than this only shows the name
+let armed = null; // the stone named by the last tap
+let pressed = null; // the stone under the finger now
+let pressedAt = 0;
+let lastTouch = -Infinity;
+function arm(stone) {
+  armed = stone;
+  caption.classList.toggle('armed', Boolean(stone)); // adds "tap again to enter" (index.html)
+}
+canvas.addEventListener('pointerdown', (event) => {
+  if (event.pointerType !== 'touch' || inside) return;
+  pressed = stoneAt(event);
+  pressedAt = performance.now();
+  if (pressed !== armed) arm(null);
+  setHovered(pressed);
+});
+canvas.addEventListener('pointerup', (event) => {
+  if (event.pointerType !== 'touch') return;
+  lastTouch = performance.now();
+  if (inside || !pressed) return;
+  if (stoneAt(event) !== pressed) {
+    // The finger slid off the stone before lifting: put its light out.
+    arm(null);
+    setHovered(null);
+    return;
+  }
+  const held = lastTouch - pressedAt > HOLD_MS;
+  if (pressed === armed && !held) window.location.hash = pressed.userData.link.href;
+  else arm(pressed);
+});
+// Holding a finger down must not open the browser's own menu over the scene.
+canvas.addEventListener('contextmenu', (event) => event.preventDefault());
 
 // THE GATE: choosing a stone lights the signs on the ruin's doorway, sinks
 // its door into the floor, and then opens the section pages (pages.js), laid over the dungeon (dungeon.js).
@@ -148,7 +194,10 @@ const AT_REST = 0.3;
 function route(instantly) {
   const key = window.location.hash.slice(1).toLowerCase();
   inside = pages.has(key) ? key : null;
-  if (inside) setHovered(null);
+  if (inside) {
+    setHovered(null);
+    arm(null);
+  }
   const jump = instantly || reducedMotion.matches;
   if (jump) travel = inside ? 1 : 0;
   // Already below: walk to the new page's room. Still outside: be standing in it on arrival.
@@ -263,8 +312,9 @@ renderer.setAnimationLoop((timestamp) => {
 
 // F switches the soft 448-line picture on and off.
 const hint = document.getElementById('hint');
+const noKeys = window.matchMedia('(hover: none)'); // a phone or tablet: no keyboard to press F or M on
 function showSoft() {
-  hint.textContent = `F: 480-line picture ${post.isSoft() ? 'on' : 'off'} · M: sound`;
+  hint.textContent = noKeys.matches ? 'tap a stone' : `F: 480-line picture ${post.isSoft() ? 'on' : 'off'} · M: sound`;
 }
 window.addEventListener('keydown', (event) => {
   if (event.key.toLowerCase() !== 'f') return;
@@ -289,6 +339,12 @@ window.forestParts = () => {
   };
   return { ruinAndStones: count(ruins.group), crow: count(crow.group), fawn: count(fawn.group) };
 };
+// Where each link stone is on screen, in pixels (for checking taps and the framing).
+window.forestStones = () =>
+  ruins.links.map((stone) => {
+    const at = stone.position.clone().project(rig.camera);
+    return { word: stone.userData.link.word, x: Math.round(((at.x + 1) / 2) * window.innerWidth), y: Math.round(((1 - at.y) / 2) * window.innerHeight) };
+  });
 // For checking the gate: how far through the journey we are (0 forest, 1 inside).
 window.forestTravel = () => ({ inside, travel });
 // Is anything sounding? Gives the loudest value heard in a short listen.

@@ -100,6 +100,14 @@ export function createPages(onLeave) {
   root.append(bar, main);
   const flash = make('div'); // the gate's light, over everything
   flash.id = 'gate-light';
+  // While it gives no light it is taken off the page altogether. A phone's
+  // browser colours the strips above and below the page from any full-screen
+  // layer it finds, even one that cannot be seen, and this one is pale.
+  flash.hidden = true;
+  function putAway() {
+    if (getComputedStyle(flash).opacity === '0') flash.hidden = true;
+  }
+  flash.addEventListener('transitionend', putAway);
   document.body.append(root, flash);
 
   function fill(section) {
@@ -142,6 +150,7 @@ export function createPages(onLeave) {
       flash.style.transition = 'opacity 1.2s';
     }
     flash.style.opacity = 0;
+    putAway(); // at once if there was no fade; otherwise when the fade ends
     root.classList.add('open');
     document.body.classList.add('reading'); // hides the forest's own labels
     fill(section);
@@ -156,6 +165,7 @@ export function createPages(onLeave) {
   function light(amount) {
     flash.style.transition = 'none';
     flash.style.opacity = amount;
+    flash.hidden = amount <= 0;
   }
 
   // Fill the screen with light at once, then let it fade.

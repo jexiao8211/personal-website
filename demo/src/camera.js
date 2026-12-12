@@ -41,6 +41,9 @@ export function createCamera() {
   // Mouse position, mapped so the centre of the window is 0 and the edges
   // are -1 and +1.
   window.addEventListener('pointermove', (event) => {
+    // A finger is not a mouse: a tap would leave the view turned to one side,
+    // and on a narrow screen that pushes the outer stones off the edge.
+    if (event.pointerType === 'touch') return;
     const nx = (event.clientX / window.innerWidth) * 2 - 1;
     const ny = (event.clientY / window.innerHeight) * 2 - 1;
     targetYaw = -nx * MAX_YAW;
@@ -72,8 +75,10 @@ export function createCamera() {
     // lens (up to a point) and step back only a little.
     const narrow = Math.max(1, 1.15 / camera.aspect);
     const halfAngle = Math.atan(Math.tan((55 / 2) * (Math.PI / 180)) * narrow);
-    camera.fov = Math.min(92, (halfAngle * 2 * 180) / Math.PI);
-    distance = CAMERA_DISTANCE + Math.min(narrow - 1, 1) * 1.5;
+    camera.fov = Math.min(100, (halfAngle * 2 * 180) / Math.PI);
+    // On a phone held upright both happen in full, so that all four link
+    // stones stay on screen.
+    distance = CAMERA_DISTANCE + Math.min(narrow - 1, 1) * 3.5;
     camera.updateProjectionMatrix(); // must be called after changing aspect
   }
 
