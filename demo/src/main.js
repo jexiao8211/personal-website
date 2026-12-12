@@ -178,7 +178,11 @@ canvas.addEventListener('pointerup', (event) => {
 });
 // The browser took the press away (a system gesture, say): forget it.
 canvas.addEventListener('pointercancel', (event) => {
-  if (event.pointerId === pressedBy) pressed = null;
+  if (event.pointerId !== pressedBy) return;
+  pressed = null;
+  if (event.pointerType !== 'touch') return;
+  arm(null); // no lift of the finger will come to put the stone's light out
+  setHovered(null);
 });
 // Holding a finger down must not open the browser's own menu over the scene.
 canvas.addEventListener('contextmenu', (event) => event.preventDefault());

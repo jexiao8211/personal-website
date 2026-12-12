@@ -162,12 +162,14 @@ export function createPages(onLeave) {
     if (!isOpen()) setLight(0, instantly ? 0 : 1.2);
     root.classList.add('open');
     document.body.classList.add('reading'); // hides the forest's own labels
+    document.documentElement.classList.add('reading'); // and darkens the page's own colour
     fill(section);
   }
   function hide(instantly = false) {
     root.classList.toggle('instant', instantly);
     root.classList.remove('open');
     document.body.classList.remove('reading');
+    document.documentElement.classList.remove('reading');
   }
 
   // Fill the screen with light at once, then let it fade.

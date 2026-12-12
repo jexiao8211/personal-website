@@ -12,8 +12,7 @@
 /* While a page is open the forest's own labels are put away. */
 body.reading #hint, body.reading #caption, body.reading #to-menu { visibility: hidden; }
 /* Below ground the page's own colour is dark, so a phone's browser bars are too. */
-body.reading { background: #2b332e; }
-html:has(body.reading) { background: #2b332e; } /* its own rule: a browser without :has() skips only this one */
+html.reading, body.reading { background: #2b332e; }
 
 #pages {
   position: fixed;
@@ -90,7 +89,6 @@ html:has(body.reading) { background: #2b332e; } /* its own rule: a browser witho
   #pages main { padding: 36px 18px 96px; }
   #pages h1 { font-size: 32px; letter-spacing: 0.2em; }
   #pages .lede { margin-bottom: 30px; }
-  #pages article { padding: 18px 18px 18px 22px; }
 }
 
 /* In between (a phone on its side, a small tablet): one row, set tighter. */
@@ -109,6 +107,11 @@ html:has(body.reading) { background: #2b332e; } /* its own rule: a browser witho
   background: rgba(27, 35, 30, 0.74);
   border: 1px solid var(--line);
   clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+}
+/* On a phone, less room is spent on the pane's edges. (Kept below the rule
+   above: of two rules of equal weight, the later one wins.) */
+@media (max-width: 760px) {
+  #pages article { padding: 18px 18px 18px 22px; }
 }
 #pages article::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--stone); opacity: 0.55; }
 #pages article:hover::before { background: var(--glow); opacity: 1; box-shadow: 0 0 14px var(--glow); }
