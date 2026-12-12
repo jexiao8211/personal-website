@@ -157,7 +157,9 @@ export function createPages(onLeave) {
     const section = SECTIONS.find((each) => each.key === key);
     if (!section) return;
     if (!isOpen()) root.classList.toggle('instant', instantly);
-    setLight(0, !isOpen() && !instantly ? 1.2 : 0); // arriving through the gate, its light fades
+    // Arriving through the gate, its light fades. Moving between pages
+    // leaves the light alone, in case that fade is still running.
+    if (!isOpen()) setLight(0, instantly ? 0 : 1.2);
     root.classList.add('open');
     document.body.classList.add('reading'); // hides the forest's own labels
     fill(section);

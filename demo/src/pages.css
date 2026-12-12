@@ -12,7 +12,8 @@
 /* While a page is open the forest's own labels are put away. */
 body.reading #hint, body.reading #caption, body.reading #to-menu { visibility: hidden; }
 /* Below ground the page's own colour is dark, so a phone's browser bars are too. */
-html:has(body.reading), body.reading { background: #2b332e; }
+body.reading { background: #2b332e; }
+html:has(body.reading) { background: #2b332e; } /* its own rule: a browser without :has() skips only this one */
 
 #pages {
   position: fixed;
@@ -93,7 +94,7 @@ html:has(body.reading), body.reading { background: #2b332e; }
 }
 
 /* In between (a phone on its side, a small tablet): one row, set tighter. */
-@media (min-width: 761px) and (max-width: 1000px) {
+@media (min-width: 760.01px) and (max-width: 1000px) {
   #pages nav { flex-wrap: nowrap; gap: 0; padding: 0 10px; }
   #pages nav a, #pages nav .name { gap: 7px; padding: 6px 9px; font-size: 12px; letter-spacing: 0.14em; white-space: nowrap; }
   #pages nav .name { letter-spacing: 0.22em; }

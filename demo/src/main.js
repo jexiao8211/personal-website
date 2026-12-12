@@ -141,20 +141,26 @@ window.addEventListener('pointermove', (event) => {
 const HOLD_MS = 450; // a finger held longer than this only shows the name
 let armed = null; // the stone named by the last tap of a finger
 let pressed = null; // the stone the press began on
+let pressedBy = null; // which finger or mouse began it (the browser numbers each one)
 let pressedAt = 0;
 function arm(stone) {
   armed = stone;
   caption.classList.toggle('armed', Boolean(stone)); // adds "tap again to enter" (index.html)
 }
 canvas.addEventListener('pointerdown', (event) => {
-  if (inside || event.button !== 0) return; // button 0: a finger, or the mouse's main button
+  // Only the first finger down, or the mouse's main button (button 0), can choose.
+  if (!event.isPrimary) return;
+  pressed = null;
+  if (inside || event.button !== 0) return;
   pressed = stoneAt(event);
+  pressedBy = event.pointerId;
   pressedAt = performance.now();
   if (event.pointerType !== 'touch') return;
   if (pressed !== armed) arm(null);
   setHovered(pressed);
 });
 canvas.addEventListener('pointerup', (event) => {
+  if (event.pointerId !== pressedBy || event.button !== 0) return;
   const stone = pressed;
   pressed = null;
   if (inside || !stone) return;
@@ -169,6 +175,10 @@ canvas.addEventListener('pointerup', (event) => {
   const held = performance.now() - pressedAt > HOLD_MS;
   if (!touch || (stone === armed && !held)) window.location.hash = stone.userData.link.href;
   else arm(stone);
+});
+// The browser took the press away (a system gesture, say): forget it.
+canvas.addEventListener('pointercancel', (event) => {
+  if (event.pointerId === pressedBy) pressed = null;
 });
 // Holding a finger down must not open the browser's own menu over the scene.
 canvas.addEventListener('contextmenu', (event) => event.preventDefault());
