@@ -41,7 +41,12 @@ html.reading, body.reading { background: #2b332e; }
   flex-wrap: wrap;
   align-items: stretch;
   gap: 4px;
-  padding: 0 20px;
+  /* On a phone the page reaches behind the clock (and, with the phone on its
+     side, behind the notch). env(safe-area-inset-...) is the width of each
+     such strip: the bar's stone fills them and its contents start inside.
+     --side is the bar's own side padding, set again for narrower screens. */
+  --side: 20px;
+  padding: env(safe-area-inset-top, 0px) calc(var(--side) + env(safe-area-inset-right, 0px)) 0 calc(var(--side) + env(safe-area-inset-left, 0px));
   background-color: #7f8578;
   background-blend-mode: multiply;
   background-size: 192px; /* a 48-pixel picture stretched to 192: soft, like the scene */
@@ -69,7 +74,7 @@ html.reading, body.reading { background: #2b332e; }
 #pages nav a.here canvas { opacity: 1; filter: blur(0.6px) brightness(1.4) drop-shadow(0 0 4px var(--glow)); }
 #pages nav .out { letter-spacing: 0.08em; text-transform: none; font-style: italic; }
 
-#pages main { max-width: 760px; margin: 0 auto; padding: 64px 24px 120px; }
+#pages main { max-width: 760px; margin: 0 auto; padding: 64px max(24px, env(safe-area-inset-right, 0px)) 120px max(24px, env(safe-area-inset-left, 0px)); }
 #pages h1 { margin: 0 0 6px; font-size: 44px; font-weight: normal; letter-spacing: 0.28em; text-transform: uppercase; text-shadow: 0 2px 18px rgba(20, 26, 22, 0.6); outline: none; }
 #pages .lede { margin: 0 0 44px; max-width: 52ch; text-shadow: 0 1px 8px rgba(20, 26, 22, 0.7); }
 
@@ -81,7 +86,7 @@ html.reading, body.reading { background: #2b332e; }
 /* On a phone the bar is two tidy rows: the name and the way out, then the
    four signs side by side, each with its word beneath. */
 @media (max-width: 760px) {
-  #pages nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; padding: 0 6px; }
+  #pages nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; --side: 6px; }
   #pages nav .name { grid-row: 1; grid-column: 1 / 4; margin: 0; padding: 12px 10px 6px; font-size: 12px; }
   #pages nav .out { grid-row: 1; grid-column: 4; justify-content: flex-end; margin: 0; padding: 12px 10px 6px; white-space: nowrap; }
   #pages nav a:not(.out) { flex-direction: column; justify-content: center; gap: 5px; padding: 4px 0 9px; font-size: 10px; letter-spacing: 0.14em; }
@@ -93,7 +98,7 @@ html.reading, body.reading { background: #2b332e; }
 
 /* In between (a phone on its side, a small tablet): one row, set tighter. */
 @media (min-width: 760.01px) and (max-width: 1000px) {
-  #pages nav { flex-wrap: nowrap; gap: 0; padding: 0 10px; }
+  #pages nav { flex-wrap: nowrap; gap: 0; --side: 10px; }
   #pages nav a, #pages nav .name { gap: 7px; padding: 6px 9px; font-size: 12px; letter-spacing: 0.14em; white-space: nowrap; }
   #pages nav .name { letter-spacing: 0.22em; }
   #pages nav canvas { width: 28px; height: 28px; }
