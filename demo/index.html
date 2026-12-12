@@ -20,15 +20,14 @@
          shows behind its own bars what is part of the page, like the text of
          an ordinary website; anything pinned to the screen is cut off at the
          bars. So here the scene is not pinned: it is the page. lvh is the
-         height of the screen with the browser's bars tucked away. --below is
-         a little extra, because the page starts under the clock and would
-         otherwise stop short of the foot of the screen (try another amount
-         with ?below=80 in the address; main.js). The page may now be taller
-         than the window, so its scrollbar is hidden. */
+         height of the screen with the browser's bars tucked away. The 64px
+         is a little extra, because the page starts under the clock and would
+         otherwise stop short of the foot of the screen. The page may now be
+         taller than the window, so its scrollbar is hidden. */
       @media (hover: none) and (pointer: coarse) {
         html, body { height: auto; overflow: visible; scrollbar-width: none; }
         html::-webkit-scrollbar { display: none; }
-        #view { position: static; height: calc(100lvh + var(--below, 64px)); }
+        #view { position: static; height: calc(100lvh + 64px); }
       }
       /* env(safe-area-inset-...) is the width of a strip at an edge of the
          screen that the phone keeps for itself; the labels sit clear of them. */
