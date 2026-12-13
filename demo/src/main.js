@@ -46,11 +46,6 @@ import { createSound } from './sound.js';
 import { keepTextures } from './keep.js';
 
 const canvas = document.getElementById('view');
-// For tuning on a phone: ?below=80 in the address sets how far (in pixels)
-// the scene runs past the foot of the screen (index.html). To be removed
-// once the right amount is known.
-const below = new URLSearchParams(window.location.search).get('below');
-if (/^\d{1,3}$/.test(below)) document.documentElement.style.setProperty('--below', `${below}px`);
 const caption = document.getElementById('caption');
 
 // antialias smooths jagged edges; we want them rough, so it stays off.
