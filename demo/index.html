@@ -2,68 +2,15 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <!-- viewport-fit=cover: on a phone, let the page reach behind the browser's
-         own bars and the clock, instead of stopping short of them. -->
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Jerry Xiao · datafawn</title>
-    <style>
-      html, body { margin: 0; height: 100%; overflow: hidden; background: #b1bdb9; }
-      /* The scene is pinned to all four edges of the window. */
-      #view {
-        display: block; position: fixed; inset: 0; width: 100%; height: 100%;
-        /* A finger on the scene must not scroll or zoom the page, open the
-           browser's press-and-hold menu or flash a grey box over the canvas. */
-        touch-action: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
-        -webkit-user-select: none; user-select: none;
-      }
-      /* ON A PHONE (a touch screen with no mouse). A phone's browser only
-         shows behind its own bars what is part of the page, like the text of
-         an ordinary website; anything pinned to the screen is cut off at the
-         bars. So here the scene is not pinned: it is the page. lvh is the
-         height of the screen with the browser's bars tucked away. The 64px
-         is a little extra, because the page starts under the clock and would
-         otherwise stop short of the foot of the screen. The page may now be
-         taller than the window, so its scrollbar is hidden. */
-      @media (hover: none) and (pointer: coarse) {
-        html, body { height: auto; overflow: visible; scrollbar-width: none; }
-        html::-webkit-scrollbar { display: none; }
-        #view { position: static; height: calc(100lvh + 64px); }
-      }
-      /* env(safe-area-inset-...) is the width of a strip at an edge of the
-         screen that the phone keeps for itself; the labels sit clear of them. */
-      #hint {
-        position: fixed; left: calc(12px + env(safe-area-inset-left, 0px)); bottom: calc(10px + env(safe-area-inset-bottom, 0px)); margin: 0;
-        font: 11px/1.2 ui-monospace, Consolas, monospace;
-        letter-spacing: 0.04em; color: #dfe6d8; opacity: 0.5;
-        pointer-events: none; user-select: none;
-      }
-      #caption {
-        position: fixed; left: 50%; bottom: calc(9vh + env(safe-area-inset-bottom, 0px)); margin: 0; transform: translateX(-50%);
-        font: 15px/1 Georgia, 'Times New Roman', serif; letter-spacing: 0.42em; text-transform: uppercase;
-        color: #e6ecdc; text-shadow: 0 1px 6px #10140c; opacity: 0; transition: opacity 0.4s;
-        pointer-events: none; user-select: none; text-align: center; white-space: nowrap;
-      }
-      #caption.on { opacity: 0.9; }
-      /* On a touch screen, after the first tap on a stone (main.js). */
-      #caption.armed::after {
-        content: 'tap again to enter'; display: block; margin-top: 12px;
-        font: 11px/1 ui-monospace, Consolas, monospace; letter-spacing: 0.08em; text-transform: none; opacity: 0.8;
-      }
-      #sound {
-        position: fixed; right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(8px + env(safe-area-inset-bottom, 0px)); z-index: 12; padding: 2px 4px;
-        font: 11px/1.2 ui-monospace, Consolas, monospace; letter-spacing: 0.04em;
-        color: #dfe6d8; background: none; border: 0; opacity: 0.7; cursor: pointer;
-        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
-      }
-      #sound:hover, #sound:focus-visible { opacity: 1; text-decoration: underline; }
-      @media (prefers-reduced-motion: reduce) { #caption { transition: none; } }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Jerry Xiao · Product engineer</title>
+    <meta name="description" content="Jerry Xiao, product engineer in Nashville, TN: work, projects and contact." />
   </head>
   <body>
-    <canvas id="view"></canvas>
-    <p id="caption" aria-live="polite"></p>
-    <p id="hint"></p>
-    <button id="sound" type="button" aria-pressed="false">sound: off</button>
-    <script type="module" src="/src/main.js"></script>
+    <!-- The simple page: the site's default. Every word comes from
+         src/content.js; src/simple.js lays it out. The 3D forest is
+         forest.html, linked from the top of this page. -->
+    <div id="page"></div>
+    <script type="module" src="/src/simple.js"></script>
   </body>
 </html>
