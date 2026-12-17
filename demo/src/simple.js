@@ -1,17 +1,22 @@
 /*
  * simple.js — the simple page (index.html), the site's default.
  *
- * One plain, quick-to-read page: name, links, a short intro, then Work,
- * Projects, Skills and About. Built from content.js, the same words the
- * forest's pages use, so there is still only one file to edit.
+ * One quick-to-read page. At the top: name and role, where to find me,
+ * one picture (grain.js) and a three-column index. Below, in a narrower
+ * column: the intro, then Work, Projects, Skills and About in full.
+ * Built from content.js, the same words the forest's pages use, so
+ * there is still only one file to edit.
  *
- * The forest (forest.html) is the other mode, linked at the top.
+ * The forest (forest.html) is the other mode, linked from the index.
  * An old link such as /#work lands on that section of this page.
  */
 
-import '@fontsource/cinzel/500.css';
+import '@fontsource/cinzel/latin-500.css';
+import '@fontsource/inter/latin-400.css';
+import '@fontsource/inter/latin-600.css';
 import './simple.css';
 import { NAME, ROLE, INTRO, SKILLS, SECTIONS } from './content.js';
+import { mountGrain } from './grain.js';
 
 function make(tag, className, text) {
   const element = document.createElement(tag);
@@ -54,105 +59,117 @@ function link(label, address) {
   return a;
 }
 
-// A low row of pines, the forest's one appearance on this page.
-function treeline() {
-  const ns = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(ns, 'svg');
-  svg.setAttribute('viewBox', '0 0 720 40');
-  svg.setAttribute('preserveAspectRatio', 'none');
-  svg.setAttribute('aria-hidden', 'true');
-  svg.classList.add('treeline');
-  let x = -6;
-  let seed = 7;
-  const next = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
-  while (x < 726) {
-    const w = 14 + next() * 14; // half-width of the lower tier
-    const h = 18 + next() * 18;
-    const mid = x + w;
-    // A pine: a wide lower tier and a narrower upper one.
-    const tree = document.createElementNS(ns, 'path');
-    tree.setAttribute('d', `M${x} 40 L${mid} ${40 - h * 0.7} L${x + 2 * w} 40 Z M${mid - w * 0.7} ${40 - h * 0.45} L${mid} ${40 - h} L${mid + w * 0.7} ${40 - h * 0.45} Z`);
-    svg.append(tree);
-    x += w * (1.1 + next() * 1.6);
-  }
-  return svg;
+const INDEX_PROJECTS = 4; // how many projects the index at the top lists
+const page = document.getElementById('page');
+const find = (key) => SECTIONS.find((section) => section.key === key);
+const forestLink = (label, className) => {
+  const a = make('a', className, label);
+  a.href = './forest.html';
+  return a;
+};
+const jump = (label, key) => {
+  const a = make('a', '', label);
+  a.href = `#${key}`;
+  return a;
+};
+// 'Role · place · dates' -> ['Role · place', 'dates']
+function splitDates(under = '') {
+  const parts = under.split(' · ');
+  const dates = parts.length > 1 ? parts.pop() : '';
+  return [parts.join(' · '), dates];
 }
 
-const page = document.getElementById('page');
-
-// Header: name, role, links, and the way into the forest.
-const header = make('header');
-const top = make('div', 'top');
+// Top: name and role on the left, where to find me on the right.
+const header = make('header', 'top');
+header.id = 'contact';
 const names = make('div');
-names.append(make('h1', '', NAME), make('p', 'role', ROLE));
-const forest = make('a', 'forest', 'Enter the forest →');
-forest.href = './forest.html';
-forest.title = 'The same site as a small 3D forest';
-top.append(names, forest);
+names.append(make('h1', 'name', NAME), make('p', 'role', ROLE));
+const contact = make('p', 'find', 'Find me on ');
+const places = find('contact').rows;
+places.forEach(([label, address], i) => {
+  if (i) contact.append(i === places.length - 1 ? ' or ' : ', ');
+  contact.append(link(label, address));
+});
+header.append(names, contact);
 
-const contact = SECTIONS.find((section) => section.key === 'contact');
-const links = make('nav', 'links');
-links.setAttribute('aria-label', 'Contact');
-for (const [label, address] of contact.rows) links.append(link(label, address));
+// The picture: a cloud of grains (grain.js). It is decoration, so screen readers skip it.
+const picture = make('canvas', 'grain');
+picture.setAttribute('aria-hidden', 'true');
 
-header.append(top, links, linked('p', 'intro', INTRO), treeline());
-page.append(header);
+// The index: three short columns of links into the page below.
+const index = make('nav', 'index');
+index.setAttribute('aria-label', 'On this page');
+function column(title, items) {
+  const div = make('div');
+  const list = make('ul');
+  for (const item of items) {
+    const li = make('li');
+    li.append(...item);
+    list.append(li);
+  }
+  div.append(make('h2', '', title), list);
+  index.append(div);
+  return div;
+}
+const work = find('work');
+const projects = find('projects');
+const about = find('about');
+column(work.name, work.rows.map(([name, , , under]) => [jump(name, 'work'), ' ', make('span', '', splitDates(under)[1])]));
+column(projects.name, projects.rows.slice(0, INDEX_PROJECTS).map(([name]) => [jump(name, 'projects')]));
+column('Elsewhere', [[jump('Skills', 'skills')], [jump(about.name, 'about')]]).append(forestLink('Enter the forest →', 'enter'));
 
-// Sections: Work, Projects, then Skills, then About. Contact is the links above.
-const main = make('main');
+// The body: everything in full, in a narrower column.
+const main = make('main', 'body');
+main.append(linked('p', 'intro', INTRO));
 function section(key, title) {
   const element = make('section');
   element.id = key;
-  element.append(make('h2', '', title));
+  element.append(make('h2', 'label', title));
   main.append(element);
   return element;
 }
-
-for (const each of SECTIONS) {
-  if (each.key === 'contact') continue;
-  const element = section(each.key, each.name);
-  for (const [name, words, tags, under, address] of each.rows) {
-    let small = tags;
-    const entry = make('article');
-    const head = make('div', 'head');
-    head.append(make('h3', '', name));
-    if (under) {
-      // 'Role · place · dates': the dates go to the right.
-      const parts = under.split(' · ');
-      const dates = parts.length > 1 ? parts.pop() : '';
-      head.append(make('span', 'role', parts.join(' · ')));
-      if (dates) head.append(make('span', 'when', dates));
-    } else if (small && !Array.isArray(words) && /^\d{4}$/.test(small)) {
-      head.append(make('span', 'when', small));
-      small = '';
-    }
-    entry.append(head);
-    if (Array.isArray(words)) {
-      const list = make('ul');
-      for (const point of words) list.append(linked('li', '', point));
-      entry.append(list);
-    } else {
-      entry.append(linked('p', '', words));
-    }
-    if (small) entry.append(linked('div', 'tags', small));
-    if (address) entry.append(linked('div', 'address', address));
-    element.append(entry);
-  }
-  if (each.key === 'projects') {
-    const skills = section('skills', 'Skills');
-    const list = make('dl');
-    for (const [group, items] of SKILLS) list.append(make('dt', '', group), make('dd', '', items));
-    skills.append(list);
-  }
+function row(left, right) {
+  const div = make('div', 'row');
+  div.append(left, make('span', 'when', right));
+  return div;
 }
-page.append(main);
+
+const workSection = section('work', work.name);
+for (const [name, points, tags, under] of work.rows) {
+  const [role, dates] = splitDates(under);
+  const job = make('article', 'job');
+  // content.js allows a job's words to be one sentence instead of a list of points.
+  const list = make('ul', 'points');
+  for (const point of [points].flat()) list.append(linked('li', '', point));
+  job.append(row(make('h3', '', name), dates), make('p', 'title', role), list, make('p', 'tags', tags));
+  workSection.append(job);
+}
+
+const projectSection = section('projects', projects.name);
+for (const [name, words, tags, , address] of projects.rows) {
+  const entry = make('article', 'entry');
+  const title = make('h3');
+  title.append(address ? link(name, address) : name);
+  entry.append(row(title, tags), linked('p', '', words));
+  projectSection.append(entry);
+}
+
+const skills = make('dl', 'skills');
+for (const [group, items] of SKILLS) skills.append(make('dt', '', group), make('dd', '', items));
+section('skills', 'Skills').append(skills);
+
+const aboutSection = section('about', about.name);
+for (const [name, words, small] of about.rows) {
+  const entry = make('article', 'entry');
+  entry.append(row(make('h3', '', name), small), linked('p', '', words));
+  aboutSection.append(entry);
+}
 
 const footer = make('footer');
-footer.append(document.createTextNode('© ' + new Date().getFullYear() + ' ' + NAME + ' · '));
-const again = make('a', '', 'Enter the forest');
-again.href = './forest.html';
-footer.append(again);
-page.append(footer);
+footer.append(`© ${new Date().getFullYear()} ${NAME} · `, forestLink('Enter the forest'));
+
+page.append(header, picture, index, main, footer);
+mountGrain(picture).catch(() => {}); // the picture is decoration: if it cannot load, the page is complete without it
 
 // An old forest link such as /#work: go to that section.
 const key = window.location.hash.slice(1).toLowerCase();
