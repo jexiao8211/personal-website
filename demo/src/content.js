@@ -38,13 +38,13 @@ export const SKILLS = [
 export const SECTIONS = [
   { key: 'work', name: 'Work', lede: "Founding engineer at a healthcare scheduling startup, and before that quant analytics at KeyBank.", rows: [
     ["Describe", [
-      "Built scheduling engine from scratch: fairness-weighted constraint optimization in Python and Rust on AWS, driven by a patient-demand forecast; cut a month's schedule generation from up to 8 hours in clients' previous software to **under 10 minutes**",
-      "Led in-person pilots with 6 physician groups through renewal, as the main contact for each group's C-suite executives: scheduling time down **70–85%**, provider complaints 4–5 a quarter to **zero**; clients rated its fairness 10/10, vs. 5/10 for their previous software",
-      "Developed hourly, per-site patient-demand forecast, cut its error by **33%** in backtests, and shipped staffing and cost-forecast features built on it; optimized schedules saved one client **$42k a month** in staffing costs",
+      "Built scheduling engine from scratch (fairness-weighted constraint optimization in Python and Rust on AWS) that generates a month's schedule in **under 10 minutes**, vs. up to 8 hours in clients' previous software",
+      "Led in-person pilots with 6 physician groups through renewal as main contact for their C-suite executives: scheduling time down **70–85%**, provider complaints 4–5 a quarter to **zero**, fairness rated 10/10 vs. 5/10 for their old software",
+      "Built hourly patient-demand forecast (**33%** lower error) that drives staffing; optimized schedules saved one client **$42k a month**",
       "Shipped web and iOS/Android features to **500+ clinicians**: availability, holidays, payroll, push notifications",
-      "Designed many of the platform's core flows directly with clients, from mockups to shipped: navigation, scheduling editor, forecasting, shift templates, provider rules, reports, shift marketplace and clinician mobile app",
-      "Led scheduling's migration from per-client monoliths (3 codebases, 11 AWS stacks) to **multi-tenant service-oriented architecture**: monorepo of independently deployed and scaled services (ECS Fargate, CDK) built to serve any number of clients",
-      "Built team's AI development harness, adopted as team standard: code-review and UX-review agents, automated QA that records each change on stage data, pre-merge gates and deploy automation; used it to personally merge **1,100+ PRs** in 9 months",
+      "Designed core flows with clients, from mockups to shipped: scheduling editor, forecasting, shift marketplace, reports, mobile app",
+      "Led scheduling's migration from per-client monoliths (3 codebases, 11 AWS stacks) to one **multi-tenant platform** of independently deployed and scaled services (ECS Fargate, CDK) that can serve any number of clients",
+      "Built team's standard AI development harness: code-review and UX-review agents, automated QA that screen-records every change, pre-merge gates and deploy automation; used it to personally merge **1,100+ PRs** in 9 months",
       "Owned product for 6-person scheduling team: roadmap, specs, sprint planning, weekly 1:1s",
     ], "Python · Rust · TypeScript · React Native · PostgreSQL · AWS · Claude Code", "Founding Engineer, Product & ML · healthcare scheduling startup · Jan–Dec 2026"],
     ["KeyBank", [
