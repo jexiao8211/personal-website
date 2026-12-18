@@ -20,7 +20,7 @@ import { smooth, makeWanderer } from './attractors.js';
 const CELL = 1.35; // CSS pixels across one grid cell
 const DENSITY = 0.095; // walkers per cell of the patch they live in
 const ROUNDS_A_SECOND = 180; // how many times the walkers move in a second, whatever the screen's frame rate
-const ROUNDS_MOST = 9; // the most in one step, so a long gap between frames is not made up all at once
+const ROUNDS_MOST = 6; // the most in one step: below 30 frames a second the network slows rather than make a slow device slower still
 const EDGE = 2; // how strongly walkers are put off leaving the patch
 const FOOD = 10; // food points
 const SCENT = 0.22; // how much scent a food point adds to a cell each round
