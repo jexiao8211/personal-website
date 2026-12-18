@@ -21,6 +21,20 @@
 
 export const NAME = 'Jerry Xiao'; // shown at the left of the bar
 
+// THE SIMPLE PAGE (index.html, the default). It shows the same Work,
+// Projects and About entries below, plus these:
+//   ROLE    the line under the name
+//   INTRO   the short paragraph at the top
+//   SKILLS  one line per group: ['Group', 'skill, skill, skill']
+export const ROLE = 'Product engineer · Nashville, TN';
+export const INTRO = "I build products end to end, from client calls to architecture, code and UX. Most recently I was a founding engineer at a healthcare scheduling startup. I owned product for the six-person team, designed many of the platform's core features directly with clients, and shipped them on web and mobile. I also built the scheduling engine, which cut a month's schedule from 8 hours to under 10 minutes, and ran pilots with six physician groups that cut their scheduling time by 70–85%. I'm looking for product or forward-deployed engineering roles on teams that ship quickly and care about craft.";
+export const SKILLS = [
+  ['Languages', 'Python, TypeScript, SQL, Rust, Scala'],
+  ['Frameworks & data', 'React, React Native (Expo), FastAPI, PostgreSQL, BigQuery, Spark, Airflow, Docker, AWS, GCP, OCI, Git'],
+  ['AI & optimization', 'Claude Code (team plugins and skills), Claude Agent SDK, Anthropic API, PyTorch, scikit-learn, pandas, constraint optimization, local search, time-series forecasting'],
+  ['Product & UX', 'UX specs and mockups, accessibility, roadmapping, sprint planning, client discovery and pilots'],
+];
+
 export const SECTIONS = [
   { key: 'work', name: 'Work', lede: "Founding engineer at a healthcare scheduling startup, and before that quant analytics at KeyBank.", rows: [
     ["Describe", [
@@ -43,7 +57,7 @@ export const SECTIONS = [
   { key: 'projects', name: 'Projects', lede: 'Things I build on my own time.', rows: [
     ["Room Planner", "Web app where Claude turns 1–3 photos of a room into an editable 3D model, then finds real products in chat and previews them at true scale.", "2026 · React · Three.js · TypeScript · Claude Agent SDK · Playwright", "", "github.com/jexiao8211/room-planner"],
     ["CareLoop", "AI voice agent that calls patients after discharge in English or Spanish, teaches the care plan and flags problems to the care team; led the spec and pitch, built the demo integration.", "Oracle HackTN 2026 · FastAPI · OCI Generative AI", "", "github.com/jexiao8211/careloop"],
-    ["Personal website", "This site: a small foggy forest drawn in 3D in the browser, early-2000s console style, with every shape and texture made in code.", "2026 · three.js · Vite", "", "github.com/jexiao8211/personal-website"],
+    ["Personal website", "This site's forest mode: a small foggy forest drawn in 3D in the browser, early-2000s console style, with every shape and texture made in code.", "2026 · three.js · Vite", "", "github.com/jexiao8211/personal-website"],
     ["Quadrophonic", "Modular pipeline that turns animal videos into music by tracking each paw with pretrained pose-estimation models and playing a note on every footstep, pitched by speed.", "2025 · Python · PyTorch · DeepLabCut", "", "github.com/jexiao8211/quadrophonic"],
     ["Seraphany Archive", "Vintage-clothing storefront built for friends in place of Shopify.", "React · TypeScript · FastAPI · JWT auth", "", "github.com/jexiao8211/seraphany_archive"],
     ["Credit Card Fraud Detection", "Fraud classifier for a dataset where only 0.17% of transactions are fraud; autoencoder features plus bagged models reached 0.98 precision and 0.86 recall.", "2024 · Python · scikit-learn · Keras", "", "github.com/jexiao8211/Credit-Card-Fraud-Detection"],

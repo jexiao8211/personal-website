@@ -7,9 +7,9 @@ export default defineConfig({
   base: './',
   build: {
     rollupOptions: {
-      // The pages to build: the forest and the element sheet. (menu.html, the
+      // The pages to build: the simple page (the default), the forest and the element sheet. (menu.html, the
       // old-console menu, is set aside for now and not published.)
-      input: ['index.html', 'elements.html'],
+      input: ['index.html', 'forest.html', 'elements.html'],
     },
     chunkSizeWarningLimit: 700, // three.js is one large file; that is expected
   },
