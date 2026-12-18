@@ -152,7 +152,7 @@ export function makeShow(shape, cssWidth, cssBand, random) {
   ].map(([picture, formsIn]) => ({ ...picture, formsIn, ran: 0, due: false })); // ran: seconds it has run. due: it moves on this step
   const most = Math.max(...pictures.map((picture) => picture.count));
   // Each dot's own two fixed numbers, 0 to 1. `late`: how late it sets off in a change, and where it passes on the way. `side`: which way its path bows.
-  const late = new Float32Array(most), side = new Float32Array(most);
+  const late = new Float64Array(most), side = new Float64Array(most); // whole-precision, so a number just under 1 is never stored as 1
   for (let i = 0; i < most; i++) { late[i] = random(); side[i] = random(); }
 
   // A hold or change is its average times this: most a little shorter, a few much longer (a log-normal spread whose mean is 1).
@@ -181,6 +181,7 @@ export function makeShow(shape, cssWidth, cssBand, random) {
   plan();
   // The first picture runs unseen until it has formed, so the page opens on a formed picture.
   for (; now.ran < now.formsIn; now.ran += 1 / 30) now.step(1 / 30);
+  now.step(0); // a picture that needs no time to form still has to place its dots once, or the first drawing is empty
 
   function step(dt) {
     time += dt;
