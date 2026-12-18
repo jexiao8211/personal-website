@@ -34,7 +34,7 @@ const ROUTES = ['straight', 'attractor', 'attractor', 'scatter']; // the ways do
 
 const LEAST_WIDE = 1.2; // the pictures need a band at least this many times as wide as it is tall
 const DOTS_PER_PIXEL = 0.05, DOTS_LEAST = 3200, DOTS_MOST = 6400; // dots in a picture, for each square CSS pixel of a square as tall as the band
-const OPENS_WITHIN = 6; // the page opens on a picture that takes no longer than this to form, in seconds
+const OPENS_WITHIN = 8; // the page opens on a picture that takes no longer than this to form, in seconds
 const PER_PINE = 1100; // dots in one pine
 const PINE_METRES = 42; // how tall the pine model is
 
@@ -148,7 +148,7 @@ export function makeShow(shape, cssWidth, cssBand, random) {
     [makeBranches(dots, wide, random), 0],
     [makeJulia(dots, wide, random), 0],
     [makeChaos(dots, wide, random), 0],
-    [makeFrost(dots, wide, random), 6],
+    [makeFrost(dots, wide, random), 8],
   ].map(([picture, formsIn]) => ({ ...picture, formsIn, ran: 0, due: false })); // ran: seconds it has run. due: it moves on this step
   const most = Math.max(...pictures.map((picture) => picture.count));
   // Each dot's own two fixed numbers, 0 to 1. `late`: how late it sets off in a change, and where it passes on the way. `side`: which way its path bows.
@@ -161,20 +161,22 @@ export function makeShow(shape, cssWidth, cssBand, random) {
     return Math.exp(VARY * g - (VARY * VARY) / 2);
   }
 
+  // One of `list`, at random.
+  const pick = (list) => list[(random() * list.length) | 0];
+
   const quick = pictures.filter((picture) => picture.formsIn <= OPENS_WITHIN);
-  let now = quick[(random() * quick.length) | 0], next = now; // the picture that is up, and the one after it
+  let now = pick(quick), next = now; // the picture that is up, and the one after it
   let time = 0, along = 0; // time: seconds into this turn. along: 0 while held, then 0 to 1 through the change
   let holdFor = 0, changeFor = 0, route = '', via = 0; // this turn's hold and change in seconds, the way the dots will travel, and the attractor to pass through if that is the way
   // Plan the turn of the picture that is now up: what comes next, and how and when.
   function plan() {
-    const others = pictures.filter((picture) => picture !== now);
-    next = others[(random() * others.length) | 0];
+    next = pick(pictures.filter((picture) => picture !== now));
     next.restart?.();
     time = along = 0;
     holdFor = HOLD * spread();
     changeFor = Math.min(CHANGE_MOST, Math.max(CHANGE_LEAST, CHANGE * spread()));
-    route = ROUTES[(random() * ROUTES.length) | 0];
-    via = SAMPLED[(random() * SAMPLED.length) | 0];
+    route = pick(ROUTES);
+    via = pick(SAMPLED);
   }
   plan();
   // The first picture runs unseen until it has formed, so the page opens on a formed picture.
