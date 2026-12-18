@@ -1,28 +1,19 @@
 /*
- * grain.js — the picture on the simple page: one cloud of fine grains.
+ * grain.js — a picture for the simple page: one cloud of fine grains.
+ * (The page shows cycle.js; simple.js has the one word that swaps this in.)
  *
  * The grains loosely hold the shape of the forest's fawn, let go into a
  * slowly twisting ribbon, and gather again as a pine, then the crow.
  * Nothing is ever quite still, and there is no frame around it.
  *
- * public/grains.bin holds where the grains go: 6,000 points picked at
- * random on the surface of the forest's own 3D models (the fawn head up,
- * looking round and grazing; one pine; the crow with wings up and down).
- * It was made once by a throwaway page that posed each model and wrote
- * the points out; to change the shapes, that has to be done again.
- * Layout: grain count, shape count (two whole numbers), then for each
- * shape its lowest and highest x, y, z in metres (six decimals), then
- * each shape's points, one byte per axis between those two.
+ * Where the grains go comes from public/grains.bin (see shapes.js).
  *
  * Lengths here are in "bands": the picture's height is 1, and x = 0 is
  * its middle.
  */
 
-const SHAPES = ['ahead', 'look', 'graze', 'pine', 'wingsUp', 'wingsDown'];
-// How each shape sits in the picture: [scale, x to centre on (metres), lift, turn, tip].
-const FAWN = [0.7 / 3.3, 0.2, 0.13, 0, 0];
-const CROW = [0.52, 0, 0.42, 1.05, 0.5];
-const FIT = { ahead: FAWN, look: FAWN, graze: FAWN, pine: [0.9 / 42, 0, 0.05, 0, 0], wingsUp: CROW, wingsDown: CROW };
+import { SHAPES, FIT, fitShape, loadShapes } from './shapes.js';
+
 // What the grains form, in order: [shape, seconds held, seconds adrift afterwards].
 const ORDER = [['fawn', 13, 4.5], ['pine', 8, 4.5], ['crow', 9, 4.5]];
 const LOOP = ORDER.reduce((sum, [, hold, drift]) => sum + hold + drift, 0);
@@ -36,34 +27,12 @@ function smooth(x) {
   return t * t * (3 - 2 * t);
 }
 
-function readShapes(buffer) {
-  const [count, shapes] = new Uint32Array(buffer, 0, 2);
-  if (shapes !== SHAPES.length) throw new Error('grains.bin does not hold the shapes grain.js expects');
-  const ranges = new Float32Array(buffer, 8, shapes * 6);
-  const bytes = new Uint8Array(buffer, 8 + shapes * 24);
-  const out = { count };
-  SHAPES.forEach((name, s) => {
-    const [scale, centre, lift, turn, tip] = FIT[name];
-    const [ct, st, cp, sp] = [Math.cos(turn), Math.sin(turn), Math.cos(tip), Math.sin(tip)];
-    const points = new Float32Array(count * 3);
-    for (let i = 0; i < count * 3; i += 3) {
-      const at = (axis) => ranges[s * 6 + axis] + (bytes[s * count * 3 + i + axis] / 255) * (ranges[s * 6 + 3 + axis] - ranges[s * 6 + axis]);
-      const x = at(0) - centre, y = at(1), z = at(2);
-      const x1 = x * ct + z * st, z1 = -x * st + z * ct; // turn about the upright axis
-      points[i] = x1 * scale;
-      points[i + 1] = (y * cp - z1 * sp) * scale + lift; // then tip toward the viewer
-      points[i + 2] = (y * sp + z1 * cp) * scale;
-    }
-    out[name] = points;
-  });
-  return out;
-}
-
 export async function mountGrain(canvas) {
-  const response = await fetch(`${import.meta.env.BASE_URL}grains.bin`);
-  if (!response.ok) return;
-  const shape = readShapes(await response.arrayBuffer());
-  const most = shape.count;
+  const metres = await loadShapes();
+  if (!metres) return;
+  const shape = {};
+  for (const name of SHAPES) shape[name] = fitShape(metres[name], FIT[name]);
+  const most = metres.count;
   const ctx = canvas.getContext('2d');
 
   // Each grain's own fixed numbers. A small seeded generator, so the cloud is the same on every visit.
@@ -223,7 +192,7 @@ export async function mountGrain(canvas) {
     const small = box.width < 520; // a phone: fewer, slightly larger grains
     count = small ? Math.round(most * 0.6) : most;
     dot = Math.max(1, Math.round(sharp * (small ? 0.75 : 0.6)));
-    colour = getComputedStyle(canvas).getPropertyValue('--grain').trim() || '22,48,39';
+    colour = getComputedStyle(canvas).getPropertyValue('--grain').trim() || '17,17,17';
   }
 
   measure();
@@ -262,10 +231,6 @@ export async function mountGrain(canvas) {
     if (count !== before) place();
     draw();
   }).observe(canvas);
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-    measure();
-    draw();
-  });
 
   // Only a mouse parts the grains: a finger on a phone is scrolling.
   canvas.addEventListener('pointermove', (event) => {

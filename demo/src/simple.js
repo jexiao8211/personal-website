@@ -1,22 +1,24 @@
 /*
  * simple.js — the simple page (index.html), the site's default.
  *
- * One quick-to-read page. At the top: name and role, where to find me,
- * one picture (grain.js) and a three-column index. Below, in a narrower
- * column: the intro, then Work, Projects, Skills and About in full.
+ * One quick-to-read page in two columns. On the left, a rail that stays
+ * put while the page scrolls: name and role, one picture (cycle.js),
+ * links to the sections, where to find me and the way into the forest.
+ * On the right: the intro, then Skills, Work, Projects and About in
+ * full. On a phone the rail is simply the top of the page.
  * Built from content.js, the same words the forest's pages use, so
  * there is still only one file to edit.
  *
- * The forest (forest.html) is the other mode, linked from the index.
+ * The forest (forest.html) is the other mode, linked from the rail.
  * An old link such as /#work lands on that section of this page.
  */
 
-import '@fontsource/cinzel/latin-500.css';
+import '@fontsource/cormorant-garamond/latin-600.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
 import '@fontsource/inter/latin-400.css';
 import '@fontsource/inter/latin-600.css';
 import './simple.css';
 import { NAME, ROLE, INTRO, SKILLS, SECTIONS } from './content.js';
-import { mountGrain } from './grain.js';
 
 function make(tag, className, text) {
   const element = document.createElement(tag);
@@ -59,7 +61,7 @@ function link(label, address) {
   return a;
 }
 
-const INDEX_PROJECTS = 4; // how many projects the index at the top lists
+const HERO = 'cycle'; // the picture in the rail: 'cycle' (cycle.js, dots that re-form into one picture after another) or 'grain' (grain.js, the fawn in drifting grains)
 const page = document.getElementById('page');
 const find = (key) => SECTIONS.find((section) => section.key === key);
 const forestLink = (label, className) => {
@@ -79,46 +81,28 @@ function splitDates(under = '') {
   return [parts.join(' · '), dates];
 }
 
-// Top: name and role on the left, where to find me on the right.
-const header = make('header', 'top');
-header.id = 'contact';
-const names = make('div');
-names.append(make('h1', 'name', NAME), make('p', 'role', ROLE));
+const work = find('work');
+const projects = find('projects');
+const about = find('about');
+
+// The rail: name and role, the picture, links to the sections, where to find me, the forest.
+const rail = make('header', 'rail');
+rail.id = 'contact';
+// The picture: fine dots on a canvas (see HERO). It is decoration, so screen readers skip it.
+const picture = make('canvas', 'grain');
+picture.setAttribute('aria-hidden', 'true');
+const jumps = make('nav', 'jumps');
+jumps.setAttribute('aria-label', 'On this page');
+jumps.append(jump('Skills', 'skills'), jump(work.name, 'work'), jump(projects.name, 'projects'), jump(about.name, 'about'));
 const contact = make('p', 'find', 'Find me on ');
 const places = find('contact').rows;
 places.forEach(([label, address], i) => {
   if (i) contact.append(i === places.length - 1 ? ' or ' : ', ');
   contact.append(link(label, address));
 });
-header.append(names, contact);
+rail.append(make('h1', 'name', NAME), make('p', 'role', ROLE), picture, jumps, contact, forestLink('Enter the forest →', 'enter'));
 
-// The picture: a cloud of grains (grain.js). It is decoration, so screen readers skip it.
-const picture = make('canvas', 'grain');
-picture.setAttribute('aria-hidden', 'true');
-
-// The index: three short columns of links into the page below.
-const index = make('nav', 'index');
-index.setAttribute('aria-label', 'On this page');
-function column(title, items) {
-  const div = make('div');
-  const list = make('ul');
-  for (const item of items) {
-    const li = make('li');
-    li.append(...item);
-    list.append(li);
-  }
-  div.append(make('h2', '', title), list);
-  index.append(div);
-  return div;
-}
-const work = find('work');
-const projects = find('projects');
-const about = find('about');
-column(work.name, work.rows.map(([name, , , under]) => [jump(name, 'work'), ' ', make('span', '', splitDates(under)[1])]));
-column(projects.name, projects.rows.slice(0, INDEX_PROJECTS).map(([name]) => [jump(name, 'projects')]));
-column('Elsewhere', [[jump('Skills', 'skills')], [jump(about.name, 'about')]]).append(forestLink('Enter the forest →', 'enter'));
-
-// The body: everything in full, in a narrower column.
+// The body: everything in full.
 const main = make('main', 'body');
 main.append(linked('p', 'intro', INTRO));
 function section(key, title) {
@@ -133,6 +117,10 @@ function row(left, right) {
   div.append(left, make('span', 'when', right));
   return div;
 }
+
+const skills = make('dl', 'skills');
+for (const [group, items] of SKILLS) skills.append(make('dt', '', group), make('dd', '', items));
+section('skills', 'Skills').append(skills);
 
 const workSection = section('work', work.name);
 for (const [name, points, tags, under] of work.rows) {
@@ -154,10 +142,6 @@ for (const [name, words, tags, , address] of projects.rows) {
   projectSection.append(entry);
 }
 
-const skills = make('dl', 'skills');
-for (const [group, items] of SKILLS) skills.append(make('dt', '', group), make('dd', '', items));
-section('skills', 'Skills').append(skills);
-
 const aboutSection = section('about', about.name);
 for (const [name, words, small] of about.rows) {
   const entry = make('article', 'entry');
@@ -168,8 +152,11 @@ for (const [name, words, small] of about.rows) {
 const footer = make('footer');
 footer.append(`© ${new Date().getFullYear()} ${NAME} · `, forestLink('Enter the forest'));
 
-page.append(header, picture, index, main, footer);
-mountGrain(picture).catch(() => {}); // the picture is decoration: if it cannot load, the page is complete without it
+main.append(footer);
+page.append(rail, main);
+// Only the picture that is shown is fetched. It is decoration: if it cannot load, the page is complete without it.
+const mounted = HERO === 'grain' ? import('./grain.js').then((grain) => grain.mountGrain(picture)) : import('./cycle.js').then((cycle) => cycle.mountCycle(picture));
+mounted.catch(() => {});
 
 // An old forest link such as /#work: go to that section.
 const key = window.location.hash.slice(1).toLowerCase();
