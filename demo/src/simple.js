@@ -104,7 +104,11 @@ rail.append(make('h1', 'name', NAME), make('p', 'role', ROLE), picture, jumps, c
 
 // The body: everything in full.
 const main = make('main', 'body');
-main.append(linked('p', 'intro', INTRO));
+// The intro, with its last sentence (what I'm looking for) on a line of its own.
+const intro = make('div', 'intro');
+const lastSentence = INTRO.search(/[^.!?]+[.!?]?\s*$/); // where the last sentence starts
+for (const part of [INTRO.slice(0, lastSentence), INTRO.slice(lastSentence)]) if (part.trim()) intro.append(linked('p', '', part.trim()));
+main.append(intro);
 function section(key, title) {
   const element = make('section');
   element.id = key;
