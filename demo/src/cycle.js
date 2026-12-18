@@ -148,7 +148,7 @@ export function makeShow(shape, cssWidth, cssBand, random) {
     [makeBranches(dots, wide, random), 0],
     [makeJulia(dots, wide, random), 0],
     [makeChaos(dots, wide, random), 0],
-    [makeFrost(dots, wide, random), 8],
+    [makeFrost(dots, wide, random), 0],
   ].map(([picture, formsIn]) => ({ ...picture, formsIn, ran: 0, due: false })); // ran: seconds it has run. due: it moves on this step
   const most = Math.max(...pictures.map((picture) => picture.count));
   // Each dot's own two fixed numbers, 0 to 1. `late`: how late it sets off in a change, and where it passes on the way. `side`: which way its path bows.
@@ -171,7 +171,6 @@ export function makeShow(shape, cssWidth, cssBand, random) {
   // Plan the turn of the picture that is now up: what comes next, and how and when.
   function plan() {
     next = pick(pictures.filter((picture) => picture !== now));
-    next.restart?.();
     time = along = 0;
     holdFor = HOLD * spread();
     changeFor = Math.min(CHANGE_MOST, Math.max(CHANGE_LEAST, CHANGE * spread()));
@@ -185,7 +184,9 @@ export function makeShow(shape, cssWidth, cssBand, random) {
 
   function step(dt) {
     time += dt;
+    const held = along <= 0;
     along = time < holdFor ? 0 : (time - holdFor) / changeFor;
+    if (held && along > 0) next.restart?.(); // the change begins: a picture that starts afresh each time does so now
     if (along >= 1) { // the change is done: the next picture is up
       now = next;
       plan();

@@ -209,16 +209,16 @@ export function makeChaos(count, wide, random) {
 // Frost: crystals grow outward from a few seeds, each new point budding from a tip or from a recent branch.
 // (True frost growth, where drifting specks stick where they touch, is too slow to redo for every new frost:
 // this is a cheaper rule that looks alike.)
-// restart() begins a new frost. cycle.js calls it when the frost is next up, so it is part grown when its
-// turn comes and goes on growing while it is shown.
+// restart() begins a new frost, already a little grown. cycle.js calls it as the change to the frost begins,
+// so the dots arrive at a small frost that goes on growing while it is shown, however long the wait was.
 export function makeFrost(count, wide, random) {
-  const GROWS_IN = 20; // seconds
+  const GROWS_IN = 20, HEAD_START = 7; // seconds a frost takes to grow, and how far into that a new one starts
   const BUD = 0.0075; // how far a new point is from the one it buds from
   const x = new Float32Array(count), y = new Float32Array(count), heading = new Float32Array(count), points = new Float32Array(count * 4);
   const seeds = Math.max(3, Math.min(5, Math.round(wide * 1.3)));
-  let age = 0; // seconds since this frost began
+  let age = 0; // seconds into its growth
   function grow() {
-    age = 0;
+    age = HEAD_START;
     for (let i = 0; i < count; i++) {
       if (i < seeds * 6) { // the first few points start the seeds
         const k = i % seeds;

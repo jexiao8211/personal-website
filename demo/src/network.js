@@ -19,7 +19,8 @@ import { smooth, makeWanderer } from './attractors.js';
 
 const CELL = 1.35; // CSS pixels across one grid cell
 const DENSITY = 0.095; // walkers per cell of the patch they live in
-const ROUNDS = 3; // how many times the walkers move in one step
+const ROUNDS_A_SECOND = 180; // how many times the walkers move in a second, whatever the screen's frame rate
+const ROUNDS_MOST = 9; // the most in one step, so a long gap between frames is not made up all at once
 const EDGE = 2; // how strongly walkers are put off leaving the patch
 const FOOD = 10; // food points
 const SCENT = 0.22; // how much scent a food point adds to a cell each round
@@ -90,6 +91,7 @@ export function makeNetwork(cssWidth, cssHeight, random) {
   const points = new Float32Array(count * 4);
   const mix = makeWanderer(random, 3, STAY, SHIFT);
   let time = 0, clearAt = CLEAR_EVERY;
+  let owed = 0; // rounds the walkers are due: it carries the part of a round left over from the last step
 
   // How much a walker likes the cell at x, y: trail and scent, less outside the patch.
   function sense(atX, atY) {
@@ -162,7 +164,8 @@ export function makeNetwork(cssWidth, cssHeight, random) {
       // Clearings are for the strands; while the routes lead, look again in a couple of seconds.
       if (routes < 0.5) { clear(); clearAt = time + CLEAR_EVERY * (0.6 + random() * 0.8); } else clearAt = time + 2;
     }
-    for (let round = 0; round < ROUNDS; round++) {
+    owed = Math.min(ROUNDS_MOST, owed + dt * ROUNDS_A_SECOND);
+    for (; owed >= 1; owed--) {
       walk(far, lean, fan, turn, drop);
       spread(keep, routes); // the food is only scented while the routes lead
     }
