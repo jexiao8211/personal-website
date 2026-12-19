@@ -50,7 +50,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
 .role, .find { color: var(--soft); }
 .find a { color: var(--ink); }
 /* The picture. Its size is set here, so the page does not jump when it arrives: square, or less tall if the window has no room for that.
-   340px: the rest of the rail (about 315px) and a little room under it. Add to the rail, and raise this and the 600px below with it. */
+   340px: the rest of the rail (260 to 285px, more when the contact line wraps) and a little room under it. Add to the rail, and raise this and the 600px below with it. */
 .grain { display: block; width: 100%; aspect-ratio: 1; max-height: max(260px, calc(100vh - 340px)); margin: 16px 0 14px; user-select: none; }
 /* The page's sections, one under another, so they read as links. */
 .jumps { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 4px 0 18px; font-weight: 500; }
