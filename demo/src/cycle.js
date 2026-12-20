@@ -15,8 +15,9 @@
  * formed by its turn.
  *
  * Lengths are in "bands": the band's height is 1, and (0, 0) is its
- * middle. The band is the whole picture when the canvas is wide; on a
- * squarer canvas it is a strip across the middle (see LEAST_WIDE).
+ * middle. The band is the whole picture when the canvas is at least as
+ * wide as it is tall; on a taller canvas it is a square across the middle
+ * (see LEAST_WIDE).
  */
 
 import { FIT, fitShape, loadShapes } from './shapes.js';
@@ -32,10 +33,11 @@ const VARY = 0.5; // how much each hold and change differs from that average: 0 
 const CHANGE_LEAST = 2, CHANGE_MOST = 6; // no change is shorter or longer than this, in seconds
 const ROUTES = ['straight', 'attractor', 'attractor', 'scatter']; // the ways dots travel in a change, one picked at random each time (through an attractor is twice as likely)
 
-const LEAST_WIDE = 1.2; // the pictures need a band at least this many times as wide as it is tall
+const LEAST_WIDE = 1; // the band is never taller than it is wide: on a square canvas it fills it
 const DOTS_PER_PIXEL = 0.05, DOTS_LEAST = 3200, DOTS_MOST = 6400; // dots in a picture, for each square CSS pixel of a square as tall as the band
 const OPENS_WITHIN = 8; // the page opens on a picture that takes no longer than this to form, in seconds
 const SETTLE = 1.5; // seconds: how slowly a picture's middle is followed (see centre)
+const CATCH = 0.5; // bands a second: the most a picture is moved to bring a dot back onto the band (see centre)
 const PER_PINE = 1100; // dots in one pine
 const PINE_METRES = 42; // how tall the pine model is
 
@@ -141,8 +143,11 @@ function sides(bins, skip, half) {
   for (let seen = 0; high > 0 && seen + bins[high] <= skip; high--) seen += bins[high];
   return [edge(low, half), edge(high + 1, half)];
 }
-// A shift toward `wanted`, but only as far as keeps the box `least`..`most` inside -half..half; a box wider than that is centred.
-const within = (wanted, least, most, half) => (most - least <= 2 * half ? Math.min(least + half, Math.max(most - half, wanted)) : (least + most) / 2);
+// A shift toward `wanted`, but only as far as keeps the box `least`..`most` inside -half..half.
+// A box wider than that cannot be kept in, so `wanted` stands: a few stray dots do not pull the picture after them.
+const within = (wanted, least, most, half) => (most - least <= 2 * half ? Math.min(least + half, Math.max(most - half, wanted)) : wanted);
+// `from` moved toward `to`, but by no more than `most`.
+const toward = (from, to, most) => from + Math.max(-most, Math.min(most, to - from));
 
 // The show, for a band this wide and tall in CSS pixels: all twelve pictures, which of them is up, and the change between two.
 
@@ -157,7 +162,7 @@ export function makeShow(shape, cssWidth, cssBand, random) {
     [makeFawn(shape, shape.count, dots, random), 0],
     [makeNetwork(cssWidth, cssBand, random), 9],
     [makeCrow(shape, shape.count, dots, random), 0],
-    [makeAttractor(dots, random), 6],
+    [makeAttractor(dots, random, wide), 6],
     [makePines(shape.pine, shape.count, wide, random), 0],
     [makeFerns(dots, wide, random), 0],
     [makeFlames(dots, wide, random), 0],
@@ -236,12 +241,14 @@ export function makeShow(shape, cssWidth, cssBand, random) {
     const skip = Math.floor(drawn * 0.01);
     const [left, right] = sides(acrossBins, skip, acrossHalf), [low, high] = sides(upBins, skip, upHalf); // most of it
     const [leftmost, rightmost] = sides(acrossBins, 0, acrossHalf), [lowest, highest] = sides(upBins, 0, upHalf); // all of it
+    // The middle it heads for is never so far over that a dot goes off the band, so a picture that nearly fills the frame settles in it.
     const follow = picture.placed ? Math.min(1, dt / SETTLE) : 1;
-    picture.cx += ((left + right) / 2 - picture.cx) * follow;
-    picture.cy += ((low + high) / 2 - picture.cy) * follow;
-    // Never moved so far that a dot goes off the band, so a picture that nearly fills the frame stays in it.
-    picture.cx = within(picture.cx, leftmost, rightmost, wide / 2);
-    picture.cy = within(picture.cy, lowest, highest, 0.5);
+    picture.cx += (within((left + right) / 2, leftmost, rightmost, wide / 2) - picture.cx) * follow;
+    picture.cy += (within((low + high) / 2, lowest, highest, 0.5) - picture.cy) * follow;
+    // A dot still off the band brings the picture over to it, quickly but never in a jump: a long tail thrown out does not shove the picture at once.
+    const most = picture.placed ? CATCH * dt : Infinity;
+    picture.cx = toward(picture.cx, within(picture.cx, leftmost, rightmost, wide / 2), most);
+    picture.cy = toward(picture.cy, within(picture.cy, lowest, highest, 0.5), most);
     picture.placed = true;
   }
 
