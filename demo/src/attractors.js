@@ -120,7 +120,12 @@ export function sampleOf(k) {
 
 // The picture: `count` points that hold one figure, then flow into another, turning slowly.
 // Like every picture in cycle.js it gives { count, points, step }; points holds x, y, dot size and darkness for each.
-export function makeAttractor(count, random) {
+// The picture wanders far: on a band narrower than this many times its height it is drawn smaller, to stay in.
+const WANDERS = 1.2;
+
+// wide: how many times as wide as it is tall the band is.
+export function makeAttractor(count, random, wide) {
+  const fit = Math.min(1, wide / WANDERS);
   const place = new Float32Array(count * 3); // where each point is on the figure, before it is turned to be drawn
   for (let i = 0; i < count * 3; i++) place[i] = (random() - 0.5) * 0.5;
   const points = new Float32Array(count * 4);
@@ -158,8 +163,8 @@ export function makeAttractor(count, random) {
       const x = place[i] * cosTurn + place[i + 2] * sinTurn, back = -place[i] * sinTurn + place[i + 2] * cosTurn;
       const y = place[i + 1] * cosTip - back * sinTip, z = place[i + 1] * sinTip + back * cosTip;
       const near = 1 / (1 - z * 0.3);
-      points[at] = x * near;
-      points[at + 1] = y * near;
+      points[at] = x * near * fit;
+      points[at + 1] = y * near * fit;
       points[at + 2] = 0.6;
       points[at + 3] = z < -0.05 ? 0.3 : z < 0.05 ? 0.5 : 0.75; // nearer points are drawn stronger
     }
