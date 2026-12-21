@@ -189,6 +189,9 @@ export function makeChaos(count, wide, random) {
       corner[j * 2] = Math.cos(angle) * across + 0.12 * Math.sin(time * 0.21 + drift[j][0]);
       corner[j * 2 + 1] = Math.sin(angle) * 0.42 + 0.05 * Math.sin(time * 0.27 + drift[j][1]);
     }
+    // The dots fill the triangle, so the box round its corners is the box round the picture: its middle goes on the picture's middle.
+    const midX = (Math.min(corner[0], corner[2], corner[4]) + Math.max(corner[0], corner[2], corner[4])) / 2;
+    const midY = (Math.min(corner[1], corner[3], corner[5]) + Math.max(corner[1], corner[3], corner[5])) / 2;
     for (let i = 0; i < count; i++) {
       let x = 0, y = 0;
       for (let q = DEPTH - 1, from = i * DEPTH; q >= 0; q--) {
@@ -197,8 +200,8 @@ export function makeChaos(count, wide, random) {
         y = corner[j + 1] + (y - corner[j + 1]) * hop;
       }
       const at = i * 4;
-      points[at] = x;
-      points[at + 1] = y;
+      points[at] = x - midX;
+      points[at + 1] = y - midY;
       points[at + 2] = 0.8;
       points[at + 3] = 0.9;
     }
@@ -234,6 +237,13 @@ export function makeFrost(count, wide, random) {
         from = (random() * i) | 0; // it left the picture: bud from somewhere else
       }
     }
+    // The grown frost moved so the middle of the box round it is the picture's middle.
+    let left = Infinity, right = -Infinity, low = Infinity, high = -Infinity;
+    for (let i = 0; i < count; i++) {
+      left = Math.min(left, x[i]); right = Math.max(right, x[i]); low = Math.min(low, y[i]); high = Math.max(high, y[i]);
+    }
+    const midX = (left + right) / 2, midY = (low + high) / 2;
+    for (let i = 0; i < count; i++) { x[i] -= midX; y[i] -= midY; }
   }
   grow();
   function step(dt) {

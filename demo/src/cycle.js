@@ -21,7 +21,7 @@
  */
 
 import { FIT, fitShape, loadShapes } from './shapes.js';
-import { ROSSLER, SAMPLED, sampleOf, smooth, makeAttractor } from './attractors.js';
+import { SAMPLED, sampleOf, smooth, makeAttractor } from './attractors.js';
 import { makeJellies } from './jelly.js';
 import { makeNetwork } from './network.js';
 import { makeFerns, makeFlames, makeBranches, makeJulia, makeChaos, makeFrost } from './fractals.js';
@@ -36,8 +36,6 @@ const ROUTES = ['straight', 'attractor', 'attractor', 'scatter']; // the ways do
 const LEAST_WIDE = 1; // the band is never taller than it is wide: on a square canvas it fills it
 const DOTS_PER_PIXEL = 0.05, DOTS_LEAST = 3200, DOTS_MOST = 6400; // dots in a picture, for each square CSS pixel of a square as tall as the band
 const OPENS_WITHIN = 8; // the page opens on a picture that takes no longer than this to form, in seconds
-const SETTLE = 1.5; // seconds: how slowly a picture's middle is followed (see centre)
-const CATCH = 0.5; // bands a second: the most a picture is moved to bring a dot back onto the band (see centre)
 const PER_PINE = 1100; // dots in one pine
 const PINE_METRES = 42; // how tall the pine model is
 
@@ -132,22 +130,30 @@ function makePines(pine, have, wide, random) {
   return { count, points, step };
 }
 
-// For centre() in makeShow: counts of a picture's drawn dots in strips across and up, to find the box round them.
-const BINS = 128, acrossBins = new Uint16Array(BINS), upBins = new Uint16Array(BINS);
-const bin = (v, half) => Math.min(BINS - 1, Math.max(0, Math.floor((v / half + 1) * 0.5 * BINS))); // -half..half to 0..BINS-1
-const edge = (from, half) => (from / BINS * 2 - 1) * half;
-// The box's two sides, leaving out `skip` dots at each end.
-function sides(bins, skip, half) {
-  let low = 0, high = BINS - 1;
-  for (let seen = 0; low < BINS - 1 && seen + bins[low] <= skip; low++) seen += bins[low];
-  for (let seen = 0; high > 0 && seen + bins[high] <= skip; high--) seen += bins[high];
-  return [edge(low, half), edge(high + 1, half)];
+// A picture that stands in one place, moved so the middle of the box round its dots is the picture's middle.
+// Worked out once, when it is built, as the average over POSES poses POSE_GAP seconds apart: its dots only sway,
+// so it stays in the middle without being followed.
+const POSES = 6, POSE_GAP = 4;
+function centred(picture) {
+  const { count, points, step } = picture;
+  let midX = 0, midY = 0;
+  for (let pose = 0; pose < POSES; pose++) {
+    step(pose ? POSE_GAP : 0);
+    let left = Infinity, right = -Infinity, low = Infinity, high = -Infinity;
+    for (let at = 0; at < count * 4; at += 4) {
+      left = Math.min(left, points[at]); right = Math.max(right, points[at]);
+      low = Math.min(low, points[at + 1]); high = Math.max(high, points[at + 1]);
+    }
+    midX += (left + right) / 2 / POSES; midY += (low + high) / 2 / POSES;
+  }
+  return {
+    ...picture,
+    step(dt) {
+      step(dt);
+      for (let at = 0; at < count * 4; at += 4) { points[at] -= midX; points[at + 1] -= midY; }
+    },
+  };
 }
-// A shift toward `wanted`, but only as far as keeps the box `least`..`most` inside -half..half.
-// A box wider than that cannot be kept in, so `wanted` stands: a few stray dots do not pull the picture after them.
-const within = (wanted, least, most, half) => (most - least <= 2 * half ? Math.min(least + half, Math.max(most - half, wanted)) : wanted);
-// `from` moved toward `to`, but by no more than `most`.
-const toward = (from, to, most) => from + Math.max(-most, Math.min(most, to - from));
 
 // The show, for a band this wide and tall in CSS pixels: all twelve pictures, which of them is up, and the change between two.
 
@@ -163,14 +169,14 @@ export function makeShow(shape, cssWidth, cssBand, random) {
     [makeNetwork(cssWidth, cssBand, random), 9],
     [makeCrow(shape, shape.count, dots, random), 0],
     [makeAttractor(dots, random, wide), 6],
-    [makePines(shape.pine, shape.count, wide, random), 0],
-    [makeFerns(dots, wide, random), 0],
+    [centred(makePines(shape.pine, shape.count, wide, random)), 0],
+    [centred(makeFerns(dots, wide, random)), 0],
     [makeFlames(dots, wide, random), 0],
-    [makeBranches(dots, wide, random), 0],
+    [centred(makeBranches(dots, wide, random)), 0],
     [makeJulia(dots, wide, random), 0],
     [makeChaos(dots, wide, random), 0],
     [makeFrost(dots, wide, random), 0],
-  ].map(([picture, formsIn]) => ({ ...picture, formsIn, ran: 0, due: false, cx: 0, cy: 0, placed: false })); // ran: seconds it has run. due: it moves on this step. cx, cy: where its middle is (see centre)
+  ].map(([picture, formsIn]) => ({ ...picture, formsIn, ran: 0, due: false })); // ran: seconds it has run. due: it moves on this step
   const most = Math.max(...pictures.map((picture) => picture.count));
   // Each dot's own two fixed numbers, 0 to 1. `late`: how late it sets off in a change, and where it passes on the way. `side`: which way its path bows.
   const late = new Float64Array(most), side = new Float64Array(most); // whole-precision, so a number just under 1 is never stored as 1
@@ -202,13 +208,12 @@ export function makeShow(shape, cssWidth, cssBand, random) {
   // The first picture runs unseen until it has formed, so the page opens on a formed picture.
   for (; now.ran < now.formsIn; now.ran += 1 / 30) now.step(1 / 30);
   now.step(0); // a picture that needs no time to form still has to place its dots once, or the first drawing is empty
-  centre(now, 0);
 
   function step(dt) {
     time += dt;
     const held = along <= 0;
     along = time < holdFor ? 0 : (time - holdFor) / changeFor;
-    if (held && along > 0 && next.restart) { next.restart(); next.placed = false; } // the change begins: a picture that starts afresh each time does so now, and is centred afresh
+    if (held && along > 0 && next.restart) next.restart(); // the change begins: a picture that starts afresh each time does so now
     if (along >= 1) { // the change is done: the next picture is up
       now = next;
       plan();
@@ -222,44 +227,17 @@ export function makeShow(shape, cssWidth, cssBand, random) {
       if (!picture.due) continue;
       picture.step(dt);
       picture.ran += dt;
-      centre(picture, dt);
     }
-  }
-
-  // Where a picture's middle is: the middle of the box round its drawn dots, leaving out the outermost one in a hundred
-  // on each side so a few strays do not count, followed slowly, so the picture is drawn in the middle of the frame however
-  // it sits or drifts, without lurching.
-  function centre(picture, dt) {
-    const p = picture.points, acrossHalf = wide, upHalf = 1; // the box is looked for within twice the frame each way
-    acrossBins.fill(0); upBins.fill(0);
-    let drawn = 0;
-    for (let at = 0; at < picture.count * 4; at += 4) {
-      if (p[at + 3] <= 0.05) continue;
-      acrossBins[bin(p[at], acrossHalf)]++; upBins[bin(p[at + 1], upHalf)]++; drawn++;
-    }
-    if (!drawn) return; // nothing drawn yet
-    const skip = Math.floor(drawn * 0.01);
-    const [left, right] = sides(acrossBins, skip, acrossHalf), [low, high] = sides(upBins, skip, upHalf); // most of it
-    const [leftmost, rightmost] = sides(acrossBins, 0, acrossHalf), [lowest, highest] = sides(upBins, 0, upHalf); // all of it
-    // The middle it heads for is never so far over that a dot goes off the band, so a picture that nearly fills the frame settles in it.
-    const follow = picture.placed ? Math.min(1, dt / SETTLE) : 1;
-    picture.cx += (within((left + right) / 2, leftmost, rightmost, wide / 2) - picture.cx) * follow;
-    picture.cy += (within((low + high) / 2, lowest, highest, 0.5) - picture.cy) * follow;
-    // A dot still off the band brings the picture over to it, quickly but never in a jump: a long tail thrown out does not shove the picture at once.
-    const most = picture.placed ? CATCH * dt : Infinity;
-    picture.cx = toward(picture.cx, within(picture.cx, leftmost, rightmost, wide / 2), most);
-    picture.cy = toward(picture.cy, within(picture.cy, lowest, highest, 0.5), most);
-    picture.placed = true;
   }
 
   // Draw the picture that is up, or part-way through the change, every dot of it on its way to a place in the next.
   function paint(put) {
-    const a = now.points, b = next.points, ax = now.cx, ay = now.cy, bx = next.cx, by = next.cy; // each picture is drawn with its middle in the middle
+    const a = now.points, b = next.points; // each picture sits on its own middle (0, 0)
     if (along <= 0) {
-      for (let i = 0, at = 0; i < now.count; i++, at += 4) put(a[at] - ax, a[at + 1] - ay, a[at + 2], a[at + 3]);
+      for (let i = 0, at = 0; i < now.count; i++, at += 4) put(a[at], a[at + 1], a[at + 2], a[at + 3]);
       return;
     }
-    const sample = route === 'attractor' ? sampleOf(via) : null, lower = via === ROSSLER ? 0.12 : 0; // Rössler sits high, so it is lowered
+    const sample = route === 'attractor' ? sampleOf(via) : null;
     const straight = route === 'straight', dotsNow = Math.max(now.count, next.count);
     for (let i = 0; i < dotsNow; i++) {
       // The picture with fewer dots lends each of its places to several: the spare ones fade in or out on the way.
@@ -268,20 +246,20 @@ export function makeShow(shape, cssWidth, cssBand, random) {
       const e = smooth(along * 1.5 - late[i] * 0.5), u = 1 - e;
       const size = a[ia + 2] + (b[ib + 2] - a[ia + 2]) * e, darkness = darkA + (darkB - darkA) * e;
       if (straight) { // straight across, with a small bow to one side
-        const bow = Math.sin(e * 3.1416) * 0.22 * (side[i] - 0.5), dx = b[ib] - bx - a[ia] + ax, dy = b[ib + 1] - by - a[ia + 1] + ay;
-        put(a[ia] - ax + dx * e - dy * bow, a[ia + 1] - ay + dy * e + dx * bow, size, darkness);
+        const bow = Math.sin(e * 3.1416) * 0.22 * (side[i] - 0.5), dx = b[ib] - a[ia], dy = b[ib + 1] - a[ia + 1];
+        put(a[ia] + dx * e - dy * bow, a[ia + 1] + dy * e + dx * bow, size, darkness);
         continue;
       }
       // Past a place on the way: a point on a strange attractor (drawn with its z upright), or anywhere at all (scatter).
       let viaX, viaY;
       if (sample) {
         const s = (((late[i] * sample.length) / 3) | 0) * 3;
-        viaX = sample[s] * 0.9; viaY = sample[s + 2] * 0.9 - lower;
+        viaX = sample[s] * 0.9; viaY = sample[s + 2] * 0.9;
       } else {
         viaX = (late[i] - 0.5) * wide * 0.96; viaY = (side[i] - 0.5) * 0.9;
       }
       // The path bends toward that place and carries on, never stopping there, so the shape is hinted at and is not a picture of its own.
-      put(u * u * (a[ia] - ax) + 2 * u * e * viaX + e * e * (b[ib] - bx), u * u * (a[ia + 1] - ay) + 2 * u * e * viaY + e * e * (b[ib + 1] - by), size, darkness);
+      put(u * u * a[ia] + 2 * u * e * viaX + e * e * b[ib], u * u * a[ia + 1] + 2 * u * e * viaY + e * e * b[ib + 1], size, darkness);
     }
   }
 
