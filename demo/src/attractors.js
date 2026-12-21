@@ -13,6 +13,8 @@
 
 // For each: the equations (f writes the velocity at x, y, z into out), and
 // what fits it to the picture: scale, the point to centre on, and pace.
+// The point to centre on is the middle of the box round the figure (as measured, leaving out the outermost
+// one in a hundred of its points each way), so the figure turns about its own middle and sits in the frame.
 // A figure with a `start` does not pull stray points onto itself, so it
 // also keeps a sample of points that lie on it (sampleOf).
 const ATTRACTORS = [
@@ -21,7 +23,7 @@ const ATTRACTORS = [
     f: (x, y, z, out) => { out[0] = Math.sin(y) - 0.19 * x; out[1] = Math.sin(z) - 0.19 * y; out[2] = Math.sin(x) - 0.19 * z; },
   },
   { // Aizawa
-    scale: 0.26, centre: [0, 0, 0.6], pace: 0.55,
+    scale: 0.26, centre: [0, 0, 0.45], pace: 0.55,
     f: (x, y, z, out) => {
       out[0] = (z - 0.7) * x - 3.5 * y;
       out[1] = 3.5 * x + (z - 0.7) * y;
@@ -29,11 +31,11 @@ const ATTRACTORS = [
     },
   },
   { // Halvorsen
-    scale: 0.03, centre: [-2.5, -2.5, -2.5], pace: 0.16,
+    scale: 0.03, centre: [-4.3, -4.3, -4.3], pace: 0.16,
     f: (x, y, z, out) => { out[0] = -1.4 * x - 4 * y - 4 * z - y * y; out[1] = -1.4 * y - 4 * z - 4 * x - z * z; out[2] = -1.4 * z - 4 * x - 4 * y - x * x; },
   },
   { // Rössler
-    scale: 0.0274, centre: [0.68, -0.45, 1.89], pace: 0.74, start: [1, 1, 0],
+    scale: 0.0274, centre: [0.94, -1.84, 8.93], pace: 0.74, start: [1, 1, 0],
     f: (x, y, z, out) => { out[0] = -y - z; out[1] = x + 0.2 * y; out[2] = 0.2 + z * (x - 5.7); },
   },
   { // Chua's double scroll
@@ -52,11 +54,11 @@ const ATTRACTORS = [
     f: (x, y, z, out) => { out[0] = y; out[1] = -x + y * z; out[2] = 1.5 - y * y; },
   },
   { // Three-scroll
-    scale: 0.00247, centre: [0, 0, 117], pace: 0.019, start: [-0.29, -0.25, -0.59],
+    scale: 0.00247, centre: [0, 0, 107], pace: 0.019, start: [-0.29, -0.25, -0.59],
     f: (x, y, z, out) => { out[0] = 32.48 * (y - x) + 0.13 * x * z; out[1] = 45.84 * x - x * z + 14.7 * y; out[2] = 1.18 * z + x * y - 0.57 * x * x; },
   },
 ];
-export const ROSSLER = 3;
+const ROSSLER = 3;
 // The figures that keep a sample: Rössler, Chua, Sprott, Nosé-Hoover, three-scroll.
 export const SAMPLED = [ROSSLER, 4, 5, 6, 7];
 
