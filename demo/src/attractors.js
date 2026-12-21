@@ -13,8 +13,9 @@
 
 // For each: the equations (f writes the velocity at x, y, z into out), and
 // what fits it to the picture: scale, the point to centre on, and pace.
-// The point to centre on is the middle of the box round the figure (as measured, leaving out the outermost
-// one in a hundred of its points each way), so the figure turns about its own middle and sits in the frame.
+// The point to centre on is the middle of the box round the figure as the picture draws it (measured on the
+// picture's own cloud of points, leaving out the outermost one in a hundred each way), so the figure turns about
+// its own middle and sits in the frame.
 // A figure with a `start` does not pull stray points onto itself, so it
 // also keeps a sample of points that lie on it (sampleOf).
 const ATTRACTORS = [

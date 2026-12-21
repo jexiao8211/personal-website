@@ -237,6 +237,13 @@ export function makeFrost(count, wide, random) {
         from = (random() * i) | 0; // it left the picture: bud from somewhere else
       }
     }
+    // The grown frost moved so the middle of the box round it is the picture's middle.
+    let left = Infinity, right = -Infinity, low = Infinity, high = -Infinity;
+    for (let i = 0; i < count; i++) {
+      left = Math.min(left, x[i]); right = Math.max(right, x[i]); low = Math.min(low, y[i]); high = Math.max(high, y[i]);
+    }
+    const midX = (left + right) / 2, midY = (low + high) / 2;
+    for (let i = 0; i < count; i++) { x[i] -= midX; y[i] -= midY; }
   }
   grow();
   function step(dt) {
