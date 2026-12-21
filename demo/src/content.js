@@ -38,27 +38,27 @@ export const SKILLS = [
 export const SECTIONS = [
   { key: 'work', name: 'Work', lede: "Founding engineer at a healthcare scheduling startup, and before that quant analytics at KeyBank.", rows: [
     ["Describe", [
-      "Built scheduling engine from scratch (fairness-weighted constraint optimization in Python and Rust on AWS) that generates a month's schedule for a physician group in **under 10 minutes**, vs. up to 8 hours in clients' previous software",
-      "Led in-person pilots with 6 physician groups through renewal as main contact for their C-suite executives: scheduling time down **70–85%**, provider complaints 4–5 a quarter to **zero**, fairness rated 10/10 vs. 5/10 for their old scheduling software",
+      "Built scheduling engine from scratch (fairness-weighted constraint optimization in Python and Rust on AWS) that generates a month's schedule in **under 10 minutes**, vs. up to 8 hours in clients' previous software",
+      "Led in-person pilots with 6 physician groups through renewal as main contact for their C-suite executives: scheduling time down **70–85%**, provider complaints 4–5 a quarter to **zero**, fairness rated 10/10 vs. 5/10 for their old software",
       "Built hourly patient-demand forecast (**33%** lower error) that drives staffing; optimized schedules saved one client **$42k a month**",
       "Shipped web and iOS/Android features to **500+ clinicians**: availability, holidays, payroll, push notifications",
       "Designed core flows with clients, from mockups to shipped: scheduling editor, forecasting, shift marketplace, reports, mobile app",
-      "Led scheduling's migration from per-client monoliths (3 codebases, 11 AWS stacks, each fix made 2–3 times) to one **multi-tenant platform** of independently deployed and scaled services (ECS Fargate, CDK) that can serve any number of clients",
-      "Built team's standard AI development harness: code-review and UX-review agents, automated QA that screen-records every change, pre-merge gates and deploy automation; used it to personally merge **1,100+ PRs** in 9 months across 6 codebases",
-      "Owned product for 6-person scheduling team: roadmap planning and prioritization, technical specs, sprint planning, weekly 1:1s",
+      "Led scheduling's migration from per-client monoliths (3 codebases, 11 AWS stacks) to one **multi-tenant platform** of independently deployed and scaled services (ECS Fargate, CDK) that can serve any number of clients",
+      "Built team's standard AI development harness: code-review and UX-review agents, automated QA that screen-records every change, pre-merge gates and deploy automation; used it to personally merge **1,100+ PRs** in 9 months",
+      "Owned product for 6-person scheduling team: roadmap, specs, sprint planning, weekly 1:1s",
     ], "Python · Rust · TypeScript · React Native · PostgreSQL · AWS · Claude Code", "Founding Engineer, Product & ML · healthcare scheduling startup · Jan–Dec 2026"],
     ["KeyBank", [
-      "Designed automated validation tests for the entity-resolution ML pipelines of the bank's new anti-money-laundering platform (Python, Scala/Spark, BigQuery) and wrote its monitoring documentation, working with the vendor and risk officers",
+      "Designed automated validation tests for entity-resolution ML pipelines (Python, Scala/Spark, BigQuery) and authored monitoring documentation adopted by the platform team, working with the vendor, model-risk team and risk officers",
     ], "Python · Scala · Spark · BigQuery", "Anti-Money Laundering Quant Analytics Associate · Jul 2025 – Feb 2026"],
     ["KeyBank", [
-      "Built client-attrition models and Airflow ETL pipelines on GCP data-lake data that sent automated alerts to client-facing teams; validated statistical and ML credit-risk models for regulatory compliance, catching critical implementation errors",
+      "Built client-attrition models and Airflow ETL pipelines that sent automated alerts to client-facing teams; validated statistical and ML credit-risk models for regulatory compliance, catching critical implementation errors",
     ], "Python · SQL · Airflow", "Rotational Quant Analyst, Commercial Analytics & Model Risk · Aug 2024 – Jul 2025"],
   ] },
   { key: 'projects', name: 'Projects', lede: 'Things I build on my own time.', rows: [
-    ["Room Planner", "Full-stack web app where Claude turns 1–3 photos of a room into an editable 3D model, then finds real furniture in chat and previews it at true scale in the room.", "2026 · React · Three.js · TypeScript · Claude Agent SDK · Playwright", "", "github.com/jexiao8211/room-planner"],
+    ["Room Planner", "Web app where Claude turns 1–3 photos of a room into an editable 3D model, then finds real products in chat and previews them at true scale.", "2026 · React · Three.js · TypeScript · Claude Agent SDK · Playwright", "", "github.com/jexiao8211/room-planner"],
     ["CareLoop", "AI voice agent that calls patients after discharge in English or Spanish, teaches the care plan and flags problems to the care team; led the spec and pitch, built the demo integration.", "Oracle HackTN 2026 · FastAPI · OCI Generative AI", "", "github.com/jexiao8211/careloop"],
     ["Personal website", "This site's forest mode: a small foggy forest drawn in 3D in the browser, early-2000s console style, with every shape and texture made in code.", "2026 · three.js · Vite", "", "github.com/jexiao8211/personal-website"],
-    ["Quadrophonic", "Modular pipeline that turns animal videos into music by tracking each paw with pretrained pose-estimation models, filtering tracking errors and playing a note on every footstep, pitched by speed.", "2025 · Python · PyTorch · DeepLabCut", "", "github.com/jexiao8211/quadrophonic"],
+    ["Quadrophonic", "Modular pipeline that turns animal videos into music by tracking each paw with pretrained pose-estimation models and playing a note on every footstep, pitched by speed.", "2025 · Python · PyTorch · DeepLabCut", "", "github.com/jexiao8211/quadrophonic"],
     ["Seraphany Archive", "Vintage-clothing storefront built for friends in place of Shopify.", "React · TypeScript · FastAPI · JWT auth", "", "github.com/jexiao8211/seraphany_archive"],
     ["Credit Card Fraud Detection", "Fraud classifier for a dataset where only 0.17% of transactions are fraud; autoencoder features plus bagged models reached 0.98 precision and 0.86 recall.", "2024 · Python · scikit-learn · Keras", "", "github.com/jexiao8211/Credit-Card-Fraud-Detection"],
   ] },
