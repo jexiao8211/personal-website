@@ -37,9 +37,10 @@ const LEAST_WIDE = 1; // the band is never taller than it is wide: on a square c
 const DOTS_PER_PIXEL = 0.05, DOTS_LEAST = 3200, DOTS_MOST = 6400; // dots in a picture, for each square CSS pixel of a square as tall as the band
 const OPENS_WITHIN = 8; // the page opens on a picture that takes no longer than this to form, in seconds
 const SETTLE = 1.5; // seconds: how slowly a picture's middle is followed (see centre)
-const KEEP_IN = 0.7; // seconds: how slowly a picture is brought back when its dots go off the band, on top of SETTLE (together about half a second; see centre)
+const KEEP_IN = 0.35; // seconds: how slowly a picture is brought back when its dots go off the band (see centre)
 const OUTLIERS = 0.01; // the share of dots at each edge left out when finding a picture's middle
 const STRAYS = 0.002; // the share of dots at each edge that may go off the band without moving the picture
+const GLIDE = 0.25; // seconds: how slowly the drawn middle follows where the picture is headed, so it speeds up and slows down gently (see centre)
 const PER_PINE = 1100; // dots in one pine
 const PINE_METRES = 42; // how tall the pine model is
 
@@ -170,7 +171,7 @@ export function makeShow(shape, cssWidth, cssBand, random) {
     [makeJulia(dots, wide, random), 0],
     [makeChaos(dots, wide, random), 0],
     [makeFrost(dots, wide, random), 0],
-  ].map(([picture, formsIn]) => ({ ...picture, formsIn, ran: 0, due: false, cx: 0, cy: 0, placed: false })); // ran: seconds it has run. due: it moves on this step. cx, cy: where its middle is (see centre)
+  ].map(([picture, formsIn]) => ({ ...picture, formsIn, ran: 0, due: false, cx: 0, cy: 0, gx: 0, gy: 0, placed: false })); // ran: seconds it has run. due: it moves on this step. cx, cy: where its middle is drawn. gx, gy: where that is headed (see centre)
   const most = Math.max(...pictures.map((picture) => picture.count));
   // Each dot's own two fixed numbers, 0 to 1. `late`: how late it sets off in a change, and where it passes on the way. `side`: which way its path bows.
   const late = new Float64Array(most), side = new Float64Array(most); // whole-precision, so a number just under 1 is never stored as 1
@@ -244,13 +245,18 @@ export function makeShow(shape, cssWidth, cssBand, random) {
     const [leftmost, rightmost] = sides(acrossBins, strays, acrossHalf), [lowest, highest] = sides(upBins, strays, upHalf); // nearly all of it
     // The middle it heads for is never so far over that dots go off the band (bar the STRAYS), so a picture that nearly fills the frame settles in it.
     const follow = picture.placed ? Math.min(1, dt / SETTLE) : 1;
-    picture.cx += (within((left + right) / 2, leftmost, rightmost, wide / 2) - picture.cx) * follow;
-    picture.cy += (within((low + high) / 2, lowest, highest, 0.5) - picture.cy) * follow;
-    // Dots still off the band bring the picture over to them, sooner than SETTLE but eased, so it glides there and never lurches.
-    // The outermost few dots do not count (STRAYS): dots that fly out and back would start and stop the picture.
+    picture.gx += (within((left + right) / 2, leftmost, rightmost, wide / 2) - picture.gx) * follow;
+    picture.gy += (within((low + high) / 2, lowest, highest, 0.5) - picture.gy) * follow;
+    // Dots still off the band bring the picture over to them, sooner than SETTLE. The outermost few dots do not count (STRAYS):
+    // dots that fly out and back would start and stop the picture.
     const keep = picture.placed ? Math.min(1, dt / KEEP_IN) : 1;
-    picture.cx += (within(picture.cx, leftmost, rightmost, wide / 2) - picture.cx) * keep;
-    picture.cy += (within(picture.cy, lowest, highest, 0.5) - picture.cy) * keep;
+    picture.gx += (within(picture.gx, leftmost, rightmost, wide / 2) - picture.gx) * keep;
+    picture.gy += (within(picture.gy, lowest, highest, 0.5) - picture.gy) * keep;
+    // The drawn middle eases after that: where it is headed can jump (a dot crosses the STRAYS cut, the box outgrows the band),
+    // and following it directly would start and stop the picture; following it through a second ease, it speeds up and slows down gently.
+    const glide = picture.placed ? Math.min(1, dt / GLIDE) : 1;
+    picture.cx += (picture.gx - picture.cx) * glide;
+    picture.cy += (picture.gy - picture.cy) * glide;
     picture.placed = true;
   }
 
