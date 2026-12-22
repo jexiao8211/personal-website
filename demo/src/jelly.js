@@ -142,12 +142,11 @@ export function makeJellies(wide, random) {
       hold(jellies[(i / PER) | 0], i, at, dt);
       const size = nearness(Math.min(place[at + 2], CAMERA - 0.4));
       const x = place[at] * size, y = place[at + 1] * size;
-      const edge = smooth((0.5 - Math.abs(y)) / 0.06) * smooth((wide / 2 - Math.abs(x)) / 0.06); // fades out at the picture's edges
       const near = (place[at + 2] - FAR) / (NEAR - FAR);
       points[to] = x;
       points[to + 1] = y;
       points[to + 2] = 0.95 * size;
-      points[to + 3] = edge <= 0.01 ? 0 : Math.max(0.2, Math.min(1, 0.3 + 0.7 * near)) * edge * (kind[i] === RIM || kind[i] === RING ? 1 : 0.8);
+      points[to + 3] = Math.max(0.2, Math.min(1, 0.3 + 0.7 * near)) * (kind[i] === RIM || kind[i] === RING ? 1 : 0.8);
     }
   }
 

@@ -34,6 +34,7 @@ const CHANGE_LEAST = 2, CHANGE_MOST = 6; // no change is shorter or longer than 
 const ROUTES = ['straight', 'attractor', 'attractor', 'scatter']; // the ways dots travel in a change, one picked at random each time (through an attractor is twice as likely)
 
 const LEAST_WIDE = 1; // the band is never taller than it is wide: on a square canvas it fills it
+const FADE = 0.08; // dots fade out over this much of the band's height as they near the canvas's edge, so a picture leaving it has a soft edge
 const DOTS_PER_PIXEL = 0.05, DOTS_LEAST = 3200, DOTS_MOST = 6400; // dots in a picture, for each square CSS pixel of a square as tall as the band
 const OPENS_WITHIN = 8; // the page opens on a picture that takes no longer than this to form, in seconds
 const PER_PINE = 1100; // dots in one pine
@@ -74,13 +75,15 @@ function makeFawn(shape, have, count, random) {
 }
 
 // The crow: a slow wingbeat between its two wing poses, bobbing and gliding from side to side.
+// restart(lead) puts it `lead` seconds short of the middle of its glide. The show calls it as the change to the
+// crow begins, so the dots arrive at a crow in the middle of the picture, wherever its glide had got to.
 function makeCrow(shape, have, count, random) {
   const { wingsUp, wingsDown } = shape, offset = softness(count, random), points = new Float32Array(count * 4);
   const deep = 0.6;
   let time = 0;
   function step(dt) {
     time += dt;
-    const beat = 0.5 - 0.5 * Math.cos(time * 3.4), bob = Math.sin(time * 0.9) * 0.02, glide = Math.sin(time * 0.23) * 0.25;
+    const beat = 0.5 - 0.5 * Math.cos(time * 3.4), bob = Math.sin(time * 0.9) * 0.02, glide = Math.sin(time * 0.23) * 0.12;
     for (let i = 0; i < count; i++) {
       const j = (i % have) * 3, at = i * 4;
       const z = wingsUp[j + 2] + (wingsDown[j + 2] - wingsUp[j + 2]) * beat;
@@ -90,7 +93,7 @@ function makeCrow(shape, have, count, random) {
       points[at + 3] = 0.65 + 0.35 * Math.max(0, Math.min(1, 0.5 + z / deep));
     }
   }
-  return { count, points, step };
+  return { count, points, step, restart(lead) { time = -lead; } };
 }
 
 // A stand of pines, made from the one pine (in metres): each tree takes its own share of the
@@ -213,7 +216,7 @@ export function makeShow(shape, cssWidth, cssBand, random) {
     time += dt;
     const held = along <= 0;
     along = time < holdFor ? 0 : (time - holdFor) / changeFor;
-    if (held && along > 0 && next.restart) next.restart(); // the change begins: a picture that starts afresh each time does so now
+    if (held && along > 0 && next.restart) next.restart(changeFor * (1 - along)); // the change begins: a picture that starts afresh each time does so now, told how many seconds until it is up
     if (along >= 1) { // the change is done: the next picture is up
       now = next;
       plan();
@@ -298,9 +301,12 @@ export async function mountCycle(canvas) {
 
   function put(x, y, size, darkness) {
     if (darkness <= 0.01) return;
-    ctx.globalAlpha = darkness > 1 ? 1 : darkness;
+    const px = width / 2 + x * band, py = height / 2 - y * band;
+    const inside = Math.min(px, width - px, py, height - py) / (FADE * band); // how far inside the canvas, in fades: 1 or more is clear of the edge
+    if (inside <= 0) return;
+    ctx.globalAlpha = Math.min(1, darkness) * Math.min(1, inside);
     const dot = Math.max(1, Math.round(sharp * size));
-    ctx.fillRect((width / 2 + x * band) | 0, (height / 2 - y * band) | 0, dot, dot);
+    ctx.fillRect(px | 0, py | 0, dot, dot);
   }
   function draw() {
     ctx.clearRect(0, 0, width, height);
