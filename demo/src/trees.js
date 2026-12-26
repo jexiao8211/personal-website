@@ -42,7 +42,7 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { makeRng } from './rng.js';
-import { heightAt, CLEARING_RADIUS } from './ground.js';
+import { CLEARING_RADIUS } from './ground.js';
 import { barkTexture, boughTexture } from './textures.js';
 
 const TREE_COUNT = 95;
@@ -142,7 +142,7 @@ export function createTrees() {
   const spots = []; // [x, z, girth] of every trunk, for anything that must walk round them
 
   function plant(x, z, height, girth) {
-    const y = heightAt(x, z) - 0.4; // sink the base slightly into the ground
+    const y = -0.4; // sink the base slightly into the ground
     const turn = random() * Math.PI * 2;
     helper.position.set(x, y, z);
     helper.rotation.set((random() - 0.5) * 0.04, turn, (random() - 0.5) * 0.04);

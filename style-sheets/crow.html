@@ -626,8 +626,7 @@ const about=n=>Math.round(n/10)*10;
   const o={scale:it[4],mode:'flat'};
   if(ground){
    // feet on a common ground line
-   let mn=1e9;const V=it[3];for(const t of m.tris)if(t.mat==='leg')for(const p of t.p)mn=Math.min(mn,dot(p,V.y));
-   const bb=bbox(m.tris,V);o.bottom=196-((POSES[it[0]].lift||0)*it[4]);o.dy=0;
+   const V=it[3];o.bottom=196-((POSES[it[0]].lift||0)*it[4]);o.dy=0;
    const r=draw(f,m.tris,V,o);
    line(f.under,[16,198],[236,198],'gnd');
    const fx=r.P(lerp3(m.lm.foot1,m.lm['foot-1'],.5))[0];

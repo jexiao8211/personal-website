@@ -115,12 +115,7 @@ const crown = one(boughs, [4.4, 28, 4.4]);
 tree.add(crown);
 crown.scale.set(4.4 / 0.5, 1, 4.4 / 0.5); // undo the trunk's narrow scale for the crown
 specimen('models', 'Conifer', 'Seven-sided trunk, nine tiers of flat bough cards. 170 in the scene.', tree, [-0.5, 0.05, 1]);
-specimen('models', 'Conifer, lower trunk and boughs', 'Close view of the bark and the bough cards.', (() => {
-  const t = one(trunks, [0.5, 28, 0.5]);
-  const c = one(boughs, [4.4 / 0.5, 1, 4.4 / 0.5]);
-  t.add(c);
-  return t;
-})(), [-0.5, 0.1, 1], 0.16);
+specimen('models', 'Conifer, lower trunk and boughs', 'Close view of the bark and the bough cards.', tree, [-0.5, 0.1, 1], 0.16);
 specimen('models', 'Fern', 'Eight bent fronds, each a strip of three flat pieces. 520 in the scene.', one(parts.ferns, [1.4, 1.4, 1.4], 0x7f8f66), [1, 0.7, 1]);
 
 function stone(index, hovered) {
@@ -138,15 +133,12 @@ function stone(index, hovered) {
 specimen('models', 'Link stone, front', 'One rough standing stone per link, with a column of signs cut into the flat face.', stone(1, false), [0.25, 0.1, 1]);
 specimen('models', 'Link stone, pointer over it', 'The signs light up; the caption gives the plain word.', stone(1, true), [0.25, 0.1, 1]);
 specimen('models', 'Link stone, side and back', 'The other faces are left rough.', stone(2, false), [-1, 0.15, -0.5]);
-const perched = createCrow(ruins.links);
-perched.group.position.set(0, 0, 0);
-perched.group.rotation.set(0, 0, 0);
-specimen('models', 'Crow, perched', 'Sits on a stone top and looks about.', perched.group, [1, 0.25, 0.8]);
-const flying = createCrow(ruins.links);
-flying.group.position.set(0, 0, 0);
-flying.group.rotation.set(0, 0, 0);
-flying.pose('flying', 2.95);
-specimen('models', 'Crow, flying', 'Flies to whichever stone the pointer was last on.', flying.group, [0.8, 0.9, 0.9]);
+const crow = createCrow(ruins.links);
+crow.group.position.set(0, 0, 0);
+crow.group.rotation.set(0, 0, 0);
+specimen('models', 'Crow, perched', 'Sits on a stone top and looks about.', crow.group, [1, 0.25, 0.8]);
+crow.pose(2.95);
+specimen('models', 'Crow, flying', 'Flies to whichever stone the pointer was last on.', crow.group, [0.8, 0.9, 0.9]);
 // A fawn standing at the centre of the studio, facing +z.
 function standingFawn() {
   const fawn = createFawn([]).group;

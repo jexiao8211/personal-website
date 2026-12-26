@@ -10,17 +10,18 @@
  * HOW IT WORKS
  * - FogExp2 is "exponential" fog: it thickens smoothly with distance, the
  *   way real haze does. Its one number, the density, sets how fast. With
- *   0.026, a tree 30 m away is about half faded and one 80 m away is gone.
+ *   0.018, a tree 45 m away is about half faded and one 110 m away is all but
+ *   gone.
  * - The key trick: the scene background (what you see where there is
  *   nothing at all) is set to exactly the same colour as the fog. A fully
  *   fogged tree and the empty sky are then the same colour, so far trees
  *   dissolve into the sky with no visible edge. If the two colours differ
  *   even slightly, you see a hard horizon line and cut-out tree shapes.
  * - A useful side effect: fog hides the edge of the world. The ground is
- *   only 400 m wide, but you can never see that far.
+ *   only 260 m wide, but you can never see that far.
  *
  * The colour here is a mid grey-green. The near-white, overexposed look of
- * the sky is added later, in retro.js, which brightens the whole picture.
+ * the sky is added later, in post.js, which brightens the whole picture.
  */
 
 import { Color, FogExp2 } from 'three';

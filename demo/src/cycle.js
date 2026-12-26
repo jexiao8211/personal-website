@@ -20,6 +20,7 @@
  * (see LEAST_WIDE).
  */
 
+import { makeRng } from './rng.js';
 import { FIT, fitShape, loadShapes } from './shapes.js';
 import { SAMPLED, sampleOf, smooth, makeAttractor } from './attractors.js';
 import { makeJellies } from './jelly.js';
@@ -277,8 +278,7 @@ export async function mountCycle(canvas) {
   for (const k of SAMPLED) sampleOf(k); // worked out now, so there is no hitch in the middle of a change
   const ctx = canvas.getContext('2d');
   // A new show on every visit.
-  let seed = (Math.random() * 4294967296) >>> 0;
-  const random = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const random = makeRng(Math.random() * 4294967296);
 
   // In canvas pixels: the canvas, and the band the pictures are laid out in. sharp: canvas pixels to a CSS pixel.
   let width = 0, height = 0, band = 0, sharp = 1, colour = '17,17,17';

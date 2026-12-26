@@ -20,8 +20,6 @@
  * - Exposure: a slight lift, so the haze glows.
  * - Vignette: the corners and the top are darkened, which closes the
  *   forest in around the bright middle.
- * - Grain: a little flickering noise, so flat fog is never perfectly
- *   clean.
  *
  * THE 480-LINE PICTURE
  * Consoles of the early 2000s drew about 640 x 448 pixels and the
@@ -66,18 +64,8 @@ const vertexShader = /* glsl */ `
 
 const fragmentShader = /* glsl */ `
   uniform sampler2D tScene;   // the picture of the forest
-  uniform vec2 uGrid;         // its size in pixels
   uniform float uAspect;      // width / height
-  uniform float uTime;        // seconds, drives the grain
-  uniform float uGrain;       // 1 with the soft picture on, 0 with it off
   varying vec2 vUv;
-
-  // A cheap "random" number from a 2D position.
-  float hash(vec2 p) {
-    vec3 q = fract(vec3(p.xyx) * 0.1031);
-    q += dot(q, q.yzx + 33.33);
-    return fract((q.x + q.y) * q.z);
-  }
 
   // Returns the colour if it is bright, fading to nothing if it is dim.
   vec3 bright(vec3 c) {
@@ -119,8 +107,6 @@ const fragmentShader = /* glsl */ `
     color *= mix(1.0, 0.5, smoothstep(0.35, 0.9, length(fromCentre)));
     color *= mix(1.0, 0.72, smoothstep(0.6, 1.0, vUv.y));
 
-    // (No grain: the haze comes from the glow and the veil above.)
-
     gl_FragColor = vec4(color, 1.0);
     #include <colorspace_fragment>
   }
@@ -137,10 +123,7 @@ export function createPost(renderer) {
   const material = new ShaderMaterial({
     uniforms: {
       tScene: { value: target.texture },
-      uGrid: { value: new Vector2(16, 16) },
       uAspect: { value: 16 / 9 },
-      uTime: { value: 0 },
-      uGrain: { value: 0 },
     },
     vertexShader,
     fragmentShader,
@@ -173,13 +156,10 @@ export function createPost(renderer) {
     renderer.setPixelRatio(1);
     renderer.setSize(bufferSize.x, bufferSize.y, false); // false: CSS stretches the canvas to the window
     target.setSize(bufferSize.x, bufferSize.y);
-    material.uniforms.uGrid.value.copy(bufferSize);
     material.uniforms.uAspect.value = bufferSize.x / bufferSize.y;
   }
 
-  function render(scene, camera, timeSeconds) {
-    material.uniforms.uTime.value = timeSeconds;
-
+  function render(scene, camera) {
     renderer.setRenderTarget(target); // step 1: forest into the off-screen picture
     renderer.render(scene, camera);
 
@@ -189,7 +169,6 @@ export function createPost(renderer) {
 
   function setSoft(on) {
     soft = on;
-    material.uniforms.uGrain.value = on ? 1 : 0;
     resize();
   }
 

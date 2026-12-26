@@ -31,7 +31,7 @@
  *
  * THE WALK
  * Hooves land in the order left hind, left front, right hind, right front.
- * Each stays down for 0.78 of the stride and travels straight back under
+ * Each stays down for 0.68 of the stride and travels straight back under
  * the body at exactly the speed the body moves forward, so it does not
  * slide; then it lifts, the knee or hock folds, and it swings forward.
  * The head is held steady.
@@ -137,7 +137,6 @@ const EYE = [
   '......ddddd.....'];
 const EYE_PAINT = { d: '#17110e', b: '#33231a', r: '#d8ccb6', h: '#f4efe4' };
 // Legs. L: segment lengths, a: their angles from straight down, z: how far out the top and the hoof sit,
-// r: the section at each joint that has one (half depth front to back, half width).
 // r: the sections down the leg: where (1 elbow or stifle, 2 knee or hock, 3 fetlock, 4 sole; 0.5 is halfway
 // down the first bone), half depth front to back, half width. The leg starts on the torso's own corners.
 const LEG_F = { L: [0.55, 1.08, 1.05, 0.26], a: [-23, 6, 2, 30], z: [0.42, 0.26],
@@ -272,12 +271,12 @@ function loft(faces, rings, o) {
       if (o.skip && o.skip(i, j)) continue;
       const j2 = (j + 1) % m;
       const [a, b, c, d] = [rings[i].pts[j], rings[i].pts[j2], rings[i + 1].pts[j2], rings[i + 1].pts[j]];
-      const meta = { part: o.part, u: (i + 0.5) / (count - 1), sn: o.shape.sn[j], rkey: rings[i].key, k: (rings[i].k + rings[i + 1].k) / 2 };
+      const meta = { part: o.part, sn: o.shape.sn[j], rkey: rings[i].key, k: (rings[i].k + rings[i + 1].k) / 2 };
       for (const tri of o.shape.flip[j] ? [[a, b, d], [b, c, d]] : [[a, b, c], [a, c, d]]) addFace(faces, tri, inside, meta);
     }
   }
   const cap = (ring, inside, which) => {
-    for (let q = 1; q < m - 1; q++) addFace(faces, [ring.pts[0], ring.pts[q], ring.pts[q + 1]], inside, { part: o.part, cap: which, sn: 0, u: which, k: ring.k, rkey: ring.key });
+    for (let q = 1; q < m - 1; q++) addFace(faces, [ring.pts[0], ring.pts[q], ring.pts[q + 1]], inside, { part: o.part, cap: which, sn: 0, k: ring.k, rkey: ring.key });
   };
   if (o.cap0) cap(rings[0], rings[1].c, 0);
   if (o.cap1) cap(rings[count - 1], rings[count - 2].c, 1);
@@ -327,7 +326,6 @@ function baseColour(f) {
       return f.k < 1 ? C.coat2 : (f.k < 2 ? mix(C.coat2, C.legTop, 0.7) : C.legLow);
     case 'tail': return f.sn > 0 ? C.under : C.coat;
     case 'ear': return f.inner ? C.earIn : C.earOut;
-    default: return C.coat;
   }
 }
 
@@ -565,7 +563,7 @@ export function createFawn(obstacles) {
     const soles = rings.filter((r) => r.k >= 3).flatMap((r) => r.pts).map((q) => new Vector3(-(q[2] - kneeAt[2]), q[1] - kneeAt[1], q[0] - kneeAt[0]));
     const sole = rings[rings.length - 1].c;
     legs.push({
-      hip, knee, soles, front,
+      hip, knee, soles,
       restY: hip.position.y,
       length: Math.hypot(sole[0] - hipAt[0], hipAt[1] - sole[1]), // pivot to hoof
       ahead: sole[0] - hipAt[0], // how far ahead of its pivot the hoof rests

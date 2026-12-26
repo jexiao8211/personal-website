@@ -84,11 +84,11 @@ function builder() {
       }
     },
     quad(a, b, c, d, color) { api.tri(a, b, c, color); api.tri(a, c, d, color); },
-    // join two rings with the same number of corners; the listed faces get one colour, the rest another
-    band(ringA, ringB, upper, lower, upperFaces = [0, 3]) {
+    // join two rings with the same number of corners; the fourth face gets one colour, the rest another
+    band(ringA, ringB, upper, lower) {
       for (let i = 0; i < ringA.length; i++) {
         const j = (i + 1) % ringA.length;
-        api.quad(ringA[i], ringA[j], ringB[j], ringB[i], upperFaces.includes(i) ? upper : lower);
+        api.quad(ringA[i], ringA[j], ringB[j], ringB[i], i === 3 ? upper : lower);
       }
     },
     geometry() {
@@ -142,9 +142,9 @@ function headGeometry() {
   const base = block(5, 1.4, -1.6, 0.8, 1.2);
   const crown = mix(BODY, SKY, 0.8);
   const collar = block(-5.5, 1.0, -3.9, 2.6, 3.2); // the neck, widening back into the shoulders
-  b.band(collar, nape, crown, BELLY, [3]);
-  b.band(nape, brow, crown, BELLY, [3]);
-  b.band(brow, base, crown, BELLY, [3]);
+  b.band(collar, nape, crown, BELLY);
+  b.band(nape, brow, crown, BELLY);
+  b.band(brow, base, crown, BELLY);
   b.quad(...collar, BELLY);
   const tipTop = [0, -0.55, 10.4];
   const tipBottom = [0, -1.2, 10.4];
@@ -566,10 +566,9 @@ export function createCrow(stones) {
     return undefined;
   }
 
-  // For the element sheet: hold one pose.
-  function pose(kind, beat = 0) {
-    if (kind === 'flying') show(flying((beat - Math.PI / 2) / (Math.PI * 2))); // beat in radians, a quarter turn = wings up
-    else showPerched(0);
+  // For the element sheet: hold one flying pose.
+  function pose(beat) {
+    show(flying((beat - Math.PI / 2) / (Math.PI * 2))); // beat in radians, a quarter turn = wings up
   }
 
   showPerched(0);

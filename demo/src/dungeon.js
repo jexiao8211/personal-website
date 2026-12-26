@@ -458,7 +458,6 @@ export function createDungeon() {
         mesh.rotation.z = tilt;
         mesh.position.set(x, y, 0);
         sword.add(mesh);
-        return mesh;
       };
       part(0.17, 0.13, 2.5, 4, steel, 0, 0.95, 0.22); // the blade, widest by the hilt
       part(0.27, 0.17, 0.32, 4, steel, 0, 2.36, 0.3); // where it flares to meet the guard
@@ -570,7 +569,6 @@ export function createDungeon() {
   let toX = 0;
   let walk = 1; // 0 = just set off, 1 = arrived
   let seconds = 1;
-  let time = 0;
   let aside = 0; // on a wide screen the camera looks a little left, so the room's centrepiece sits right of the text
 
   // key: the room to go to. instantly: be there at once, no walk.
@@ -591,8 +589,7 @@ export function createDungeon() {
     seconds = 1.2 + (Math.abs(toX - fromX) / SPACING) * 0.7;
   }
 
-  function update(delta, elapsed) {
-    time = elapsed;
+  function update(delta, time) {
     walk = Math.min(1, walk + delta / seconds);
     const eased = walk * walk * (3 - 2 * walk);
     const x = fromX + (toX - fromX) * eased;
@@ -625,5 +622,5 @@ export function createDungeon() {
 
   goTo('work', true);
   update(0, 0);
-  return { scene, camera, goTo, update, resize, has: (key) => ROOMS.includes(key) };
+  return { scene, camera, goTo, update, resize };
 }

@@ -11,9 +11,6 @@
  * Consoles of the early 2000s had very little memory for pictures, so one
  * small tiling texture on flat ground was the normal way to do it. Depth
  * comes from the fog and from what stands on the ground, not from bumps.
- *
- * heightAt() is kept so trees and ferns can still ask "how high is
- * the ground here?". On flat ground the answer is always 0.
  */
 
 import { Mesh, MeshLambertMaterial, PlaneGeometry } from 'three';
@@ -27,10 +24,6 @@ export const GROUND_HALF_SIZE = 130;
 export const CLEARING_RADIUS = 16;
 
 const TILE_METRES = 9; // one copy of the texture covers this much ground
-
-export function heightAt() {
-  return 0;
-}
 
 // Height of whatever you would stand on at this distance from the centre:
 // the two steps of the ruin's platform, or 0 for plain ground.

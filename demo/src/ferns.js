@@ -12,7 +12,7 @@
  *   textures.js with see-through gaps between the leaflets.
  * - One fern is five fronds turned around a centre.
  * - Instancing again (see trees.js): that one fern is stamped a few
- *   thousand times in a single draw call, each copy with its own place,
+ *   hundred times in a single draw call, each copy with its own place,
  *   turn, size and tint.
  * - The fronds are not lit. A lit, two-sided card goes black on its far
  *   side, which made half of each plant disappear. Their colours are chosen
@@ -29,7 +29,7 @@ import {
   Object3D,
 } from 'three';
 import { makeRng } from './rng.js';
-import { heightAt, platformTop, CLEARING_RADIUS } from './ground.js';
+import { platformTop, CLEARING_RADIUS } from './ground.js';
 import { frondTexture } from './textures.js';
 
 const FERN_COUNT = 300;
@@ -93,7 +93,7 @@ export function createFerns() {
     const z = Math.sin(angle) * distance;
 
     const size = 0.8 + random() * 1.1;
-    helper.position.set(x, heightAt(x, z) + platformTop(distance) - 0.03, z);
+    helper.position.set(x, platformTop(distance) - 0.03, z);
     helper.rotation.set(0, random() * Math.PI * 2, 0);
     helper.scale.set(size, size * (0.8 + random() * 0.5), size);
     helper.updateMatrix();
