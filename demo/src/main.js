@@ -148,7 +148,7 @@ let pressedBy = null; // which finger or mouse began it (the browser numbers eac
 let pressedAt = 0;
 function arm(stone) {
   armed = stone;
-  caption.classList.toggle('armed', Boolean(stone)); // adds "tap again to enter" (index.html)
+  caption.classList.toggle('armed', Boolean(stone)); // adds "tap again to enter" (forest.html)
 }
 canvas.addEventListener('pointerdown', (event) => {
   // Only the first finger down, or the mouse's main button (button 0), can choose.
@@ -301,7 +301,7 @@ renderer.setAnimationLoop((timestamp) => {
   if (inside && travel === 1) {
     // Below ground: draw the dungeon, and leave the forest alone until you return.
     dungeon.update(reducedMotion.matches ? 0 : delta, elapsed);
-    post.render(dungeon.scene, dungeon.camera, elapsed);
+    post.render(dungeon.scene, dungeon.camera);
     return;
   }
 
@@ -322,7 +322,7 @@ renderer.setAnimationLoop((timestamp) => {
   if (beatNow !== wingbeat && beatNow >= 0) sound.flap(beatNow < 2 ? 1 : 0.7);
   wingbeat = beatNow;
   if (!reducedMotion.matches) fawn.update(delta);
-  post.render(scene, rig.camera, elapsed);
+  post.render(scene, rig.camera);
 });
 
 // F switches the soft 448-line picture on and off.

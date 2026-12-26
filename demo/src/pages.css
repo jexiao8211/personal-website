@@ -1,7 +1,6 @@
 /* The section pages behind the gate. See pages.js. */
 
 :root {
-  --deep: #1b231e;
   --stone: #b9bcac;
   --ink: #e3e8dc;
   --ink-soft: #a9b3a6;
@@ -10,7 +9,7 @@
 }
 
 /* While a page is open the forest's own labels are put away. */
-body.reading #hint, body.reading #caption, body.reading #to-menu { visibility: hidden; }
+body.reading #hint, body.reading #caption { visibility: hidden; }
 /* Below ground the page's own colour is dark, so a phone's browser bars are too. */
 html.reading, body.reading { background: #2b332e; }
 
@@ -134,20 +133,6 @@ html.reading, body.reading { background: #2b332e; }
 #pages article a:hover, #pages article a:focus-visible { color: var(--glow); text-decoration-color: currentColor; }
 #pages .tags a { text-transform: none; }
 #pages .address { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font: 14.5px/1.3 ui-monospace, Consolas, monospace; letter-spacing: 0.02em; overflow-wrap: anywhere; }
-
-/* In the forest: a small link to the old-console menu, kept as its own page. */
-#to-menu {
-  position: fixed;
-  right: 12px;
-  bottom: 10px;
-  font: 12px/1.2 ui-monospace, Consolas, monospace;
-  letter-spacing: 0.04em;
-  color: #dfe6d8;
-  opacity: 0.85;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
-  text-decoration: none;
-}
-#to-menu:hover, #to-menu:focus-visible { opacity: 1; text-decoration: underline; }
 
 @media (prefers-reduced-motion: reduce) {
   #pages, #pages.open { transition: none; }

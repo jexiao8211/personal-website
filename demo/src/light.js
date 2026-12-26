@@ -19,7 +19,7 @@
  * The hemisphere light is strong and the sun is only a little stronger, so
  * there is not much contrast between lit and shaded sides. Both are brighter
  * than a "correct" exposure would be. The final brightening and the glow
- * around bright areas happen in retro.js.
+ * around bright areas happen in post.js.
  *
  * There are no shadows in this demo. Real shadows need the scene drawn a
  * second time from the sun's point of view, which is a topic of its own.
@@ -38,6 +38,4 @@ export function addLights(scene) {
   // Sky glow from above (pale green-white), bounce from below (moss).
   const sky = new HemisphereLight(0xc9d6c4, 0x3a4430, 1.4);
   scene.add(sky);
-
-  return { sun, sky };
 }

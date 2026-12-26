@@ -26,9 +26,6 @@
  * - Flat shading: each triangle has one brightness, so you can see the
  *   polygons.
  * - Ivy is flat see-through cards hung just in front of the stone.
- *
- * The links are placeholders: clicking one only sets the page address to
- * #work, #projects and so on.
  */
 
 import {
